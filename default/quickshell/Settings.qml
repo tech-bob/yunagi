@@ -49,7 +49,7 @@ Scope {
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
     readonly property string title: ({
-        root: "Yunagi", prefs: "Settings", screen: "Screen", lock: "Lock screen", config: "Config", look: "About mark",
+        root: "Yunagi", prefs: "Settings", appearance: "Appearance", screen: "Screen", lock: "Lock screen", config: "Config", look: "About mark",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
         choice: optionTitle, input: optionTitle, lookcolour: lookTitle
     })[page] || ""
@@ -82,22 +82,25 @@ Scope {
             { label: "Apps", detail: "Find and launch applications", icon: "\uf00a", target: "launcher" },
             { label: "Packages", detail: "Search, install and remove software", icon: "\uf187", packages: true },
             { label: "AI", detail: "Agents, desktop apps and the shared terminal", icon: "\uee0d", page: "ai" },
-            { label: "Settings", detail: "Screen, input, git and SSH", icon: "\uf1de", page: "prefs" },
+            { label: "Appearance", detail: "Theme, style, font and sizes", icon: "\udb80\udfd8", page: "appearance" },
+            { label: "Settings", detail: "Screen, lock screen, input, git and SSH", icon: "\uf1de", page: "prefs" },
             { label: "System", detail: "Devices, this computer and config files", icon: "\uf013", page: "system" }
+        ];
+        if (page === "appearance") return [
+            { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf1fc",
+              key: "theme", kind: "choice", options: themeOptions, value: optionLabel(themeOptions, settings.theme) },
+            { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf0c8",
+              key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
+            { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
+              key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
+            { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
+              key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "About mark", detail: "Mark and colours in System information", icon: "\uf219", page: "look" }
         ];
         if (page === "prefs") return [
             { head: "Screen" },
             { label: "Screen", detail: "Screensaver and night light", icon: "\uf108", page: "screen" },
             { label: "Lock screen", detail: "Locking, background, blur and greeting", icon: "\uf023", page: "lock" },
-            { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
-              key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
-            { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf53f",
-              key: "theme", kind: "choice", options: themeOptions, value: optionLabel(themeOptions, settings.theme) },
-            { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf5cb",
-              key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
-            { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
-              key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
-            { label: "About mark", detail: "Mark and colours in System information", icon: "\udb80\udfd8", page: "look" },
             { head: "Input" },
             { label: "Keyboard", detail: "Layout and key repeat", icon: "\uf11c", page: "keyboard" },
             { label: "Mouse & touchpad", detail: "Speed, scrolling and tapping", icon: "\uf245", page: "mouse" },
@@ -417,7 +420,8 @@ Scope {
         else navigate(page === "choice" || page === "input" ? optionReturn : page === "lookcolour" ? "look"
                       : page === "config" ? "system"
                       : page === "aiusage" ? "ai"
-                      : ["screen", "lock", "keyboard", "mouse", "git", "look", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
+                      : page === "look" ? "appearance"
+                      : ["screen", "lock", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
 
     FileView {

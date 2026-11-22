@@ -111,10 +111,12 @@ Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 | Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
 | AI | The AI account's agents, AI usage, Grok Bot and Hermes, the shared terminal |
-| Settings | Screen, lock screen, menu size, the mark; keyboard, mouse & touchpad, keybinds; git, SSH |
+| Appearance | Theme, style (rounded or square), font, menu size, the mark |
+| Settings | Screen, lock screen; keyboard, mouse & touchpad, keybinds; git, SSH |
 | System | Audio, display, Bluetooth, network; system information, config files |
 
-Esc goes back; the buttons in the corners close the menu and open the power menu.
+Esc goes back; the button in the corner opens the power menu. Searching on the first
+page finds apps as well.
 The panels in the bar (audio, network and so on) close with Esc or a click beside
 them.
 
