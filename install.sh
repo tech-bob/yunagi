@@ -245,6 +245,10 @@ if [ -n "$keyboard" ] && [ ! -e "$home/.config/hypr/settings.lua" ]; then
     as_user "$home/.local/bin/yunagi-settings" set kb_layout "$keyboard" >/dev/null
 fi
 
+# TerminalTextEffects for the screensaver (MIT, only on PyPI and AUR): its own venv
+as_user sh -c 'python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0' \
+    || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
+
 as_user matugen image "$home/Pictures/wallpapers/jonatan-pie-h8nxGssjQXs-unsplash.jpg" \
     -m dark -t scheme-vibrant --source-color-index 0
 

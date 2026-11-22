@@ -139,6 +139,12 @@ while IFS= read -r -d '' f; do
 done < <(if [ "$desktop" = yunagi ]; then find home -type f -print0
          else find home/.vimrc home/.config/kitty home/.config/fish home/.config/nvim home/Pictures -type f -print0; fi)
 
+# TerminalTextEffects for the screensaver, if this install does not have it yet
+if [ ! -x "$HOME/.local/lib/yunagi-tte/bin/tte" ]; then
+    python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0 \
+        || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
+fi
+
 # Script links: new ones added, ones to removed scripts dropped
 mkdir -p "$HOME/.local/bin"
 for l in "$HOME"/.local/bin/yunagi-*; do
