@@ -560,6 +560,13 @@ hl.window_rule({
 })
 
 
+-- Omasnap draws its own overlay; Hyprland's fade would show in the capture
+hl.layer_rule({
+    match     = { namespace = "^omasnap$" },
+    no_anim   = true,
+    animation = "none",
+})
+
 hl.window_rule({
     name       = "yunagi-screensaver",
     match      = { class = "yunagi-screensaver" },

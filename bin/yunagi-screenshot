@@ -2,8 +2,19 @@
 # yunagi-screenshot [output|region|window|shared]
 #   output  the focused screen      region  an area        window  a window you click
 #   shared  an area, saved in /home/delat/screenshots for the AI account
-# All but shared go to the clipboard.
+# All but shared go to the clipboard. With Omasnap installed (yunagi-omasnap), region
+# (its smart mode: drag an area, click a window or empty space for the screen), window
+# and output open it instead; shared stays here.
 set -e
+
+omasnap=$HOME/.local/bin/omasnap
+if [ -x "$omasnap" ]; then
+    case "${1:-output}" in
+        region) exec "$omasnap" ;;
+        window) exec "$omasnap" --capture-window ;;
+        output) exec "$omasnap" --capture-fullscreen ;;
+    esac
+fi
 
 # The windows on the workspaces in view, as boxes slurp can pick with a click
 windows() {

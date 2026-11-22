@@ -98,8 +98,9 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+1–0` | Workspace (`+Shift` moves the window) |
 | `Super+Ctrl+Tab` | Window map: every workspace and its windows |
 | `Super+A` | Scratchpad (`+Shift` moves the window there) |
-| `Super+S`, `Print` | Screenshot of a region (`Ctrl+Print`: the screen) |
+| `Super+S`, `Print` | Screenshot in Omasnap: drag an area, click a window or empty space for the screen (`Ctrl+Print`: the screen) |
 | `Super+Shift+S`, `Shift+Print` | Screenshot of a window you click |
+| `Alt+Shift+S` | Screenshot of a region into /home/delat/screenshots, for the AI account |
 
 Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 

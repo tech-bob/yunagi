@@ -27,6 +27,8 @@ cliphist
 wl-clipboard
 grim
 slurp
+# Omasnap, the screenshot tool (yunagi-omasnap installs it)
+layer-shell-qt
 gpu-screen-recorder
 brightnessctl
 ddcutil
