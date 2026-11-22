@@ -12,7 +12,7 @@ Column {
         visible: parent.label !== ""
         text: parent.label.toUpperCase()
         color: Colors.textDim
-        font.family: "Hack Nerd Font"
+        font.family: Colors.mono
         font.pixelSize: 11
         font.weight: Font.Bold
         font.letterSpacing: 1
@@ -35,7 +35,7 @@ Column {
             elide: Text.ElideRight
             text: parent.parent.hint
             color: Colors.textDim
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 12
         }
 
@@ -47,7 +47,7 @@ Column {
             verticalAlignment: TextInput.AlignVCenter
             color: Colors.text
             selectionColor: Colors.secondaryContainer
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 13
             clip: true
         }

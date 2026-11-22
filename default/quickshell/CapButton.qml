@@ -15,7 +15,7 @@ Rectangle {
         anchors.centerIn: parent
         text: cb.label
         color: cb.on ? Colors.primary : Colors.textDim
-        font.family: "Hack Nerd Font"
+        font.family: Colors.mono
         font.pixelSize: 15
     }
 

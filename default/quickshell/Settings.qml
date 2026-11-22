@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 
 Scope {
     id: root
@@ -63,6 +64,7 @@ Scope {
     readonly property var lockBackgroundOptions: (settings.lock_backgrounds || []).map(f =>
         [f.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/^./, c => c.toUpperCase()), f])
     readonly property var lockBlurOptions: [["Off", 0], ["Light", 1], ["Medium", 2], ["Strong", 3]]
+    readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
     readonly property real menuSize: Number(menuSizeFile.text().trim()) || 1
@@ -85,6 +87,8 @@ Scope {
             { label: "Lock screen", detail: "Locking, background, blur and greeting", icon: "\uf023", page: "lock" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
+              key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "About mark", detail: "Mark and colours in System information", icon: "\udb80\udfd8", page: "look" },
             { head: "Input" },
             { label: "Keyboard", detail: "Layout and key repeat", icon: "\uf11c", page: "keyboard" },
@@ -236,6 +240,25 @@ Scope {
     }
     readonly property var shown: page === "input" ? [] : entries.filter(row => row.head ? query.trim() === ""
                                                                          : row.label.toLowerCase().includes(query.trim().toLowerCase()))
+        .concat(appMatches)
+    // Searching on the first page also finds apps, ranked as in the launcher
+    readonly property var appMatches: {
+        const q = query.trim().toLowerCase();
+        if (page !== "root" || q === "") return [];
+        const score = a => {
+            const n = a.name.toLowerCase();
+            if (n.startsWith(q)) return 0;
+            if (n.includes(q)) return 1;
+            return [a.genericName, a.comment].concat(a.keywords).join(" ").toLowerCase().includes(q) ? 2 : -1;
+        };
+        return DesktopEntries.applications.values.filter(a => !a.noDisplay)
+            .map(a => ({ a: a, s: score(a) }))
+            .filter(x => x.s >= 0)
+            .sort((x, y) => x.s - y.s || x.a.name.localeCompare(y.a.name))
+            .slice(0, 8)
+            .map(x => ({ label: x.a.name, detail: x.a.genericName || x.a.comment || "", app: x.a,
+                         appIcon: Quickshell.iconPath(x.a.icon, true) || Quickshell.iconPath("application-x-executable", true), value: "App" }));
+    }
     // Section heads are skipped by the selection
     onShownChanged: if (shown[selected]?.head || shown[selected]?.info) selected = nextRow(selected, 1)
     function firstRow() {
@@ -338,6 +361,12 @@ Scope {
 
     function activate(row) {
         if (!row || row.head || row.info || row.disabled || backend.running) return;
+        if (row.app) {
+            open = false;
+            if (row.app.runInTerminal) Quickshell.execDetached(["kitty", "-e"].concat(row.app.command));
+            else row.app.execute();
+            return;
+        }
         if (row.page) { navigate(row.page); if (row.page === "ai") aiRefresh(); if (row.page === "aiusage") AiUsage.now = Date.now(); if (row.page === "keybinds") kbProc.running = true; if (row.page === "ssh") sshRefresh(); return; }
         if (row.sshDo) { sshRun(row); return; }
         if (row.aiItem) { aiRun(row); return; }
@@ -500,7 +529,7 @@ Scope {
     }
 
     PanelWindow {
-        visible: root.screen !== null && root.open
+        visible: root.screen !== null && (root.open || card.opacity > 0)
         screen: root.screen
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
@@ -514,12 +543,34 @@ Scope {
             onClicked: root.open = false
         }
 
+        RectangularShadow {
+            anchors.fill: card
+            opacity: card.opacity
+            scale: card.scale
+            offset: Qt.vector2d(0, 12)
+            radius: card.radius
+            blur: 48
+            color: Qt.rgba(0, 0, 0, 0.45)
+        }
+
+        // Fades and grows in, and glides to each page's height, as the app launcher
         Rectangle {
             id: card
-            width: Math.min(560, parent.width - 48)
+            width: Math.min(460, parent.width - 48)
             height: content.height + 48
             anchors.centerIn: parent
-            scale: root.menuSize
+            opacity: root.open ? 1 : 0
+            scale: (root.open ? 1 : 0.96) * root.menuSize
+            clip: true
+            Behavior on opacity {
+                NumberAnimation { duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
+            }
+            Behavior on scale {
+                NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
+            }
+            Behavior on height {
+                NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
+            }
             color: Qt.alpha(Colors.surface, 0.98)
             radius: 18
             border.width: 1
@@ -539,12 +590,12 @@ Scope {
                     spacing: 10
                     // The Yunagi mark on the first page, a back arrow below it
                     Item {
-                        width: 26
-                        height: 26
+                        width: 20
+                        height: 20
                         Image {
                             visible: root.page === "root"
                             anchors.fill: parent
-                            sourceSize: Qt.size(52, 52)
+                            sourceSize: Qt.size(40, 40)
                             source: Qt.resolvedUrl("mark/diamant.svg")
                         }
                         Text {
@@ -552,7 +603,7 @@ Scope {
                             anchors.fill: parent
                             text: "\uf104"
                             color: Colors.primary
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 20
                             verticalAlignment: Text.AlignVCenter
                         }
@@ -563,38 +614,25 @@ Scope {
                         }
                     }
                     Text {
+                        anchors.verticalCenter: parent.verticalCenter
                         text: root.title
-                        color: Colors.text
-                        font.family: "Noto Serif"
-                        font.pixelSize: 23
+                        color: Colors.textDim
+                        font.family: Colors.mono
+                        font.pixelSize: 15
                     }
-                }
-                // Close, as in the app launcher
-                Text {
-                    parent: card
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.margins: 24
-                    anchors.topMargin: 26
-                    text: "\uf00d"
-                    color: closeHover.hovered ? Colors.primary : Colors.textDim
-                    font.family: "Hack Nerd Font"
-                    font.pixelSize: 18
-                    HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: root.open = false }
                 }
 
                 Rectangle {
                     width: parent.width
-                    height: 42
-                    radius: 9
+                    height: 40
+                    radius: 10
                     color: Colors.surfaceContainer
                     Text {
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.page === "input" ? root.optionTitle + "…" : "Search settings…"
+                        text: root.page === "input" ? root.optionTitle + "…" : root.page === "root" ? "Search settings and apps…" : "Search settings…"
                         color: Colors.textDim
-                        font.family: "sans-serif"
+                        font.family: Colors.mono
                         font.pixelSize: 14
                         visible: search.text === ""
                     }
@@ -605,7 +643,7 @@ Scope {
                         verticalAlignment: TextInput.AlignVCenter
                         color: Colors.text
                         selectionColor: Colors.secondaryContainer
-                        font.family: "sans-serif"
+                        font.family: Colors.mono
                         font.pixelSize: 14
                         clip: true
                         focus: true
@@ -663,11 +701,10 @@ Scope {
                             required property int index
                             readonly property bool current: root.selected === index && !modelData.info && !modelData.head
                             width: content.width
-                            height: modelData.head ? (index === 0 ? 22 : 34) : modelData.picture ? 74 : modelData.info && !modelData.detail ? 34 : modelData.detail ? 64 : 48
-                            radius: 9
-                            color: current ? Qt.alpha(Colors.primary, 0.1) : "transparent"
-                            border.width: current ? 1 : 0
-                            border.color: Qt.alpha(Colors.primary, 0.55)
+                            height: modelData.head ? (index === 0 ? 22 : 34) : modelData.picture ? 74 : modelData.info && !modelData.detail ? 34 : modelData.info ? 64 : 48
+                            radius: 10
+                            color: current ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0)
+                            Behavior on color { ColorAnimation { duration: 150 } }
                             opacity: modelData.disabled ? 0.4 : 1
 
                             Text {
@@ -677,7 +714,7 @@ Scope {
                                 anchors.bottomMargin: 4
                                 text: (entry.modelData.head || "").toUpperCase()
                                 color: Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 11
                                 font.weight: Font.Bold
                                 font.letterSpacing: 1
@@ -694,13 +731,23 @@ Scope {
                                 asynchronous: true
                                 clip: true
                             }
+                            Image {
+                                visible: !!entry.modelData.appIcon
+                                x: 13
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 18
+                                height: 18
+                                sourceSize: Qt.size(36, 36)
+                                source: entry.modelData.appIcon || ""
+                                asynchronous: true
+                            }
                             Text {
-                                visible: !entry.modelData.head && !entry.modelData.picture
+                                visible: !entry.modelData.head && !entry.modelData.picture && !entry.modelData.appIcon
                                 x: 14
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: entry.modelData.icon || (entry.modelData.info ? "" : "\uf105")
-                                color: entry.current ? Colors.primary : Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                color: entry.current ? Colors.primary : Colors.text
+                                font.family: Colors.mono
                                 font.pixelSize: 16
                             }
                             Column {
@@ -710,15 +757,15 @@ Scope {
                                 spacing: 3
                                 Text {
                                     text: entry.modelData.label || ""
-                                    color: Colors.text
-                                    font.family: "sans-serif"
+                                    color: entry.current ? Colors.primary : Colors.text
+                                    font.family: Colors.mono
                                     font.pixelSize: 15
                                 }
                                 Text {
-                                    visible: !!entry.modelData.detail
+                                    visible: !!entry.modelData.detail && !!entry.modelData.info
                                     text: entry.modelData.detail || ""
                                     color: Colors.textDim
-                                    font.family: "sans-serif"
+                                    font.family: Colors.mono
                                     font.pixelSize: 12
                                 }
                             }
@@ -731,8 +778,8 @@ Scope {
                                     ? root.signed(root.dragKey === entry.modelData.key ? root.dragValue : entry.modelData.num)
                                     : entry.modelData.value !== undefined ? entry.modelData.value : "›"
                                 color: entry.current || entry.modelData.value === "On" || entry.modelData.value === "Ready" ? Colors.primary : Colors.textDim
-                                font.family: "sans-serif"
-                                font.pixelSize: 14
+                                font.family: Colors.mono
+                                font.pixelSize: 13
                             }
                             MouseArea {
                                 enabled: !entry.modelData.head && !entry.modelData.info
@@ -808,8 +855,9 @@ Scope {
                     }
                     Text {
                         visible: root.shown.length === 0 && root.page !== "aiusage"
-                        text: "No matching settings"
+                        text: root.page === "root" ? "Nothing matches" : "No matching settings"
                         color: Colors.textDim
+                        font.family: Colors.mono
                         font.pixelSize: 14
                         height: 48
                         verticalAlignment: Text.AlignVCenter
@@ -822,6 +870,7 @@ Scope {
                     visible: root.error !== ""
                     text: root.error
                     color: "#f87171"
+                    font.family: Colors.mono
                     font.pixelSize: 13
                     wrapMode: Text.Wrap
                 }
@@ -831,7 +880,11 @@ Scope {
                     height: footer.implicitHeight
                 Text {
                     id: footer
+                    width: parent.width - 30
+                    elide: Text.ElideRight
+                    readonly property var sel: root.shown[root.selected]
                     text: backend.running ? "Loading…"
+                        : sel && sel.detail && !sel.info ? sel.detail
                         : root.page === "input" ? (root.optionKey === "ai_create" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
                         : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
                         : root.page === "keybinds" ? "Type to search   ·   ↑ ↓ scroll   ·   Esc back"
@@ -840,7 +893,7 @@ Scope {
                         : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
                         : "↑ ↓ navigate   ·   Enter select   ·   Esc back"
                     color: Colors.textDim
-                    font.family: "sans-serif"
+                    font.family: Colors.mono
                     font.pixelSize: 12
                 }
                 // Power menu, as in the app launcher
@@ -849,7 +902,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\uf011"
                     color: powerHover.hovered ? Colors.primary : Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 18
                     HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler {

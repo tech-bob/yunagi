@@ -105,7 +105,7 @@ Scope {
                     anchors.centerIn: parent
                     text: root.icon
                     color: Colors.primary
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 18
                 }
             }

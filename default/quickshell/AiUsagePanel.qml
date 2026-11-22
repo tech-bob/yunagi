@@ -21,7 +21,7 @@ PanelWindow {
         top: true
     }
     margins {
-        top: 54
+        top: Colors.panelTop
     }
 
     PanelBackground {}

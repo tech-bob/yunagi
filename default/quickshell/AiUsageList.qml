@@ -22,7 +22,7 @@ Column {
                     id: name
                     text: agent.modelData.name
                     color: Colors.text
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 17
                     font.weight: Font.Bold
                 }
@@ -31,7 +31,7 @@ Column {
                     anchors.baseline: name.baseline
                     text: agent.modelData.stale ? "not updated" : agent.modelData.plan || ""
                     color: agent.modelData.stale ? "#e0af68" : Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 14
                     font.capitalization: agent.modelData.stale ? Font.MixedCase : Font.Capitalize
                 }
@@ -57,7 +57,7 @@ Column {
                             anchors.verticalCenter: parent.verticalCenter
                             text: lim.modelData.label
                             color: Colors.textDim
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 14
                         }
                         // Bar of use; the thin mark is where use would be at an even pace
@@ -92,7 +92,7 @@ Column {
                             horizontalAlignment: Text.AlignRight
                             text: Math.round(lim.used * 100) + "%"
                             color: AiUsage.color(lim.used)
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 15
                             font.weight: Font.DemiBold
                         }
@@ -103,7 +103,7 @@ Column {
                             + Qt.formatDateTime(new Date(lim.modelData.resetsAt), "ddd HH:mm")
                             + (lim.used > AiUsage.gone(lim.modelData) + 0.05 ? "  ·  ahead" : "")
                         color: Colors.textDim
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 13
                     }
                 }

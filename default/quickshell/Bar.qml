@@ -145,6 +145,13 @@ Scope {
     }
 
     IpcHandler {
+        target: "battery"
+        function toggle(): void {
+            root.togglePanel("battery");
+        }
+    }
+
+    IpcHandler {
         target: "display"
         function toggle(): void {
             if (root.activePanel === "display") {
@@ -206,12 +213,7 @@ Scope {
                 left: true
                 right: true
             }
-            margins {
-                top: 10
-                left: 10
-                right: 10
-            }
-            implicitHeight: 36
+            implicitHeight: Colors.barHeight
             color: "transparent"
 
             Rectangle {
@@ -222,8 +224,8 @@ Scope {
 
             Item {
                 anchors.fill: parent
-                anchors.leftMargin: 8
-                anchors.rightMargin: 10
+                anchors.leftMargin: 10
+                anchors.rightMargin: 12
 
                 Row {
                     id: leftRow
@@ -234,9 +236,9 @@ Scope {
                     // Yunagi mark: left click opens the Yunagi menu, right click cycles the mark candidates
                     Image {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 28
-                        height: 28
-                        sourceSize: Qt.size(56, 56)
+                        width: 18
+                        height: 18
+                        sourceSize: Qt.size(36, 36)
                         source: Qt.resolvedUrl("mark/" + root.marks[root.markIdx] + ".svg")
 
                         MouseArea {
@@ -269,8 +271,8 @@ Scope {
                             readonly property bool focused: ws ? ws.focused : false
                             readonly property bool used: ws ? ws.toplevels.values.length > 0 : false
 
-                            height: 30
-                            width: 18
+                            height: Colors.barHeight
+                            width: 16
 
                             Text {
                                 anchors.centerIn: parent
@@ -278,8 +280,8 @@ Scope {
                                 text: wsId
                                 color: used ? Colors.text : Colors.textDim
                                 opacity: used ? 1 : 0.4
-                                font.family: "Hack Nerd Font"
-                                font.pixelSize: 13
+                                font.family: Colors.mono
+                                font.pixelSize: 12
                                 font.weight: used ? Font.Bold : Font.Normal
                             }
 
@@ -287,7 +289,7 @@ Scope {
                             Rectangle {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 3
+                                anchors.bottomMargin: 2
                                 visible: used && !focused
                                 width: 10
                                 height: 2
@@ -297,8 +299,8 @@ Scope {
                             Rectangle {
                                 anchors.centerIn: parent
                                 visible: focused
-                                width: 12
-                                height: 12
+                                width: 9
+                                height: 9
                                 radius: 0
                                 color: Colors.primary
                             }
@@ -360,8 +362,8 @@ Scope {
                                     ? "󰻂 " + Math.floor(capture.recSecs / 60) + ":" + String(capture.recSecs % 60).padStart(2, "0")
                                     : modelData.icon
                                 color: modelData.id === "rec" && capture.recording ? "#f7768e" : (active ? Colors.primary : Colors.textDim)
-                                font.family: "Hack Nerd Font"
-                                font.pixelSize: 17
+                                font.family: Colors.mono
+                                font.pixelSize: 14
                                 font.weight: Font.Bold
 
                                 PopupWindow {
@@ -390,7 +392,7 @@ Scope {
                                             anchors.centerIn: parent
                                             text: togIcon.modelData.id === "rec" && capture.recording ? "Stop recording" : togIcon.modelData.tip
                                             color: Colors.text
-                                            font.family: "Hack Nerd Font"
+                                            font.family: Colors.mono
                                             font.pixelSize: 13
                                             font.weight: Font.DemiBold
                                         }
@@ -426,8 +428,8 @@ Scope {
                     anchors.centerIn: parent
                     text: Qt.formatDateTime(clock.date, "hh:mm AP")
                     color: Colors.text
-                    font.family: "Hack Nerd Font"
-                    font.pixelSize: 17
+                    font.family: Colors.mono
+                    font.pixelSize: 13
                     font.weight: Font.DemiBold
 
                     MouseArea {
@@ -443,10 +445,10 @@ Scope {
                     id: robot
                     visible: AiUsage.agents.length > 0
                     anchors.left: clockText.right
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 19
-                    height: 19
+                    width: 15
+                    height: 15
                     sourceSize: Qt.size(48, 48)
                     readonly property real worst: Math.max(0, ...AiUsage.agents.map(a => AiUsage.peak(a)))
                     readonly property color tint: worst >= 0.9 ? "#f7768e" : worst >= 0.7 ? "#e0af68" : "#9ece6a"
@@ -474,7 +476,7 @@ Scope {
                         IconImage {
                             id: trayIcon
                             required property var modelData
-                            implicitSize: 18
+                            implicitSize: 15
                             source: modelData.icon
                             anchors.verticalCenter: parent.verticalCenter
 
@@ -516,8 +518,8 @@ Scope {
                             return up.length > 0 ? icon + "  󰖂 " + up.join(", ") : icon;
                         }
                         color: root.activePanel === "network" ? Colors.primary : Colors.textDim
-                        font.family: "Hack Nerd Font"
-                        font.pixelSize: 18
+                        font.family: Colors.mono
+                        font.pixelSize: 13
                         anchors.verticalCenter: parent.verticalCenter
 
                         MouseArea {
@@ -538,8 +540,8 @@ Scope {
                             return "󰂯";
                         }
                         color: root.activePanel === "bt" ? Colors.primary : Colors.textDim
-                        font.family: "Hack Nerd Font"
-                        font.pixelSize: 18
+                        font.family: Colors.mono
+                        font.pixelSize: 13
                         anchors.verticalCenter: parent.verticalCenter
 
                         MouseArea {
@@ -557,8 +559,8 @@ Scope {
                             return icon + " " + audio.volPct + "%";
                         }
                         color: root.activePanel === "audio" ? Colors.primary : Colors.textDim
-                        font.family: "Hack Nerd Font"
-                        font.pixelSize: 15
+                        font.family: Colors.mono
+                        font.pixelSize: 13
                         font.weight: Font.Bold
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -580,8 +582,8 @@ Scope {
                     Text {
                         text: "󰍹"
                         color: root.activePanel === "brightness" ? Colors.primary : Colors.textDim
-                        font.family: "Hack Nerd Font"
-                        font.pixelSize: 15
+                        font.family: Colors.mono
+                        font.pixelSize: 13
                         font.weight: Font.Bold
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -610,8 +612,8 @@ Scope {
                             return icon + " " + battery.batPct + "%";
                         }
                         color: (battery.batPct < 20 && !battery.batCharging && !battery.batFull) ? "#f7768e" : "#9ece6a"
-                        font.family: "Hack Nerd Font"
-                        font.pixelSize: 15
+                        font.family: Colors.mono
+                        font.pixelSize: 13
                         anchors.verticalCenter: parent.verticalCenter
 
                         MouseArea {
@@ -648,7 +650,7 @@ Scope {
                 right: true
             }
             margins {
-                top: 52
+                top: Colors.barHeight
             }
 
             MouseArea {

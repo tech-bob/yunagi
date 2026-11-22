@@ -36,7 +36,7 @@ Scope {
             top: true
         }
         margins {
-            top: 40
+            top: Colors.panelTop - 14
         }
 
         Column {

@@ -102,7 +102,7 @@ Scope {
             Text {
                 text: "Screenrecord…"
                 color: Colors.text
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 14
                 bottomPadding: 6
             }
@@ -124,7 +124,7 @@ Scope {
                         anchors.leftMargin: 14
                         text: "󰕧  " + parent.modelData.label
                         color: parent.sel ? Colors.primary : Colors.text
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 14
                     }
 
@@ -162,7 +162,7 @@ Scope {
             top: true
         }
         margins {
-            top: 54
+            top: Colors.panelTop
         }
 
         PanelBackground {}
@@ -185,7 +185,7 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "capture"
                 color: Colors.primary
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 17
                 font.weight: Font.DemiBold
             }
@@ -193,7 +193,7 @@ Scope {
             Text {
                 text: "SCREENSHOT"
                 color: Colors.tertiary
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 13
                 font.weight: Font.Bold
             }
@@ -217,7 +217,7 @@ Scope {
             Text {
                 text: "RECORD"
                 color: Colors.tertiary
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 13
                 font.weight: Font.Bold
             }

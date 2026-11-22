@@ -48,7 +48,7 @@ PanelWindow {
         top: true
     }
     margins {
-        top: 54
+        top: Colors.panelTop
     }
 
     PanelBackground {
@@ -83,7 +83,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "‹"
                 color: Colors.textDim
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 22 * calWin.k
                 MouseArea {
                     anchors.fill: parent
@@ -97,7 +97,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 text: Qt.locale("en_US").monthName(calWin.calMonth.getMonth()) + " " + calWin.calMonth.getFullYear()
                 color: Colors.primary
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 17 * calWin.k
                 font.weight: Font.DemiBold
             }
@@ -107,7 +107,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: "›"
                 color: Colors.textDim
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 22 * calWin.k
                 MouseArea {
                     anchors.fill: parent
@@ -133,7 +133,7 @@ PanelWindow {
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
                     color: Colors.tertiary
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 13 * calWin.k
                     font.weight: Font.Bold
                 }
@@ -164,7 +164,7 @@ PanelWindow {
                         anchors.centerIn: parent
                         text: parent.isWeek ? parent.modelData.week : parent.modelData.day.getDate()
                         color: parent.today ? Colors.surface : (parent.isWeek ? Colors.outline : (parent.inMonth ? Colors.text : Colors.outlineVariant))
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 15 * calWin.k
                         font.weight: parent.today ? Font.Bold : Font.Normal
                     }
@@ -189,7 +189,7 @@ PanelWindow {
                 anchors.top: parent.top
                 text: calClock.date.getFullYear()
                 color: Colors.outline
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 13 * calWin.k
             }
 
@@ -198,7 +198,7 @@ PanelWindow {
                 anchors.top: parent.top
                 text: Math.round(parent.yearPct * 100) + "%"
                 color: Colors.outline
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 13 * calWin.k
             }
 

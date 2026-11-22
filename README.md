@@ -76,8 +76,8 @@ Optional flags (useful from the ISO chroot or scripts):
 | Key | Action |
 |---|---|
 | `Super+Return` | Terminal |
-| `Super+Space` | Launcher |
-| `Super+Ctrl+Space` | Menu |
+| `Super+Space` | Menu |
+| `Super+Ctrl+Space` | Launcher |
 | `Super+K` | Keybinds |
 | `Super+U` | AI usage |
 | `Super+E` | File manager |
@@ -104,11 +104,11 @@ Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 
 ## Menu
 
-`Super+Ctrl+Space`, or a click on the mark in the bar.
+`Super+Space`, or a click on the mark in the bar.
 
 | Page | What is on it |
 |---|---|
-| Apps | The app launcher (`Super+Space`) |
+| Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
 | AI | The AI account's agents, AI usage, Grok Bot and Hermes, the shared terminal |
 | Settings | Screen, lock screen, menu size, the mark; keyboard, mouse & touchpad, keybinds; git, SSH |

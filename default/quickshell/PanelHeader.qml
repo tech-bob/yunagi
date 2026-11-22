@@ -19,7 +19,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: ph.icon
             color: Colors.text
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 24
         }
 
@@ -30,7 +30,7 @@ Item {
             Text {
                 text: ph.title
                 color: Colors.text
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 17
                 font.weight: Font.Bold
             }
@@ -38,7 +38,7 @@ Item {
             Text {
                 text: ph.mood
                 color: Colors.primary
-                font.family: "Hack Nerd Font"
+                font.family: Colors.mono
                 font.pixelSize: 11
                 font.weight: Font.Bold
                 font.letterSpacing: 1.5

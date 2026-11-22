@@ -205,7 +205,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
             right: !root.centered
         }
         margins {
-            top: root.centered ? Math.max(54, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : 54
+            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
             right: 10
         }
 
@@ -315,7 +315,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                             Text {
                                 text: "IPV4"
                                 color: Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 11
                                 font.weight: Font.Bold
                                 font.letterSpacing: 1
@@ -337,7 +337,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                             anchors.centerIn: parent
                                             text: modelData[0]
                                             color: parent.on ? Colors.primary : Colors.textDim
-                                            font.family: "Hack Nerd Font"
+                                            font.family: Colors.mono
                                             font.pixelSize: 13
                                         }
                                         MouseArea {
@@ -355,7 +355,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                 wrapMode: Text.Wrap
                                 text: "Now " + (root.edit.nowAddress || "—") + (root.edit.nowGateway ? " via " + root.edit.nowGateway : "")
                                 color: Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 12
                             }
 
@@ -367,7 +367,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                 wrapMode: Text.Wrap
                                 text: conn.problem
                                 color: "#f7768e"
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 12
                             }
 
@@ -389,7 +389,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                             anchors.centerIn: parent
                                             text: parent.modelData
                                             color: parent.primary ? Colors.surface : Colors.textDim
-                                            font.family: "Hack Nerd Font"
+                                            font.family: Colors.mono
                                             font.pixelSize: 13
                                             font.weight: Font.DemiBold
                                         }
@@ -499,7 +499,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                 visible: psk.text === ""
                                 text: "Password"
                                 color: Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 14
                             }
 
@@ -511,7 +511,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                 verticalAlignment: TextInput.AlignVCenter
                                 echoMode: TextInput.Password
                                 color: Colors.text
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 14
                                 focus: parent.visible
                                 onVisibleChanged: if (visible) { text = ""; forceActiveFocus(); }

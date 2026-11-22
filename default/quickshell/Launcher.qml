@@ -168,25 +168,12 @@ Scope {
 
                 Text {
                     id: glyph
-                    anchors.right: closeButton.left
-                    anchors.rightMargin: 16
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     text: ""
                     color: Colors.primary
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 18
-                }
-
-                Text {
-                    id: closeButton
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "\uf00d"
-                    color: closeHover.hovered ? Colors.primary : Colors.textDim
-                    font.family: "Hack Nerd Font"
-                    font.pixelSize: 18
-                    HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: root.open = false }
                 }
 
                 TextInput {
@@ -305,7 +292,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "\uf011"
                     color: powerHover.hovered ? Colors.primary : Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 18
                     HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
                     TapHandler {

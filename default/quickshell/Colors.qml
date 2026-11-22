@@ -9,6 +9,10 @@ Singleton {
     readonly property var c: {
         try { return JSON.parse(file.text()); } catch (e) { return {}; }
     }
+    // Bar geometry: the bar sits flush at the top; panels open panelTop px down
+    readonly property int barHeight: 28
+    readonly property int panelTop: barHeight + 8
+
     readonly property color primary: c.primary || "#52d5ff"
     readonly property color surface: c.surface || "#04090a"
     readonly property color surfaceContainer: c.surfaceContainer || "#0f1619"
@@ -20,6 +24,17 @@ Singleton {
     readonly property color outline: c.outline || "#879298"
     readonly property color tertiary: c.tertiary || "#abc8f7"
     readonly property color outlineVariant: c.outlineVariant || "#3d484d"
+
+    // Monospace font chosen in Settings → Font (yunagi-settings writes the file)
+    readonly property string mono: fontFile.text().trim() || "Hack Nerd Font"
+
+    FileView {
+        id: fontFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/font"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+    }
 
     FileView {
         id: file

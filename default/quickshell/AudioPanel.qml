@@ -180,7 +180,7 @@ Scope {
             right: !root.centered
         }
         margins {
-            top: root.centered ? Math.max(54, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : 54
+            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
             right: 10
         }
 
@@ -219,7 +219,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.volMuted ? "󰝟" : "󰕾"
                         color: Colors.text
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 24
                     }
 
@@ -230,7 +230,7 @@ Scope {
                         Text {
                             text: "Audio"
                             color: Colors.text
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 17
                             font.weight: Font.Bold
                         }
@@ -242,7 +242,7 @@ Scope {
                                 : root.volPct <= 85 ? "TURNED UP"
                                 : "FULL BLAST"
                             color: Colors.primary
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 11
                             font.weight: Font.Bold
                             font.letterSpacing: 1.5

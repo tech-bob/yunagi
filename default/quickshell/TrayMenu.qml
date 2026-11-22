@@ -39,7 +39,7 @@ Scope {
             right: true
         }
         margins {
-            top: 54
+            top: Colors.panelTop
             right: root.screen ? Math.max(10, root.screen.width - root.anchorX - width / 2) : 10
         }
 

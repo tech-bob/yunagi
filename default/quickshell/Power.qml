@@ -167,7 +167,7 @@ Scope {
                                 anchors.centerIn: parent
                                 text: item.modelData.icon
                                 color: item.current ? Colors.primary : Colors.text
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 28
                             }
 

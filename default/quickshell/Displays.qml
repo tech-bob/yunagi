@@ -118,7 +118,7 @@ PanelWindow {
         Text {
             text: win.swedishUi ? "skärmar" : "displays"
             color: Colors.primary
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 15
             font.weight: Font.DemiBold
         }
@@ -143,7 +143,7 @@ PanelWindow {
                     anchors.leftMargin: 16
                     text: parent.modelData.label
                     color: parent.sel ? Colors.text : Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 16
                 }
 

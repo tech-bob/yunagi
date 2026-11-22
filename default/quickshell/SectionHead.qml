@@ -11,7 +11,7 @@ Item {
         anchors.bottom: parent.bottom
         text: parent.label
         color: Colors.textDim
-        font.family: "Hack Nerd Font"
+        font.family: Colors.mono
         font.pixelSize: 12
         font.weight: Font.Bold
         font.letterSpacing: 1
@@ -22,7 +22,7 @@ Item {
         anchors.bottom: parent.bottom
         text: parent.value
         color: Colors.textDim
-        font.family: "Hack Nerd Font"
+        font.family: Colors.mono
         font.pixelSize: 12
         font.weight: Font.Bold
     }

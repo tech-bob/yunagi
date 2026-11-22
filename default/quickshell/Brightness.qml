@@ -267,7 +267,7 @@ Scope {
             right: !root.centered
         }
         margins {
-            top: root.centered ? Math.max(54, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : 54
+            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
             right: 10
         }
 
@@ -304,7 +304,7 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "󰍹"
                         color: Colors.text
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 24
                     }
 
@@ -315,7 +315,7 @@ Scope {
                         Text {
                             text: "Display"
                             color: Colors.text
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 17
                             font.weight: Font.Bold
                         }
@@ -327,7 +327,7 @@ Scope {
                                 : briCol.bri <= 80 ? "DAYLIGHT"
                                 : "SUN BLAST"
                             color: Colors.primary
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 11
                             font.weight: Font.Bold
                             font.letterSpacing: 1.5
@@ -340,7 +340,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     text: briCol.mon
                     color: Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 12
                     font.weight: Font.Bold
                 }
@@ -385,7 +385,7 @@ Scope {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: mapMon.modelData.model || mapMon.modelData.name
                                 color: mapMon.cur ? Colors.primary : Colors.textDim
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 11
                                 font.weight: Font.Bold
                                 width: Math.min(implicitWidth, mapMon.width - 8)
@@ -397,7 +397,7 @@ Scope {
                                 anchors.horizontalCenter: parent.horizontalCenter
                                 text: "main"
                                 color: Colors.primary
-                                font.family: "Hack Nerd Font"
+                                font.family: Colors.mono
                                 font.pixelSize: 10
                             }
                         }
@@ -438,7 +438,7 @@ Scope {
                             anchors.centerIn: parent
                             text: "󰶐 " + offMon.modelData.model + " · off"
                             color: offMon.cur ? Colors.primary : Colors.textDim
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 11
                             font.weight: Font.Bold
                         }
@@ -468,7 +468,7 @@ Scope {
                     anchors.centerIn: parent
                     text: briCol.isOff ? "󰍹  turn on" : "󰶐  turn off"
                     color: briCol.isOff ? Colors.primary : Colors.textDim
-                    font.family: "Hack Nerd Font"
+                    font.family: Colors.mono
                     font.pixelSize: 13
                     font.weight: Font.Bold
                 }
@@ -586,7 +586,7 @@ Scope {
                             anchors.centerIn: parent
                             text: modelData + "x"
                             color: parent.on ? Colors.text : Colors.textDim
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 13
                             font.weight: Font.Bold
                         }
@@ -634,7 +634,7 @@ Scope {
                             anchors.centerIn: parent
                             text: Math.round(modelData)
                             color: parent.on ? Colors.text : Colors.textDim
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 13
                             font.weight: Font.Bold
                         }
@@ -699,7 +699,7 @@ Scope {
                             anchors.centerIn: parent
                             text: modelData.label ?? ""
                             color: parent.on ? Colors.primary : Colors.textDim
-                            font.family: "Hack Nerd Font"
+                            font.family: Colors.mono
                             font.pixelSize: 13
                             font.weight: Font.Bold
                         }

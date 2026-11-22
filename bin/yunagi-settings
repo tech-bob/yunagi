@@ -214,6 +214,19 @@ def read_git():
 MENU_SIZE = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "yunagi/menu-size"
 
 
+# Monospace font for Quickshell (Colors.mono) and kitty (include font.conf)
+FONT = MENU_SIZE.parent / "font"
+FONTS = ("Hack Nerd Font", "JetBrainsMono Nerd Font")
+KITTY_FONT = Path.home() / ".config/kitty/font.conf"
+
+
+def read_font():
+    try:
+        return {"font": FONT.read_text().strip() or FONTS[0]}
+    except OSError:
+        return {"font": FONTS[0]}
+
+
 def read_menu_size():
     try:
         return {"menu_size": float(MENU_SIZE.read_text())}
@@ -312,6 +325,14 @@ def set_other(key, raw):
     elif key in ("natural_scroll", "tap_to_click"):
         inp[key] = new
         write_input(inp)
+    elif key == "font":
+        if raw not in FONTS:
+            raise ValueError("Unknown font.")
+        FONT.parent.mkdir(parents=True, exist_ok=True)
+        FONT.write_text(raw + "\n")
+        KITTY_FONT.parent.mkdir(parents=True, exist_ok=True)
+        KITTY_FONT.write_text(f"font_family {raw}\n")
+        subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
     elif key == "menu_size":
         if not 0.5 <= float(raw) <= 1.5:
             raise ValueError("Menu size is between 50 and 150 %.")
@@ -342,6 +363,7 @@ def get_all(idle_text):
     out.update(read_input())
     out.update(read_git())
     out.update(read_menu_size())
+    out.update(read_font())
     out.update(read_display_name())
     out.update(read_lock())
     return out

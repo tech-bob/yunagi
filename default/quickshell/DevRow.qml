@@ -27,7 +27,7 @@ Rectangle {
         anchors.rightMargin: 10
         text: dr.detail
         color: dr.accented ? dr.accent : Colors.textDim
-        font.family: "Hack Nerd Font"
+        font.family: Colors.mono
         font.pixelSize: 12
     }
 
@@ -42,7 +42,7 @@ Rectangle {
         Text {
             text: dr.icon
             color: dr.fg
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 15
         }
 
@@ -51,7 +51,7 @@ Rectangle {
             elide: Text.ElideRight
             text: dr.label
             color: dr.fg
-            font.family: "Hack Nerd Font"
+            font.family: Colors.mono
             font.pixelSize: 14
             font.weight: dr.active ? Font.DemiBold : Font.Normal
         }

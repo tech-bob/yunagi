@@ -90,7 +90,7 @@ Scope {
             right: !root.centered
         }
         margins {
-            top: root.centered ? Math.max(54, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : 54
+            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
             right: 10
         }
 

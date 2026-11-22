@@ -267,7 +267,7 @@ Scope {
                         width: 20
                         text: entry.modelData.image ? "\uf03e" : "\uf0c5"
                         color: Colors.primary
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 15
                     }
 
@@ -280,7 +280,7 @@ Scope {
                         text: entry.modelData.text.replace(/\s+/g, " ")
                         elide: Text.ElideRight
                         color: Colors.text
-                        font.family: "Hack Nerd Font"
+                        font.family: Colors.mono
                         font.pixelSize: 14
                     }
 
