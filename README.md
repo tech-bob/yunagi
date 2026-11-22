@@ -148,6 +148,12 @@ The agents get a Yunagi skill (`default/agents/skills/yunagi`, linked into
 `~/.claude/skills` and `~/.codex/skills`): the account, `/home/delat`, the shared
 terminal and Yunagi's files and commands, so they know how this desktop works.
 
+## Weather
+
+Right of the clock: the weather's icon and temperature from Open-Meteo (free, no key),
+read every 15 minutes. A click opens the forecast: feels like, wind and humidity, the
+next hours and five days, and the place (Trollhättan, Göteborg or Ulricehamn).
+
 ## Network
 
 The network panel in the bar connects to Wi-Fi and VPNs. The network you are on

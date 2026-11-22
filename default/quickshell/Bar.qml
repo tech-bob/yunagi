@@ -149,6 +149,13 @@ Scope {
     }
 
     IpcHandler {
+        target: "weather"
+        function toggle(): void {
+            root.togglePanel("weather");
+        }
+    }
+
+    IpcHandler {
         target: "reminder"
         function toggle(): void {
             root.togglePanel("reminder");
@@ -455,6 +462,26 @@ Scope {
                     }
                 }
 
+                // The weather by the clock: icon and temperature, a click opens the forecast
+                Text {
+                    visible: weather.ready
+                    anchors.left: clockText.right
+                    anchors.leftMargin: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: weather.ready ? weather.icon(weather.data.current.weather_code, weather.data.current.is_day) + " " + weather.deg(weather.temp) : ""
+                    color: root.activePanel === "weather" ? Colors.primary : Colors.textDim
+                    font.family: Colors.mono
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+
+                    MouseArea {
+                        anchors.fill: parent
+                        anchors.margins: -4
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.togglePanel("weather", bar.screen)
+                    }
+                }
+
                 Row {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
@@ -699,6 +726,13 @@ Scope {
         onCloseRequested: root.closeAll()
         centered: root.panelCentered
         onAdjusted: osd.volume(audio.volPct, audio.volMuted)
+    }
+
+    WeatherPanel {
+        id: weather
+        open: root.activePanel === "weather"
+        screen: root.popScreen
+        onCloseRequested: root.closeAll()
     }
 
     ReminderPanel {
