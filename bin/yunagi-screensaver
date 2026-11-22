@@ -349,7 +349,7 @@ def make_scene(style, W, H, glyph):
         else:
             c.sx, c.sy = random.uniform(0, W), random.uniform(0, H)
     s.bg = style["bg"]()
-    s.length = style["intro"] + style["hold"] + style["outro"] + 0.8
+    s.length = (style["intro"] + style["hold"] + style["outro"]) / SPEED + 0.8
     return s
 
 HOME = Path.home()
@@ -360,7 +360,9 @@ EFFECTS = ["beams", "binarypath", "blackhole", "bouncyballs", "bubbles", "burn",
            "orbittingvolley", "overflow", "pour", "print", "rain", "randomsequence", "rings", "scattered",
            "slice", "slide", "smoke", "spotlights", "spray", "swarm", "sweep", "synthgrid", "thunderstorm",
            "unstable", "vhstape", "waves", "wipe"]
-HOLD = 4
+# Pace of everything: the scenes' times are divided by it, TTE's frame rate multiplied
+SPEED = float(os.environ.get("YUNAGI_SS_SPEED") or 1.4)
+HOLD = 4 / SPEED
 
 def theme_stops():
     """The theme's tertiary and primary colours, as TTE gradient stops."""
@@ -396,7 +398,7 @@ def classic(style, W, H, glyph, start):
         if t >= s.length:
             return False
         st = s.style
-        intro, hold, outro = st["intro"], st["hold"], st["outro"]
+        intro, hold, outro = st["intro"] / SPEED, st["hold"] / SPEED, st["outro"] / SPEED
 
         if st.get("bg_rain"):
             # Matrix: pure rain for half the intro, then the logo locks in
@@ -490,7 +492,7 @@ def tte(effect, art, size, start):
         out.write("\x1b[0m\x1b[2J\x1b[H" + art.read_text().replace("\n", "\r\n"))
         out.flush()
         return waited(20, start)
-    args = [str(TTE), "-i", str(art), "--frame-rate", "60",
+    args = [str(TTE), "-i", str(art), "--frame-rate", str(round(60 * SPEED)),
             # TTE gets no terminal on stdin (keys come here), so it is told the size
             "--canvas-width", str(size.columns), "--canvas-height", str(size.lines - 1),
             "--anchor-canvas", "c", "--anchor-text", "c", "--no-eol", effect]
