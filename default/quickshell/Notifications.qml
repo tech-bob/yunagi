@@ -32,8 +32,10 @@ Scope {
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
 
+        // Top right, lined up with the bar's panels (10 px from the edge)
         anchors {
             top: true
+            right: true
         }
         margins {
             top: Colors.panelTop - 14
@@ -45,6 +47,7 @@ Scope {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.margins: 20
+            anchors.rightMargin: 10
             spacing: 8
 
             Repeater {

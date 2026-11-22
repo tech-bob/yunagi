@@ -347,11 +347,12 @@ Scope {
 
                         Repeater {
                             model: [
-                                { id: "awake", icon: "󰅶", tip: "Stay awake" },
                                 { id: "rec", icon: "󰻂", tip: "Screen recording" },
                                 { id: "night", icon: "󰖔", tip: "Night light" },
                                 { id: "dnd", icon: "󰂛", tip: "Silence notifications" },
-                                { id: "remind", icon: "󰀠", tip: "Reminders" }
+                                { id: "remind", icon: "󰀠", tip: "Reminders" },
+                                // Next to the clock
+                                { id: "awake", icon: "󰅶", tip: "Stay awake" }
                             ]
 
                             Text {
