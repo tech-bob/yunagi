@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # Yunagi screensaver. Each round is either one of Yunagi's own scenes on the name
 # (matrix, rainbow rain, prism, ember, glacier, mono) or a TerminalTextEffects effect
-# on the name, the diamond or the labyrinth (default/screensaver/*.txt) in the theme's
+# on the name or the diamond (default/screensaver/*.txt) in the theme's
 # colours. Without arguments: opens a fullscreen kitty per monitor running it. --run:
 # the scenes themselves. YUNAGI_SS_STYLE=<scene> or YUNAGI_SS_EFFECT=<tte effect>, with
-# YUNAGI_SS_ART=<yunagi|diamant|labyrint>, picks one; YUNAGI_SS_LOG=<file> logs why it
+# YUNAGI_SS_ART=<yunagi|diamant>, picks one; YUNAGI_SS_LOG=<file> logs why it
 # exits. Any key or mouse movement ends it.
 import colorsys, json, math, os, random, select, shutil, signal, subprocess, sys, termios, time, tty
 from pathlib import Path
