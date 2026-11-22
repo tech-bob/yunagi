@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# yunagi-present TITLE COMMAND [ARGS...]
+# The rainbow logo and TITLE in the theme's accent, then COMMAND in this terminal (sudo
+# and pacman can talk to you), then Done or Failed and Enter to return. Exits as COMMAND.
+title=$1
+shift
+
+accent=$(python3 -c 'import json, os
+c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
+print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))' 2>/dev/null || echo "82;213;255")
+
+clear
+"$(dirname "$(readlink -f "$0")")/yunagi-logo" 2>/dev/null || true
+printf '  \e[1;38;2;%sm%s\e[0m\n\n' "$accent" "$title"
+
+"$@"
+rc=$?
+
+if [ $rc -eq 0 ]; then
+    printf '\n  \e[1;38;2;%sm✓ Done\e[0m' "$accent"
+else
+    printf '\n  \e[1;38;2;247;118;142m✗ Failed\e[0m'
+fi
+printf '  \e[2m· Enter to return\e[0m'
+read -r _
+exit $rc

@@ -227,13 +227,19 @@ impl App {
 }
 
 // Leaves the TUI, runs a command in the plain terminal so sudo/pacman can talk to the user.
-fn run_in_terminal(terminal: &mut DefaultTerminal, cmd: &str, args: &[&str]) -> io::Result<()> {
+// yunagi-present frames it (rainbow logo, title, Done or Failed); without it, plain.
+fn run_in_terminal(terminal: &mut DefaultTerminal, title: &str, cmd: &str, args: &[&str]) -> io::Result<()> {
     execute!(io::stdout(), DisableMouseCapture)?;
     ratatui::restore();
-    let ok = Command::new(cmd).args(args).status().is_ok_and(|s| s.success());
-    print!("\n{} — press Enter to return", if ok { "Done" } else { "Failed" });
-    io::stdout().flush()?;
-    io::stdin().read_line(&mut String::new())?;
+    let present = std::env::var("HOME").map(|h| format!("{h}/.local/bin/yunagi-present")).unwrap_or_default();
+    if std::path::Path::new(&present).exists() {
+        let _ = Command::new(&present).arg(title).arg(cmd).args(args).status();
+    } else {
+        let ok = Command::new(cmd).args(args).status().is_ok_and(|s| s.success());
+        print!("\n{} — press Enter to return", if ok { "Done" } else { "Failed" });
+        io::stdout().flush()?;
+        io::stdin().read_line(&mut String::new())?;
+    }
     *terminal = ratatui::init();
     execute!(io::stdout(), EnableMouseCapture)?;
     Ok(())
@@ -319,30 +325,30 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
             KeyCode::Char('i') => {
                 if let Some(p) = app.selected().filter(|p| !p.installed) {
                     if p.repo == "aur" {
-                        run_in_terminal(terminal, "paru", &["-S", &p.name])?;
+                        run_in_terminal(terminal, &format!("Installing {}…", p.name), "paru", &["-S", &p.name])?;
                     } else {
-                        run_in_terminal(terminal, "sudo", &["pacman", "-S", &p.name])?;
+                        run_in_terminal(terminal, &format!("Installing {}…", p.name), "sudo", &["pacman", "-S", &p.name])?;
                     }
                     app.refresh();
                 }
             }
             KeyCode::Char('r') => {
                 if let Some(p) = app.selected().filter(|p| p.installed) {
-                    run_in_terminal(terminal, "sudo", &["pacman", "-Rns", &p.name])?;
+                    run_in_terminal(terminal, &format!("Removing {}…", p.name), "sudo", &["pacman", "-Rns", &p.name])?;
                     app.refresh();
                 }
             }
             KeyCode::Char('u') => {
-                run_in_terminal(terminal, "bash", &["-c", UPDATE_ALL])?;
+                run_in_terminal(terminal, "Updating everything…", "bash", &["-c", UPDATE_ALL])?;
                 app.aur = has_paru();
                 app.refresh();
             }
             KeyCode::Char('s') => {
-                run_in_terminal(terminal, "sudo", &["pacman", "-Syu"])?;
+                run_in_terminal(terminal, "Updating the system packages…", "sudo", &["pacman", "-Syu"])?;
                 app.refresh();
             }
             KeyCode::Char('a') if !app.aur => {
-                run_in_terminal(terminal, "sh", &["-c", ENABLE_AUR])?;
+                run_in_terminal(terminal, "Turning on the AUR…", "sh", &["-c", ENABLE_AUR])?;
                 app.aur = has_paru();
                 app.status = if app.aur { "AUR enabled".into() } else { "AUR not enabled".into() };
             }
