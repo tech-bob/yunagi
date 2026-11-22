@@ -145,6 +145,13 @@ Scope {
     }
 
     IpcHandler {
+        target: "reminder"
+        function toggle(): void {
+            root.togglePanel("reminder");
+        }
+    }
+
+    IpcHandler {
         target: "battery"
         function toggle(): void {
             root.togglePanel("battery");
@@ -340,26 +347,29 @@ Scope {
 
                         Repeater {
                             model: [
-                                { id: "cap", icon: "󰹑", tip: "Screenshot" },
-                                { id: "rec", icon: "󰻂", tip: "Screen recording" },
                                 { id: "awake", icon: "󰅶", tip: "Stay awake" },
+                                { id: "rec", icon: "󰻂", tip: "Screen recording" },
                                 { id: "night", icon: "󰖔", tip: "Night light" },
-                                { id: "dnd", icon: "󰂛", tip: "Silence notifications" }
+                                { id: "dnd", icon: "󰂛", tip: "Silence notifications" },
+                                { id: "remind", icon: "󰀠", tip: "Reminders" }
                             ]
 
                             Text {
                                 id: togIcon
                                 required property var modelData
-                                readonly property bool active: modelData.id === "rec" ? capture.recording
+                                readonly property bool active: modelData.id === "rec" ? capture.recording || root.activePanel === "record"
                                     : modelData.id === "awake" ? root.stayAwake
                                     : modelData.id === "night" ? root.night
                                     : modelData.id === "dnd" ? root.dnd
-                                    : root.activePanel === "capture"
+                                    : reminders.count > 0 || root.activePanel === "reminder"
+                                // Hidden ones are not clickable: shown on hover, or while on
+                                readonly property bool shown: active || togHover.hovered
                                 anchors.verticalCenter: parent.verticalCenter
-                                opacity: active || togHover.hovered ? 1 : 0
+                                opacity: shown ? 1 : 0
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
                                 text: modelData.id === "rec" && capture.recording
                                     ? "󰻂 " + Math.floor(capture.recSecs / 60) + ":" + String(capture.recSecs % 60).padStart(2, "0")
+                                    : modelData.id === "remind" && reminders.count > 0 ? "󰀠 " + reminders.count
                                     : modelData.icon
                                 color: modelData.id === "rec" && capture.recording ? "#f7768e" : (active ? Colors.primary : Colors.textDim)
                                 font.family: Colors.mono
@@ -367,7 +377,7 @@ Scope {
                                 font.weight: Font.Bold
 
                                 PopupWindow {
-                                    visible: togMouse.containsMouse
+                                    visible: togMouse.containsMouse && togIcon.shown
                                     anchor.item: togIcon
                                     anchor.edges: Edges.Bottom
                                     anchor.gravity: Edges.Bottom
@@ -402,6 +412,7 @@ Scope {
                                 MouseArea {
                                     id: togMouse
                                     anchors.fill: parent
+                                    enabled: togIcon.shown
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
@@ -415,7 +426,7 @@ Scope {
                                         else if (id === "rec")
                                             root.toggleRecording(bar.screen);
                                         else
-                                            root.togglePanel("capture", bar.screen);
+                                            root.togglePanel("reminder", bar.screen);
                                     }
                                 }
                             }
@@ -692,6 +703,13 @@ Scope {
         onCloseRequested: root.closeAll()
         centered: root.panelCentered
         onAdjusted: osd.volume(audio.volPct, audio.volMuted)
+    }
+
+    ReminderPanel {
+        id: reminders
+        open: root.activePanel === "reminder"
+        screen: root.popScreen
+        onCloseRequested: root.closeAll()
     }
 
     BatteryPanel {

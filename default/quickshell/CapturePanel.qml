@@ -71,26 +71,25 @@ Scope {
     PanelWindow {
         visible: root.recordOpen
         implicitWidth: 420
-        implicitHeight: recCol.implicitHeight + 28
+        implicitHeight: recCol.implicitHeight + 32
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         screen: root.screen
 
-        Rectangle {
-            anchors.fill: parent
-            border.color: Colors.text
-            border.width: 2
-            color: Qt.alpha(Colors.surface, 0.96)
-        }
+        // Under the clock, as the reminders
+        anchors.top: true
+        margins.top: Colors.panelTop
+
+        PanelBackground {}
 
         Column {
             id: recCol
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 14
+            anchors.margins: 16
             spacing: 4
             focus: root.recordOpen
             Keys.onUpPressed: root.recPickSel = (root.recPickSel + root.recPicks.length - 1) % root.recPicks.length
@@ -99,13 +98,14 @@ Scope {
             Keys.onEnterPressed: root.recPick(root.recPickSel)
             Keys.onEscapePressed: root.closeRequested()
 
-            Text {
-                text: "Screenrecord…"
-                color: Colors.text
-                font.family: Colors.mono
-                font.pixelSize: 14
-                bottomPadding: 6
+            PanelHeader {
+                icon: "󰻂"
+                title: "Screen recording"
+                mood: "LIGHTS, CAMERA"
+                hasSwitch: false
             }
+
+            Item { width: 1; height: 6 }
 
             Repeater {
                 model: root.recPicks
@@ -116,7 +116,8 @@ Scope {
                     readonly property bool sel: root.recPickSel === index
                     width: recCol.width
                     height: 34
-                    color: sel ? Colors.surfaceContainerHighest : "transparent"
+                    color: sel ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHighest, 0)
+                    Behavior on color { ColorAnimation { duration: 150 } }
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
