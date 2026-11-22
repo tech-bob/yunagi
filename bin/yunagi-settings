@@ -233,6 +233,7 @@ def read_theme():
 # Transparency: panels and menus (Colors.qml reads the level), windows (Hyprland's rule)
 LEVELS = ("off", "light", "medium", "strong")
 PANEL_LEVEL = MENU_SIZE.parent / "panel-transparency"
+BAR_LEVEL = MENU_SIZE.parent / "bar-transparency"
 WINDOW_LEVEL = MENU_SIZE.parent / "window-transparency"
 WINDOW_LUA = MENU_SIZE.parent / "window-opacity.lua"
 WINDOW_OPACITY = {"off": "1.0 1.0", "light": "0.96 0.92", "medium": "0.92 0.85", "strong": "0.85 0.75"}
@@ -240,7 +241,8 @@ WINDOW_OPACITY = {"off": "1.0 1.0", "light": "0.96 0.92", "medium": "0.92 0.85",
 
 def read_transparency():
     read = lambda f, d: f.read_text().strip() if f.exists() else d
-    return {"panel_transparency": read(PANEL_LEVEL, "light"), "window_transparency": read(WINDOW_LEVEL, "medium")}
+    return {"bar_transparency": read(BAR_LEVEL, "light"), "panel_transparency": read(PANEL_LEVEL, "light"),
+            "window_transparency": read(WINDOW_LEVEL, "medium")}
 
 
 def read_font():
@@ -352,11 +354,13 @@ def set_other(key, raw):
         done = subprocess.run([THEME_CMD, "set" if key == "theme" else "style", raw], capture_output=True, text=True)
         if done.returncode:
             raise ValueError(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "Could not change the theme.")
-    elif key in ("panel_transparency", "window_transparency"):
+    elif key in ("bar_transparency", "panel_transparency", "window_transparency"):
         if raw not in LEVELS:
             raise ValueError("Transparency is off, light, medium or strong.")
         PANEL_LEVEL.parent.mkdir(parents=True, exist_ok=True)
-        if key == "panel_transparency":
+        if key == "bar_transparency":
+            BAR_LEVEL.write_text(raw + "\n")
+        elif key == "panel_transparency":
             PANEL_LEVEL.write_text(raw + "\n")
         else:
             WINDOW_LEVEL.write_text(raw + "\n")
