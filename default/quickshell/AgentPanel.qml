@@ -108,8 +108,15 @@ PanelWindow {
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.layer: WlrLayer.Overlay
 
-    anchors.top: true
-    margins.top: Colors.panelTop
+    // Top right, under the robot, as the other panels of the bar's right side
+    anchors {
+        top: true
+        right: true
+    }
+    margins {
+        top: Colors.panelTop
+        right: 10
+    }
 
     PanelBackground {}
 
@@ -127,7 +134,7 @@ PanelWindow {
         spacing: 12
 
         PanelHeader {
-            icon: "󰚩"
+            iconSource: AiUsage.robot
             title: "Agents"
             centered: true
             mood: win.account === "" ? "NO AI ACCOUNT" : !win.status.direct ? "NEEDS ONE MORE STEP" : "RUNNING AS " + win.account.toUpperCase()

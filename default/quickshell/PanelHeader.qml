@@ -3,6 +3,8 @@ import QtQuick
 Item {
     id: ph
     property string icon: ""
+    // A picture instead of the glyph (e.g. the robot)
+    property string iconSource: ""
     property string title: ""
     property string mood: ""
     property bool on: false
@@ -18,7 +20,17 @@ Item {
         anchors.horizontalCenter: ph.centered ? parent.horizontalCenter : undefined
         spacing: 14
 
+        Image {
+            visible: ph.iconSource !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            width: 24
+            height: 24
+            sourceSize: Qt.size(48, 48)
+            source: ph.iconSource
+        }
+
         Text {
+            visible: ph.iconSource === ""
             anchors.verticalCenter: parent.verticalCenter
             text: ph.icon
             color: Colors.text
