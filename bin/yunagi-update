@@ -17,7 +17,39 @@ url=https://github.com/tech-bob/yunagi
 share=$HOME/.local/share/yunagi
 state=$HOME/.local/state/yunagi/updated
 
-say() { printf '\n\e[1;36m%s\e[0m\n' "$*"; }
+# Steps in the theme's accent (Colors.qml's primary), cyan without one
+accent=$(python3 -c 'import json, os
+c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
+print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))' 2>/dev/null || echo "82;213;255")
+say() { printf '\n\e[1;38;2;%sm%s\e[0m\n' "$accent" "$*"; }
+
+# In a terminal: the rainbow logo and a box to confirm, as Omarchy's update
+if [ "$user_only" = no ] && [ -t 0 ] && [ -t 1 ]; then
+    clear
+    "$(dirname "$(readlink -f "$0")")/yunagi-logo" 2>/dev/null || true
+    c='╭╮╰╯'
+    [ "$(cat "$HOME/.local/state/yunagi/style" 2>/dev/null)" = square ] && c='┌┐└┘'
+    line=$(printf '─%.0s' $(seq 56))
+    # Padded by characters, not bytes as printf's width (• is three): ${#} in UTF-8
+    row() { local LC_ALL=C.UTF-8; printf '  \e[2m│\e[0m  %s%*s  \e[2m│\e[0m\n' "$1" $((52 - ${#1})) ""; }
+    printf '  \e[2m%s%s%s\e[0m\n' "${c:0:1}" "$line" "${c:1:1}"
+    row ""
+    printf '  \e[2m│\e[0m  \e[1;38;2;%sm%-52s\e[0m  \e[2m│\e[0m\n' "$accent" "Ready to update?"
+    row ""
+    row "• Now: Yunagi $(cat "$share/VERSION" 2>/dev/null || echo "?")"
+    row "• Let it run until it says Updated"
+    row "• Plug in the power or have a full battery"
+    row ""
+    row "What's new: github.com/tech-bob/yunagi/releases"
+    row ""
+    printf '  \e[2m%s%s%s\e[0m\n\n' "${c:2:1}" "$line" "${c:3:1}"
+    read -rsn1 -p "  Enter updates · any other key cancels " key || key=x
+    echo
+    if [ -n "$key" ]; then
+        echo "  Cancelled."
+        exit 0
+    fi
+fi
 
 restart_bar() {
     [ "$desktop" = yunagi ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || return 0
