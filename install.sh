@@ -248,8 +248,6 @@ fi
 # TerminalTextEffects for the screensaver (MIT, only on PyPI and AUR): its own venv
 as_user sh -c 'python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0' \
     || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
-# Omasnap, Omarchy's screenshot tool (MIT), for this account
-[ "$desktop" = yunagi ] && { as_user "$share/bin/yunagi-omasnap" || echo "Omasnap not installed; screenshots fall back to yunagi-screenshot"; }
 
 as_user matugen image "$home/Pictures/wallpapers/jonatan-pie-h8nxGssjQXs-unsplash.jpg" \
     -m dark -t scheme-vibrant --source-color-index 0

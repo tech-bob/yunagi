@@ -177,9 +177,6 @@ if [ ! -x "$HOME/.local/lib/yunagi-tte/bin/tte" ]; then
         || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
 fi
 
-# Omasnap at the version yunagi-omasnap names (it does nothing when that is in place)
-[ "$desktop" = yunagi ] && { "$share/bin/yunagi-omasnap" || echo "Omasnap not updated."; }
-
 # Script links: new ones added, ones to removed scripts dropped
 mkdir -p "$HOME/.local/bin"
 for l in "$HOME"/.local/bin/yunagi-*; do

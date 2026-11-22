@@ -1,7 +1,8 @@
 #!/bin/sh
 # yunagi-omasnap: installs Omarchy's screenshot tool Omasnap (MIT, github.com/omacom/omasnap)
 # for this account, from its release at the version and checksum below. Does nothing when
-# that version is already in place. Needs layer-shell-qt (packages.txt).
+# that version is already in place. Optional, run by hand: not part of install or update.
+# Needs layer-shell-qt first: sudo pacman -S --needed layer-shell-qt
 set -eu
 
 version=1.26.2
