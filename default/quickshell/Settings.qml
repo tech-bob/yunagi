@@ -51,7 +51,7 @@ Scope {
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
     readonly property string title: ({
-        root: "Yunagi", prefs: "Settings", appearance: "Appearance", screen: "Screen", lock: "Lock screen", config: "Config", look: "About mark",
+        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", config: "Config", look: "About mark",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
         choice: optionTitle, input: optionTitle, lookcolour: lookTitle
     })[page] || ""
@@ -98,13 +98,16 @@ Scope {
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" },
+            { label: "About mark", detail: "Mark and colours in System information", icon: "\uf219", page: "look" }
+        ];
+        if (page === "transparency") return [
             { label: "Bar", detail: "How much of the desktop shows through the bar", icon: "\uf2d1",
               key: "bar_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.bar_transparency) },
             { label: "Panels & menus", detail: "How much shows through the panels, menus and the app launcher", icon: "\uf009",
               key: "panel_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.panel_transparency) },
             { label: "Windows", detail: "How much shows through kitty, Files and the terminal windows", icon: "\uf2d0",
-              key: "window_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.window_transparency) },
-            { label: "About mark", detail: "Mark and colours in System information", icon: "\uf219", page: "look" }
+              key: "window_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.window_transparency) }
         ];
         if (page === "prefs") return [
             { head: "Screen" },
@@ -425,7 +428,7 @@ Scope {
         else navigate(page === "choice" || page === "input" ? optionReturn : page === "lookcolour" ? "look"
                       : page === "config" ? "system"
                       : page === "aiusage" ? "ai"
-                      : page === "look" ? "appearance"
+                      : page === "look" || page === "transparency" ? "appearance"
                       : ["screen", "lock", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
 
