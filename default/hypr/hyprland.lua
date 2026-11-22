@@ -363,7 +363,6 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call night toggle"), { descri
 hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot region"), { description = "Screenshot of a region" })
 hl.bind("ALT + SHIFT + S",        hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot shared"), { description = "Screenshot of a region, saved in /home/delat/screenshots, not the clipboard" })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot window"), { description = "Screenshot of a window you click" })
-hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot text"), { description = "Text in a region to the clipboard (OCR)" })
 hl.bind(mainMod .. " + PRINT",     hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot output"), { description = "Screenshot of the screen" })
 
 -- Scroll through existing workspaces with mainMod + scroll

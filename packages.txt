@@ -27,10 +27,6 @@ cliphist
 wl-clipboard
 grim
 slurp
-# Text from screenshots (yunagi-screenshot text)
-tesseract
-tesseract-data-eng
-tesseract-data-swe
 gpu-screen-recorder
 brightnessctl
 ddcutil

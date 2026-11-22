@@ -100,7 +100,6 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+A` | Scratchpad (`+Shift` moves the window there) |
 | `Super+S`, `Print` | Screenshot of a region (`Ctrl+Print`: the screen) |
 | `Super+Shift+S`, `Shift+Print` | Screenshot of a window you click |
-| `Super+Ctrl+S` | Text in a region to the clipboard (OCR, English and Swedish) |
 
 Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 
