@@ -1,7 +1,38 @@
 #!/bin/sh
+# yunagi-screenshot [output|region|window|text|shared]
+#   output  the focused screen      region  an area        window  a window you click
+#   text    the text in an area (OCR, English and Swedish), to the clipboard as text
+#   shared  an area, saved in /home/delat/screenshots for the AI account
+# All but shared go to the clipboard.
 set -e
 
+# The windows on the workspaces in view, as boxes slurp can pick with a click
+windows() {
+    hyprctl -j monitors | jq -r --argjson c "$(hyprctl -j clients)" '
+        [.[].activeWorkspace.id] as $ws
+        | $c[] | select(.mapped and (.hidden | not) and ([.workspace.id] | inside($ws)))
+        | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
+}
+
 case "${1:-output}" in
+    window)
+        geom=$(windows | slurp -r) || exit 1
+        grim -g "$geom" - | wl-copy --type image/png
+        ;;
+    text)
+        hyprpicker -r -z & pick=$!
+        sleep 0.2
+        geom=$(slurp -d) || { kill $pick; exit 1; }
+        text=$(grim -g "$geom" - | tesseract stdin stdout -l eng+swe 2>/dev/null | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+        kill $pick
+        if [ -n "$text" ]; then
+            printf '%s' "$text" | wl-copy
+            notify-send -a Screenshot "Text copied" "$(printf '%s' "$text" | head -c 200)"
+        else
+            notify-send -a Screenshot "No text found" "Nothing readable in that area"
+        fi
+        exit 0
+        ;;
     region|shared)
         hyprpicker -r -z & pick=$!
         sleep 0.2

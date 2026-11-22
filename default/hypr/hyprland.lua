@@ -362,7 +362,8 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call night toggle"), { descri
 -- Screenshots (shutter via yunagi-screenshot)
 hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot region"), { description = "Screenshot of a region" })
 hl.bind("ALT + SHIFT + S",        hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot shared"), { description = "Screenshot of a region, saved in /home/delat/screenshots, not the clipboard" })
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region"), { description = "Screenshot of a region with hyprshot" })
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot window"), { description = "Screenshot of a window you click" })
+hl.bind(mainMod .. " + CTRL + S",  hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot text"), { description = "Text in a region to the clipboard (OCR)" })
 hl.bind(mainMod .. " + PRINT",     hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot output"), { description = "Screenshot of the screen" })
 
 -- Scroll through existing workspaces with mainMod + scroll
@@ -387,7 +388,7 @@ hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("qs ipc call brightness down"), 
 
 hl.bind("Print",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot region"), { description = "Screenshot of a region" })
 hl.bind("CTRL + Print",  hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot output"), { description = "Screenshot of the screen" })
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m window --clipboard-only"), { description = "Screenshot of a window to the clipboard" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot window"), { description = "Screenshot of a window you click" })
 
 
 --------------------------------
