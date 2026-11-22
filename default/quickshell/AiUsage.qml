@@ -18,7 +18,8 @@ Singleton {
 
     // The robot: green, yellow from 70 % and red from 90 % of the most used limit
     readonly property real worst: Math.max(0, ...agents.map(a => peak(a)))
-    readonly property color tint: worst >= 0.9 ? "#f7768e" : worst >= 0.7 ? "#e0af68" : "#9ece6a"
+    // Grey as the bar's other icons until a limit is 70 % used
+    readonly property color tint: worst >= 0.9 ? "#f7768e" : worst >= 0.7 ? "#e0af68" : Colors.textDim
     readonly property string robot: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
         + '<g fill="' + tint + '" fill-rule="evenodd"><circle cx="12" cy="2.6" r="1.8"/><rect x="11.2" y="3.5" width="1.6" height="3"/>'
         + '<path d="M6 6.5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z'

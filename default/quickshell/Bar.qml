@@ -230,7 +230,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: 0
-                color: Qt.alpha(Colors.surface, Colors.barAlpha)
+                color: Qt.alpha(Colors.surfaceContainerHigh, Colors.barAlpha)
             }
 
             Item {
@@ -616,7 +616,9 @@ Scope {
                                 return icon;
                             return icon + " " + battery.batPct + "%";
                         }
-                        color: (battery.batPct < 20 && !battery.batCharging && !battery.batFull) ? "#f7768e" : "#9ece6a"
+                        // Grey as the other icons; red only when low
+                        color: (battery.batPct < 20 && !battery.batCharging && !battery.batFull) ? "#f7768e"
+                            : root.activePanel === "battery" ? Colors.primary : Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 13
                         anchors.verticalCenter: parent.verticalCenter
