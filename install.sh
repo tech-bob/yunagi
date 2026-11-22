@@ -122,7 +122,7 @@ else
 fi
 as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
-as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-usage
+as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 
 if [ "$desktop" = yunagi ]; then
     # Login: SDDM with the Yunagi theme, active from the next boot
@@ -231,7 +231,7 @@ as_user mkdir -p "$home/.local/state/yunagi"
 as_user mkdir -p "$home/.local/bin"
 for f in "$share"/bin/yunagi-*; do
     n=${f##*/}
-    case $n in yunagi-ai|yunagi-ai-usage) continue ;; esac
+    case $n in yunagi-ai|yunagi-ai-login|yunagi-ai-usage) continue ;; esac
     dst="$home/.local/bin/$n"
     if [ -e "$dst" ] && [ ! -L "$dst" ]; then
         as_user mkdir -p "$backup/.local/bin"

@@ -26,7 +26,9 @@ Scope {
     readonly property string helper: Quickshell.env("HOME") + "/.local/bin/yunagi-settings"
     // AI page: state from yunagi-ai, the item being worked on and its progress
     property var aiStatus: ({})
-    property string aiName: "ai"
+    property string aiName: "yoda"
+    // Creating the AI account from your own account (switch) rather than from none
+    property bool aiSwitching: false
     property string aiBusy: ""
     // SSH page: the agent and the keys, from yunagi-ssh
     property var sshStatus: ({})
@@ -163,60 +165,52 @@ Scope {
         if (page === "ai") {
             const account = aiStatus.account || "";
             const self = !!aiStatus.self;
-            // Enter opens a terminal that does the job; ready rows have nothing to do
-            const state = { install: "Install", setup: "Set up", ready: "Ready" };
-            const stateIcon = { ready: "\uf00c", install: "\uf019", setup: "\uf019" };
-            const noAccount = !self && !account;
-            const item = (key, label, detail) => ({
-                label: label, aiItem: key,
-                detail: noAccount && key !== "grokbot" && key !== "hermes" ? "Create the account first" : detail,
-                icon: aiBusy === key ? "\uf110" : stateIcon[aiStatus[key]] || "\uf105",
-                value: aiBusy === key ? "…" : state[aiStatus[key]] || "—",
-                disabled: (aiBusy !== "" && aiBusy !== key) || (noAccount && key !== "grokbot" && key !== "hermes")
-            });
-            const agents = [
-                { head: "Agents · " + (self ? account + " (you)" : account || aiName) },
-                item("claude", "Claude Code"), item("codex", "Codex"), item("grok", "Grok CLI"),
-                { head: "Usage" },
-                aiStatus.usage === "ready" ? { label: "Usage", icon: "\udb81\udea9", page: "aiusage" } : item("usage", "Usage")
-            ];
-            if (self) return agents.concat(aiStatus.own ? [
-                { head: "Apps" },
-                item("grokbot", "Grok Bot"), item("hermes", "Hermes", "Never starts by itself")
-            ] : []);
-            // The account comes first: the agents, usage and tmux live in it
-            const action = (key, label, detail, icon) => ({
+            const own = self && !!aiStatus.own;
+            const action = (key, label, detail, icon, value) => ({
                 label: label, detail: detail, aiItem: key, icon: aiBusy === key ? "\uf110" : icon,
-                value: aiBusy === key ? "…" : undefined, disabled: aiBusy !== "" && aiBusy !== key
+                value: aiBusy === key ? "…" : value, disabled: aiBusy !== "" && aiBusy !== key
             });
-            // Done steps disappear; the account itself stays as a ready row
-            const accountRows = account ? [
-                { label: account, detail: "No sudo", icon: "\uf007", value: "Ready", info: true },
-                aiStatus.password === "ready"
-                    ? action("password", "Change password", "For logging in and su " + account, "\uf084")
-                    : action("password", "Set password", "For logging in and su " + account, "\uf084")
-            ].concat(aiStatus.config === "ready" ? [] :
-                [action("config", "Yunagi config", "Copies Hyprland, fish and kitty config to " + account, "\uf0c5")])
-            : [
+            const app = (key, label, detail) => ({
+                label: label, aiItem: key, detail: detail,
+                icon: aiBusy === key ? "\uf110" : aiStatus[key] === "ready" ? "\uf00c" : "\uf019",
+                value: aiBusy === key ? "…" : aiStatus[key] === "ready" ? "Ready" : "Install",
+                disabled: aiBusy !== "" && aiBusy !== key
+            });
+            const apps = [{ head: "Apps" }, app("grokbot", "Grok Bot"), app("hermes", "Hermes", "Never starts by itself")];
+            // The agents themselves are in the panel under the robot in the bar
+            const panel = { label: "Agents", detail: "Install, sign in and start Claude, Codex and Grok · the robot in the bar",
+                            icon: "\udb81\udea9", run: ["qs", "ipc", "call", "aiusage", "toggle"] };
+            const folders = [{ head: "Shared folders · /home/delat" }].concat((aiStatus.folders || []).map(f => ({
+                label: f, detail: "Open in Files", icon: "\uf07b", run: ["nautilus", "/home/delat/" + f]
+            })));
+            // Logged in as the AI account itself: only its agents
+            if (self && !own) return [{ head: "Agents · " + account + " (you)" }, panel];
+            // No AI account: create one (or let the agents work as you)
+            if (!self && !account) return [
+                { head: "Account" },
                 { label: "AI agents run commands on this computer by themselves",
                   detail: "Give them their own account, or let them work as you", info: true },
                 { label: "Create AI account", detail: "Safer: a user without sudo that cannot reach your files",
                   icon: aiBusy === "account" ? "\uf110" : "\uf067", aiCreate: true,
                   value: aiBusy === "account" ? "…" : "Recommended", disabled: aiBusy !== "" && aiBusy !== "account" },
-                { label: "Use my own account", detail: "Risky: the agents can read your files and use sudo",
-                  icon: aiBusy === "own" ? "\uf110" : "\uf071", aiItem: "own",
-                  value: aiBusy === "own" ? "…" : "", disabled: aiBusy !== "" && aiBusy !== "own" }
-            ];
-            // Without the account only the account and the apps
-            if (!account) return [{ head: "Account" }].concat(accountRows, [
-                { head: "Apps" },
-                item("grokbot", "Grok Bot"), item("hermes", "Hermes", "Never starts by itself")
-            ]);
-            return [{ head: "Account" }].concat(accountRows, agents,
-                aiStatus.tmux === "ready" ? [] : [item("tmux", "Shared terminal", "tmuxdela lets it watch, tmuxdelaw lets it type")], [
-                { head: "Apps" },
-                item("grokbot", "Grok Bot"), item("hermes", "Hermes", "Never starts by itself")
-            ]);
+                action("own", "Use my own account", "Risky: the agents can read your files and use sudo", "\uf071", "")
+            ].concat(apps);
+            // Your own account in use: move to an AI account
+            if (own) return [
+                { head: "Account" },
+                { label: "The agents run as you (" + account + ")", detail: "They can read your files and use sudo", icon: "\uf071", info: true },
+                { label: "Switch to an AI account", detail: "Its own user without sudo; you keep running the agents from the panel",
+                  icon: aiBusy === "switch" ? "\uf110" : "\uf067", aiCreate: true, aiSwitch: true,
+                  value: aiBusy === "switch" ? "…" : "Recommended", disabled: aiBusy !== "" && aiBusy !== "switch" },
+                { head: "Agents" }, panel
+            ].concat(folders, apps);
+            // The AI account: what is left to set up, the panel, folders and apps
+            const accountRows = [{ label: account, detail: "No sudo · in the group delat", icon: "\uf007", value: "Ready", info: true }]
+                .concat(aiStatus.direct ? [] : [action("direct", "Let the agents panel run the agents", "A sudo rule: you may run commands as " + account, "\uf084", "Set up")])
+                .concat([action("password", aiStatus.password === "ready" ? "Change password" : "Set password", "For logging in and su " + account, "\uf084")])
+                .concat(aiStatus.config === "ready" ? [] : [action("config", "Yunagi config", "Copies Hyprland, fish and kitty config to " + account, "\uf0c5", "Install")])
+                .concat(aiStatus.tmux === "ready" ? [] : [action("tmux", "Shared terminal", "tmuxdela lets it watch, tmuxdelaw lets it type", "\uf120", "Install")]);
+            return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel], folders, apps);
         }
 
         // Lock backgrounds show a thumbnail of the picture
@@ -292,9 +286,9 @@ Scope {
     function saveInput() {
         const text = search.text.trim();
         if (optionKey === "ai_create") {
-            aiName = text || "ai";
+            aiName = text || "yoda";
             navigate("ai");
-            aiRun({ aiItem: "account" });
+            aiRun({ aiItem: aiSwitching ? "switch" : "account" });
             return;
         }
         request(["set", optionKey, text]);
@@ -302,7 +296,8 @@ Scope {
     }
 
     // The first time on the AI page: the account's name, then it is created
-    function aiAsk() {
+    function aiAsk(switching) {
+        aiSwitching = !!switching;
         optionKey = "ai_create";
         optionTitle = "Create an AI account: its name";
         optionReturn = "ai";
@@ -322,7 +317,8 @@ Scope {
         aiBusy = row.aiItem;
         error = "";
         aiProc.command = ["kitty", "--class", "bar-tui", "-o", "confirm_os_window_close=0", "-e",
-                          "/usr/local/bin/yunagi-ai", "do", row.aiItem, aiStatus.account || aiName];
+                          "/usr/local/bin/yunagi-ai", "do", row.aiItem,
+                          row.aiItem === "account" || row.aiItem === "switch" ? aiName : aiStatus.account || aiName];
         aiProc.running = true;
         open = false;
     }
@@ -381,7 +377,7 @@ Scope {
         if (row.page) { navigate(row.page); if (row.page === "ai") aiRefresh(); if (row.page === "aiusage") AiUsage.now = Date.now(); if (row.page === "keybinds") kbProc.running = true; if (row.page === "ssh") sshRefresh(); return; }
         if (row.sshDo) { sshRun(row); return; }
         if (row.aiItem) { aiRun(row); return; }
-        if (row.aiCreate) { aiAsk(); return; }
+        if (row.aiCreate) { aiAsk(row.aiSwitch); return; }
         if (row.kind === "slider") return;
         if (row.look) { lookMark = row.look; lookTitle = row.label; navigate("lookcolour"); return; }
         if (row.mark) {

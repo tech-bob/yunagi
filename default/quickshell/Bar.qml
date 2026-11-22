@@ -455,11 +455,10 @@ Scope {
                     }
                 }
 
-                // AI usage: the robot opens a panel with each agent's windows. Green, yellow
-                // from 70 % and red from 90 % of the most used limit.
+                // The agents panel: install, sign in and start the agents, with their usage.
+                // Green, yellow from 70 % and red from 90 % of the most used limit.
                 Image {
                     id: robot
-                    visible: AiUsage.agents.length > 0
                     anchors.left: clockText.right
                     anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
@@ -738,7 +737,7 @@ Scope {
         mainScreen: brightness.mainName
     }
 
-    AiUsagePanel {
+    AgentPanel {
         visible: root.activePanel === "ai"
         screen: root.popScreen
         onCloseRequested: root.closeAll()

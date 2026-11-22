@@ -130,9 +130,9 @@ if [ ${#missing[@]} -gt 0 ]; then
     sudo pacman -Syu --needed --noconfirm "${missing[@]}"
 fi
 
-if changed bin/yunagi-ai bin/yunagi-ai-usage; then
+if changed bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage; then
     say "AI scripts"
-    sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-usage
+    sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 fi
 if [ "$desktop" = yunagi ] && changed sddm; then
     say "Login screen"
@@ -183,7 +183,7 @@ for l in "$HOME"/.local/bin/yunagi-*; do
     [ -L "$l" ] && [ ! -e "$l" ] && [[ $(readlink "$l") == "$share"/bin/* ]] && rm "$l"
 done
 for f in "$share"/bin/yunagi-*; do
-    case ${f##*/} in yunagi-ai|yunagi-ai-usage) continue ;; esac
+    case ${f##*/} in yunagi-ai|yunagi-ai-login|yunagi-ai-usage) continue ;; esac
     [ -e "$HOME/.local/bin/${f##*/}" ] || ln -sfn "$f" "$HOME/.local/bin/${f##*/}"
 done
 
