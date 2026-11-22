@@ -7,12 +7,15 @@ Item {
     property string mood: ""
     property bool on: false
     property bool hasSwitch: true
+    // Icon and title in the middle instead of on the left
+    property bool centered: false
     signal toggled()
     width: parent.width
     height: 40
 
     Row {
         anchors.verticalCenter: parent.verticalCenter
+        anchors.horizontalCenter: ph.centered ? parent.horizontalCenter : undefined
         spacing: 14
 
         Text {

@@ -129,6 +129,7 @@ PanelWindow {
         PanelHeader {
             icon: "󰚩"
             title: "Agents"
+            centered: true
             mood: win.account === "" ? "NO AI ACCOUNT" : !win.status.direct ? "NEEDS ONE MORE STEP" : "RUNNING AS " + win.account.toUpperCase()
             hasSwitch: false
         }
