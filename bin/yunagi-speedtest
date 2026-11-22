@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Internet speed against Cloudflare's speed test (speed.cloudflare.com), no extra packages.
+
+Prints one JSON object per line as it goes, for the network panel:
+  {"phase": "ping", "ms": 14.2}
+  {"phase": "down", "mbps": 212.4}      every quarter second while downloading
+  {"phase": "up", "mbps": 48.1}         the same while uploading
+  {"phase": "done", "ms": .., "down": .., "up": ..}
+  {"phase": "error", "message": ".."}
+"""
+
+import http.client
+import json
+import os
+import statistics
+import sys
+import time
+
+HOST = "speed.cloudflare.com"
+SECONDS = 8          # per direction
+TICK = 0.25
+CHUNK = 64 * 1024
+
+
+def say(**kw):
+    print(json.dumps(kw), flush=True)
+
+
+def conn():
+    return http.client.HTTPSConnection(HOST, timeout=15)
+
+
+def ping():
+    c = conn()
+    times = []
+    for _ in range(8):
+        t = time.perf_counter()
+        c.request("GET", "/__down?bytes=0")
+        c.getresponse().read()
+        times.append((time.perf_counter() - t) * 1000)
+    c.close()
+    # The first one also sets up the connection
+    ms = statistics.median(times[1:])
+    say(phase="ping", ms=round(ms, 1))
+    return ms
+
+
+def download():
+    total, start, last = 0, time.perf_counter(), 0.0
+    c = conn()
+    while (now := time.perf_counter()) - start < SECONDS:
+        # Cloudflare serves at most 25 MB per request (more is 403)
+        c.request("GET", "/__down?bytes=25000000")
+        r = c.getresponse()
+        if r.status != 200:
+            raise http.client.HTTPException(f"Speed test server answered {r.status}")
+        while (now := time.perf_counter()) - start < SECONDS:
+            data = r.read(CHUNK)
+            if not data:
+                break
+            total += len(data)
+            if now - last >= TICK:
+                say(phase="down", mbps=round(total * 8 / (now - start) / 1e6, 1))
+                last = now
+        else:
+            c.close()
+            c = conn()
+            break
+    c.close()
+    mbps = total * 8 / (time.perf_counter() - start) / 1e6
+    say(phase="down", mbps=round(mbps, 1))
+    return mbps
+
+
+def upload():
+    block = os.urandom(CHUNK)
+    size = 50_000_000
+    total, start, last = 0, time.perf_counter(), 0.0
+    while time.perf_counter() - start < SECONDS:
+        c = conn()
+        c.putrequest("POST", "/__up")
+        c.putheader("Content-Type", "application/octet-stream")
+        c.putheader("Content-Length", str(size))
+        c.endheaders()
+        sent = 0
+        while sent < size and (now := time.perf_counter()) - start < SECONDS:
+            c.send(block[: min(CHUNK, size - sent)])
+            sent += CHUNK
+            total += CHUNK
+            if now - last >= TICK:
+                say(phase="up", mbps=round(total * 8 / (now - start) / 1e6, 1))
+                last = now
+        if sent >= size:
+            c.getresponse().read()
+        c.close()
+    mbps = total * 8 / (time.perf_counter() - start) / 1e6
+    say(phase="up", mbps=round(mbps, 1))
+    return mbps
+
+
+def main():
+    try:
+        ms = ping()
+        down = download()
+        up = upload()
+    except (OSError, http.client.HTTPException) as e:
+        say(phase="error", message=str(e) or "No connection")
+        sys.exit(1)
+    say(phase="done", ms=round(ms, 1), down=round(down, 1), up=round(up, 1))
+
+
+if __name__ == "__main__":
+    main()

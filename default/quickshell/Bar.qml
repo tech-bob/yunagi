@@ -129,6 +129,10 @@ Scope {
         function toggle(): void {
             root.togglePanel("network");
         }
+        function speedtest(): void {
+            root.showPanel("network");
+            network.speedStart();
+        }
         function center(): void {
             root.togglePanel("network", null, true);
         }

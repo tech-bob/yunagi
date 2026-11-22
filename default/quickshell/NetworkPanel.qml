@@ -13,6 +13,39 @@ Scope {
     signal closeRequested()
     // Opened from the menu: in the middle of the screen; from the bar: under its icon
     property bool centered: false
+
+    // Speed test (yunagi-speedtest): numbers tick up while it runs; the last result stays
+    property string speedPhase: ""      // "", ping, down, up, done, error
+    property real speedPing: -1
+    property real speedDown: -1
+    property real speedUp: -1
+    property string speedError: ""
+    readonly property bool speedRunning: speedProc.running
+
+    function speedStart() {
+        if (speedProc.running) return;
+        speedPing = speedDown = speedUp = -1;
+        speedError = "";
+        speedPhase = "ping";
+        speedProc.running = true;
+    }
+
+    Process {
+        id: speedProc
+        command: [Quickshell.env("HOME") + "/.local/bin/yunagi-speedtest"]
+        stdout: SplitParser {
+            onRead: line => {
+                let m;
+                try { m = JSON.parse(line); } catch (e) { return; }
+                root.speedPhase = m.phase;
+                if (m.phase === "ping") root.speedPing = m.ms;
+                else if (m.phase === "down") root.speedDown = m.mbps;
+                else if (m.phase === "up") root.speedUp = m.mbps;
+                else if (m.phase === "error") root.speedError = m.message;
+            }
+        }
+        onExited: code => { if (root.speedPhase !== "done" && root.speedPhase !== "error") root.speedPhase = "error"; }
+    }
     onOpenChanged: {
         pskFor = "";
         editName = "";
@@ -241,6 +274,103 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                     : "SEARCHING"
                 on: Networking.wifiEnabled
                 onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
+            }
+
+            Divider {}
+
+            SectionHead {
+                label: "SPEED TEST"
+                value: root.speedPhase === "ping" ? "pinging…"
+                    : root.speedPhase === "down" ? "downloading…"
+                    : root.speedPhase === "up" ? "uploading…"
+                    : root.speedPhase === "error" ? "failed"
+                    : ""
+            }
+
+            // Ping, down and up; the one being measured in the accent
+            Row {
+                width: parent.width
+
+                Repeater {
+                    model: [
+                        { key: "ping", label: "PING", unit: "ms" },
+                        { key: "down", label: "DOWN", unit: "Mbit/s" },
+                        { key: "up", label: "UP", unit: "Mbit/s" }
+                    ]
+
+                    Column {
+                        required property var modelData
+                        readonly property real v: modelData.key === "ping" ? root.speedPing : modelData.key === "down" ? root.speedDown : root.speedUp
+                        readonly property bool now: root.speedRunning && root.speedPhase === modelData.key
+                        width: netHead.width / 3
+                        spacing: 2
+
+                        Text {
+                            text: parent.modelData.label
+                            color: Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                            font.letterSpacing: 1
+                        }
+
+                        Row {
+                            spacing: 5
+
+                            Text {
+                                text: parent.parent.v < 0 ? "—" : parent.parent.v >= 100 ? Math.round(parent.parent.v) : parent.parent.v.toFixed(1)
+                                color: parent.parent.now ? Colors.primary : Colors.text
+                                font.family: Colors.mono
+                                font.pixelSize: 24
+                                font.weight: Font.Bold
+                            }
+
+                            Text {
+                                anchors.baseline: parent.children[0].baseline
+                                text: parent.parent.modelData.unit
+                                color: Colors.textDim
+                                font.family: Colors.mono
+                                font.pixelSize: 11
+                            }
+                        }
+                    }
+                }
+            }
+
+            Text {
+                visible: root.speedError !== ""
+                width: parent.width
+                text: root.speedError
+                color: "#f7768e"
+                font.family: Colors.mono
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+
+            Rectangle {
+                width: parent.width
+                height: 32
+                radius: 0
+                color: speedMouse.containsMouse && !root.speedRunning ? Colors.surfaceContainerHighest : "transparent"
+                border.color: root.speedRunning ? Colors.primary : Colors.outlineVariant
+                border.width: 1
+
+                Text {
+                    anchors.centerIn: parent
+                    text: root.speedRunning ? "󰓅  Testing…" : root.speedPhase === "" ? "󰓅  Run speed test" : "󰓅  Run again"
+                    color: root.speedRunning ? Colors.primary : Colors.text
+                    font.family: Colors.mono
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                }
+
+                MouseArea {
+                    id: speedMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: root.speedRunning ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    onClicked: root.speedStart()
+                }
             }
 
             Divider {}
