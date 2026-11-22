@@ -16,6 +16,8 @@ Scope {
     property bool recording: false
     property int recSecs: 0
     property string recAudio: "none"
+    // Whole screen or an area picked with slurp; Tab or ← → switches
+    property bool recRegion: false
     property int recPickSel: 0
     readonly property var recPicks: [
         { label: "With no audio", audio: "none" },
@@ -25,7 +27,7 @@ Scope {
 
     function recPick(i) {
         recAudio = recPicks[i].audio;
-        recStart(false);
+        recStart(recRegion);
     }
 
     function started() {
@@ -97,6 +99,9 @@ Scope {
             Keys.onReturnPressed: root.recPick(root.recPickSel)
             Keys.onEnterPressed: root.recPick(root.recPickSel)
             Keys.onEscapePressed: root.closeRequested()
+            Keys.onTabPressed: root.recRegion = !root.recRegion
+            Keys.onLeftPressed: root.recRegion = false
+            Keys.onRightPressed: root.recRegion = true
 
             PanelHeader {
                 icon: "󰻂"
@@ -106,6 +111,44 @@ Scope {
             }
 
             Item { width: 1; height: 6 }
+
+            Row {
+                width: parent.width
+                spacing: 6
+                bottomPadding: 8
+
+                Repeater {
+                    model: [{ icon: "󰍹", label: "Whole screen", region: false }, { icon: "󰩭", label: "Area", region: true }]
+
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool on: root.recRegion === modelData.region
+                        width: (recCol.width - 6) / 2
+                        height: 34
+                        radius: 0
+                        color: on ? Colors.surfaceContainerHighest : (areaMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent")
+                        border.color: on ? Colors.primary : Colors.outlineVariant
+                        border.width: 1
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.icon + "  " + modelData.label
+                            color: parent.on ? Colors.text : Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 13
+                            font.weight: Font.Bold
+                        }
+
+                        MouseArea {
+                            id: areaMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.recRegion = modelData.region
+                        }
+                    }
+                }
+            }
 
             Repeater {
                 model: root.recPicks

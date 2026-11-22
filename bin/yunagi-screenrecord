@@ -28,11 +28,12 @@ for a in "$@"; do
     esac
 done
 
+# gpu-screen-recorder 6: an area is -w region -region WxH+X+Y
 if $region; then
     geom=$(slurp -d -f '%wx%h+%x+%y') || exit 1
-    target="$geom"
+    set -- -w region -region "$geom"
 else
-    target=$(hyprctl monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m.get("focused")))')
+    set -- -w "$(hyprctl monitors -j | python3 -c 'import json,sys; print(next(m["name"] for m in json.load(sys.stdin) if m.get("focused")))')"
 fi
 
 mkdir -p "$HOME/Videos"
@@ -41,8 +42,8 @@ file="$HOME/Videos/screenrecording-$(date +%Y-%m-%d_%H-%M-%S).mp4"
 # The bar shows recording state from these calls; it does not poll.
 qs ipc call record started >/dev/null 2>&1
 if [ -n "$audio" ]; then
-    gpu-screen-recorder -w "$target" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -a "$audio" -ac aac -o "$file"
+    gpu-screen-recorder "$@" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -a "$audio" -ac aac -o "$file"
 else
-    gpu-screen-recorder -w "$target" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -o "$file"
+    gpu-screen-recorder "$@" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes -o "$file"
 fi
 qs ipc call record stopped >/dev/null 2>&1
