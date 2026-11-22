@@ -127,10 +127,10 @@ Scope {
                     easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
                 }
             }
-            readonly property int cols: 4
-            readonly property int tile: 132
-            width: cols * tile + (cols - 1) * 10 + 40
-            height: 120 + Math.min(2, Math.ceil(grid.count / cols)) * (tile + 10)
+            readonly property int cols: 5
+            readonly property int tile: 112
+            width: cols * (tile + 10) - 10 + 40
+            height: 136 + Math.max(1, Math.min(3, Math.ceil(grid.count / cols))) * (tile + 10)
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             radius: Colors.r(16)
@@ -147,40 +147,42 @@ Scope {
                 acceptedButtons: Qt.AllButtons
             }
 
-            Item {
+            Rectangle {
                 id: field
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: parent.top
                 anchors.margins: 20
-                height: 42
-
-                Text {
-                    anchors.left: parent.left
-                    anchors.right: glyph.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: input.text === ""
-                    text: "Search"
-                    color: Colors.textDim
-                    font.family: "Noto Serif"
-                    font.pixelSize: 20
-                }
+                height: 40
+                radius: Colors.r(10)
+                color: Colors.surfaceContainer
 
                 Text {
                     id: glyph
-                    anchors.right: parent.right
+                    x: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    text: ""
+                    text: "\uf002"
                     color: Colors.primary
                     font.family: Colors.mono
-                    font.pixelSize: 18
+                    font.pixelSize: 14
+                }
+
+                Text {
+                    anchors.left: input.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: input.text === ""
+                    text: "Search apps…"
+                    color: Colors.textDim
+                    font.family: Colors.mono
+                    font.pixelSize: 14
                 }
 
                 TextInput {
                     id: input
-                    anchors.left: parent.left
-                    anchors.right: glyph.left
-                    anchors.rightMargin: 10
+                    anchors.left: glyph.right
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     text: root.query
                     onTextEdited: {
@@ -189,8 +191,8 @@ Scope {
                     }
                     color: Colors.text
                     selectionColor: Colors.secondaryContainer
-                    font.family: "Noto Serif"
-                    font.pixelSize: 20
+                    font.family: Colors.mono
+                    font.pixelSize: 14
                     focus: root.open
                     clip: true
 
@@ -222,7 +224,7 @@ Scope {
                 anchors.bottom: footer.top
                 anchors.margins: 20
                 anchors.bottomMargin: 4
-                anchors.topMargin: 10
+                anchors.topMargin: 14
                 anchors.rightMargin: 10
                 cellWidth: box.tile + 10
                 cellHeight: box.tile + 10
@@ -238,8 +240,8 @@ Scope {
                     width: box.tile
                     height: box.tile
                     radius: Colors.r(12)
-                    color: current ? Colors.secondaryContainer : (hover.hovered ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHigh, 0.7))
-                    border.color: current ? Colors.primary : Colors.outlineVariant
+                    color: current ? Colors.surfaceContainerHighest : (hover.hovered ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0))
+                    border.color: current ? Colors.primary : "transparent"
                     border.width: 1
                     Behavior on color {
                         ColorAnimation {
@@ -252,10 +254,10 @@ Scope {
                     }
 
                     IconImage {
-                        anchors.left: parent.left
+                        anchors.horizontalCenter: parent.horizontalCenter
                         anchors.top: parent.top
-                        anchors.margins: 14
-                        implicitSize: 34
+                        anchors.topMargin: 16
+                        implicitSize: 48
                         source: Quickshell.iconPath(modelData.icon, "application-x-executable")
                     }
 
@@ -263,12 +265,19 @@ Scope {
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.bottom: parent.bottom
-                        anchors.margins: 14
+                        anchors.margins: 8
+                        anchors.bottomMargin: 10
+                        height: 32
                         text: modelData.name
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
                         elide: Text.ElideRight
-                        color: Colors.text
-                        font.family: "Noto Serif"
-                        font.pixelSize: 15
+                        lineHeight: 0.9
+                        color: parent.current ? Colors.primary : Colors.text
+                        font.family: Colors.mono
+                        font.pixelSize: 12
                     }
 
                     MouseArea {
@@ -286,6 +295,15 @@ Scope {
                 anchors.margins: 20
                 anchors.bottomMargin: 14
                 height: 30
+
+                Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: grid.count + (grid.count === 1 ? " app" : " apps") + "   ·   ← → ↑ ↓ choose   ·   Enter start"
+                    color: Colors.textDim
+                    font.family: Colors.mono
+                    font.pixelSize: 12
+                }
 
                 Text {
                     anchors.right: parent.right
