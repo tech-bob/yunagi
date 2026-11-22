@@ -20,6 +20,14 @@ PanelWindow {
     property string signUrl: ""
     property string signCode: ""
     property bool signAsk: false
+    // The start button's word, new each time the panel opens (one per agent)
+    readonly property var startWords: ["Summon", "Wake up", "Let's cook", "Unleash", "Prompt away", "Boot up",
+                                       "Go wild", "Rise", "Ship it", "Make magic", "Spin up", "Let it rip"]
+    property var startWord: ({})
+    function pickWords() {
+        const w = startWords.slice().sort(() => Math.random() - 0.5);
+        startWord = { claude: w[0], codex: w[1], grok: w[2] };
+    }
     property string signError: ""
     readonly property string account: status.self ? "" : (status.account || "")
     readonly property bool ready: account !== "" && !!status.direct
@@ -48,7 +56,7 @@ PanelWindow {
         closeRequested();
     }
 
-    onVisibleChanged: if (visible) { AiUsage.now = Date.now(); refresh(); }
+    onVisibleChanged: if (visible) { AiUsage.now = Date.now(); pickWords(); refresh(); }
 
     Process {
         id: statusProc
@@ -219,7 +227,7 @@ PanelWindow {
                             text: parent.act === "busy" ? "Installing…"
                                 : parent.act === "install" ? "󰇚  Install"
                                 : parent.act === "signin" ? (agentCol.signingThis ? "Signing in…" : "󰍂  Sign in")
-                                : "\uf04b  Start"
+                                : "\uf04b  " + (win.startWord[agentCol.modelData] || "Start")
                             color: parent.act === "start" ? Colors.primary : Colors.text
                             font.family: Colors.mono
                             font.pixelSize: 12
