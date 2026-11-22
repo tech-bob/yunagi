@@ -249,3 +249,5 @@ MIT, see `LICENSE`.
 ## Credits
 
 Wallpapers from Unsplash: Jonatan Pie, Randy Tarampi.
+Theme backgrounds from Wikimedia Commons: Kristoffer Trolle (CC BY 2.0), Milan Bališin
+(CC BY-SA 4.0); see `default/themes/backgrounds/CREDITS.md`.

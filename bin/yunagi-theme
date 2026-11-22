@@ -19,6 +19,11 @@ HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 THEMES = Path(__file__).resolve().parent.parent / "default/themes"
 STYLES = ("rounded", "square")
+# A theme's pictures: default/themes/backgrounds/NAME/ (credits in CREDITS.md there)
+BACKGROUNDS = THEMES / "backgrounds"
+HYPRPAPER = HOME / ".config/hypr/hyprpaper.conf"
+# Your own wallpaper while a theme's picture is shown; back with the yunagi theme
+OWN = STATE / "wallpaper-own"
 
 
 def themes():
@@ -43,6 +48,22 @@ def wallpaper():
     if not m:
         raise SystemExit("No wallpaper in hyprpaper.conf.")
     return os.path.expanduser(m[1].strip())
+
+
+def set_wallpaper(path):
+    """hyprpaper.conf for the next login, and the running hyprpaper now."""
+    text = HYPRPAPER.read_text() if HYPRPAPER.exists() else ""
+    text = re.sub(r"^(\s*preload\s*=).*$", rf"\1 {path}", text, flags=re.M)
+    text = re.sub(r"^(\s*path\s*=).*$", rf"\1 {path}", text, flags=re.M)
+    if "preload" not in text:
+        text = f"splash = false\n\npreload = {path}\n\nwallpaper {{\n    monitor =\n    path = {path}\n}}\n"
+    write(HYPRPAPER, text)
+    subprocess.run(["hyprctl", "hyprpaper", "wallpaper", f",{path}"], stdout=subprocess.DEVNULL, check=False)
+
+
+def theme_picture(name):
+    pics = sorted(p for p in (BACKGROUNDS / name).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    return pics[0] if pics else None
 
 
 def palette(name):
@@ -137,12 +158,23 @@ def set_theme(name):
     if name not in themes():
         raise SystemExit(f"Unknown theme: {name}. Themes: {', '.join(themes())}")
     if name == "yunagi":
+        # Your own wallpaper back first: the colours come from it
+        if OWN.exists():
+            own = OWN.read_text().strip()
+            if own and os.path.exists(os.path.expanduser(own)):
+                set_wallpaper(os.path.expanduser(own))
+            OWN.unlink()
         subprocess.run(["matugen", "image", wallpaper(), "-m", "dark", "-t", "scheme-vibrant",
                         "--source-color-index", "0"], check=True, stdout=subprocess.DEVNULL)
         # Without its own ANSI colours kitty keeps the ones in kitty.conf
         hypr(None)
         btop(None)
     else:
+        pic = theme_picture(name)
+        if pic:
+            if not OWN.exists():
+                write(OWN, wallpaper() + "\n")
+            set_wallpaper(str(pic))
         c = palette(name)
         hypr(c)
         btop(c)
