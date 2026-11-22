@@ -142,8 +142,9 @@ def grok():
     start, end = period.get("start"), period.get("end")
     mins = int((datetime.fromisoformat(end) - datetime.fromisoformat(start)).total_seconds() // 60) if start and end else 0
     label = "Week" if period.get("type", "").endswith("WEEKLY") else "Month" if period.get("type", "").endswith("MONTHLY") else "Period"
-    limits = [] if cfg.get("creditUsagePercent") is None else [
-        {"label": label, "used": cfg["creditUsagePercent"] / 100, "windowMins": mins, "resetsAt": end or ""}]
+    # Protobuf JSON leaves zero out: a period without creditUsagePercent is 0 % used
+    limits = [] if not (start and end) else [
+        {"label": label, "used": (cfg.get("creditUsagePercent") or 0) / 100, "windowMins": mins, "resetsAt": end}]
     return {"plan": res.get("subscription_tier") or "", "limits": limits}
 
 
