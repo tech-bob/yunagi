@@ -10,9 +10,10 @@ end
 
 # --- eza (ls with icons), same aliases as CachyOS ---------------------------
 if type -q eza
-    alias ls='eza -alg --color=always --group-directories-first --icons'  # default listing
+    # --header names the columns: Permissions, Size, User, Group, Date Modified, Name
+    alias ls='eza -alg --header --color=always --group-directories-first --icons'  # default listing
     alias la='eza -a  --color=always --group-directories-first --icons'  # all files/directories
-    alias ll='eza -lg  --color=always --group-directories-first --icons'  # long format
+    alias ll='eza -lg  --header --color=always --group-directories-first --icons'  # long format
     alias lt='eza -aT --color=always --group-directories-first --icons'  # tree view
     alias l.="eza -a | grep -e '^\.'"                                     # dotfiles only
 end
