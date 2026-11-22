@@ -47,9 +47,9 @@ Scope {
             height: col.implicitHeight + 48
             anchors.centerIn: parent
             color: Qt.alpha(Colors.surface, 0.98)
-            radius: 18
-            border.width: 1
-            border.color: Colors.outlineVariant
+            radius: Colors.r(18)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
 
             Column {
                 id: col
@@ -60,12 +60,11 @@ Scope {
 
                 Row {
                     spacing: 10
-                    Image {
+                    Mark {
                         width: 26
                         height: 26
                         anchors.verticalCenter: parent.verticalCenter
                         sourceSize: Qt.size(52, 52)
-                        source: Qt.resolvedUrl("mark/diamant.svg")
                     }
                     Text {
                         text: "Password"
@@ -98,7 +97,7 @@ Scope {
                 Rectangle {
                     width: parent.width
                     height: 42
-                    radius: 9
+                    radius: Colors.r(9)
                     color: Colors.surfaceContainer
                     border.width: 1
                     border.color: field.activeFocus ? Qt.alpha(Colors.primary, 0.55) : "transparent"
@@ -170,7 +169,7 @@ Scope {
                                 readonly property bool primary: modelData === "Confirm"
                                 width: 92
                                 height: 34
-                                radius: 9
+                                radius: Colors.r(9)
                                 color: primary ? Colors.primary : "transparent"
                                 border.width: 1
                                 border.color: primary ? Colors.primary : Colors.outlineVariant

@@ -115,9 +115,9 @@ Scope {
             height: 92 + Math.max(1, Math.min(8, list.count)) * 48
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            radius: 16
-            border.color: Colors.outlineVariant
-            border.width: 1
+            radius: Colors.r(16)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.alpha(Colors.surface, 0.92) }
                 GradientStop { position: 0.75; color: Qt.alpha(Colors.surfaceContainer, 0.92) }
@@ -175,7 +175,7 @@ Scope {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 150
-                    radius: 8
+                    radius: Colors.r(8)
                     label: root.swedish ? "Rensa historik" : "Clear history"
                     enabled: root.entries.length > 0 && !load.running && !wipe.running
                     opacity: enabled ? 1 : 0.45
@@ -245,7 +245,7 @@ Scope {
                     readonly property bool current: ListView.isCurrentItem
                     width: list.width
                     height: 42
-                    radius: 12
+                    radius: Colors.r(12)
                     color: current ? Colors.secondaryContainer : (hover.hovered ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHigh, 0.7))
                     border.color: current ? Colors.primary : Colors.outlineVariant
                     border.width: 1

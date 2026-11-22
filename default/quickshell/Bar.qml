@@ -234,12 +234,12 @@ Scope {
                     spacing: 6
 
                     // Yunagi mark: left click opens the Yunagi menu, right click cycles the mark candidates
-                    Image {
+                    Mark {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 18
                         height: 18
                         sourceSize: Qt.size(36, 36)
-                        source: Qt.resolvedUrl("mark/" + root.marks[root.markIdx] + ".svg")
+                        name: root.marks[root.markIdx]
 
                         MouseArea {
                             anchors.fill: parent
@@ -302,7 +302,7 @@ Scope {
                                 width: 9
                                 height: 9
                                 radius: 0
-                                color: Colors.primary
+                                color: Colors.text
                             }
 
                             MouseArea {

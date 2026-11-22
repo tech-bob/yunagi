@@ -180,8 +180,9 @@ Scope {
                 anchors.centerIn: parent
                 scale: root.size
                 color: Colors.surfaceContainer
-                border.color: Colors.outlineVariant
-                radius: 20
+                border.color: Colors.frame
+                border.width: Colors.frameWidth
+                radius: Colors.r(20)
 
                 ColumnLayout {
                     id: content
@@ -202,7 +203,7 @@ Scope {
                         Rectangle {
                             implicitWidth: 48
                             implicitHeight: 32
-                            radius: 8
+                            radius: Colors.r(8)
                             color: dismiss.containsMouse ? Colors.secondaryContainer : Colors.surfaceContainerHigh
                             border.color: Colors.outlineVariant
 
@@ -244,7 +245,7 @@ Scope {
                                     Layout.preferredWidth: 1
                                     implicitHeight: Math.min(194, (width - 24) * 9 / 16 + 48)
                                     color: selected || pick.containsMouse ? Colors.secondaryContainer : Colors.surfaceContainerHigh
-                                    radius: 12
+                                    radius: Colors.r(12)
                                     border.color: selected || pick.containsMouse || modelData.active ? Colors.primary : Colors.outlineVariant
 
                                     Text {
@@ -260,7 +261,7 @@ Scope {
                                         id: map
                                         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 11; topMargin: 36 }
                                         color: Colors.surface
-                                        radius: 7
+                                        radius: Colors.r(7)
                                         clip: true
                                         readonly property var bounds: root.bounds(card.modelData.windows)
 
@@ -287,7 +288,7 @@ Scope {
                                                 width: Math.max(1, modelData.size[0] * xScale - 4)
                                                 height: Math.max(1, modelData.size[1] * yScale - 4)
                                                 z: modelData.floating ? 1 : 0
-                                                radius: 6
+                                                radius: Colors.r(6)
                                                 clip: true
                                                 color: Colors.surfaceContainerHighest
                                                 border.color: Colors.outlineVariant

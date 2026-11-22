@@ -107,6 +107,12 @@ hl.env("SSH_AUTH_SOCK", os.getenv("XDG_RUNTIME_DIR") .. "/gcr/ssh")
 -- From OMARCHY-REF reference/hypr/looknfeel.lua
 local active_border_color = "rgba(7aa2f7ee)"
 local inactive_border_color = "rgba(414868aa)"
+-- A colour theme (yunagi-theme set NAME) writes its own border colours here
+local theme_ok, theme = pcall(dofile, (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/yunagi/hypr-theme.lua")
+if theme_ok and type(theme) == "table" then
+    active_border_color = theme.active or active_border_color
+    inactive_border_color = theme.inactive or inactive_border_color
+end
 
 hl.config({
     general = {

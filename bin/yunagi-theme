@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Colours and shape of the desktop.
+
+yunagi-theme                     show the current theme and style
+yunagi-theme list                the themes
+yunagi-theme set THEME           yunagi (colours from the wallpaper) or one in default/themes
+yunagi-theme style rounded|square
+"""
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tomllib
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
+THEMES = Path(__file__).resolve().parent.parent / "default/themes"
+STYLES = ("rounded", "square")
+
+
+def themes():
+    return ["yunagi"] + sorted(p.stem for p in THEMES.glob("*.toml"))
+
+
+def read(name, default):
+    try:
+        return (STATE / name).read_text().strip() or default
+    except OSError:
+        return default
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def wallpaper():
+    conf = HOME / ".config/hypr/hyprpaper.conf"
+    m = re.search(r"^\s*preload\s*=\s*(.+)$", conf.read_text() if conf.exists() else "", re.M)
+    if not m:
+        raise SystemExit("No wallpaper in hyprpaper.conf.")
+    return os.path.expanduser(m[1].strip())
+
+
+def palette(name):
+    c = tomllib.loads((THEMES / f"{name}.toml").read_text())
+    # The same names Colors.qml reads from matugen
+    qs = {
+        "primary": c["accent"],
+        "surface": c["darker_background"],
+        "surfaceContainer": c["dark_background"],
+        "surfaceContainerHigh": c["background"],
+        "surfaceContainerHighest": c["lighter_background"],
+        "secondaryContainer": c["selection"],
+        "text": c["foreground"],
+        "textDim": c["light_foreground"],
+        "outline": c["dark_foreground"],
+        "tertiary": c["light_foreground"],
+        "outlineVariant": c["muted"],
+        # The mark's gradient (Mark.qml)
+        "mark": [c["accent"], c["light_foreground"], c["accent"]],
+    }
+    write(STATE / "colors.json", json.dumps(qs, indent=2) + "\n")
+
+    gtk = {
+        "surface": c["dark_background"], "surface_container": c["background"],
+        "surface_container_high": c["lighter_background"], "surface_container_highest": c["selection"],
+        "secondary_container": c["selection"], "primary": c["accent"], "text": c["foreground"],
+        "text_dim": c["light_foreground"], "outline_variant": c["muted"], "error": c["red"],
+        "accent_color": c["accent"], "accent_bg_color": c["accent"], "accent_fg_color": c["darker_background"],
+        "destructive_bg_color": c["red"], "destructive_fg_color": c["bright_foreground"],
+    }
+    for k, v in (("window", "dark_background"), ("view", "background"), ("headerbar", "background"),
+                 ("sidebar", "background"), ("secondary_sidebar", "background"), ("card", "lighter_background"),
+                 ("popover", "lighter_background"), ("dialog", "background")):
+        gtk[k + "_bg_color"] = c[v]
+        gtk[k + "_fg_color"] = c["foreground"]
+    gtk["headerbar_backdrop_color"] = c["dark_background"]
+    gtk["sidebar_backdrop_color"] = gtk["secondary_sidebar_backdrop_color"] = c["background"]
+    css = "".join(f"@define-color {k} {v};\n" for k, v in gtk.items())
+    write(HOME / ".config/gtk-4.0/yunagi-colors.css", css)
+    write(HOME / ".config/gtk-3.0/yunagi-colors.css", css)
+
+    ansi = ["dark_background", "red", "green", "yellow", "blue", "magenta", "cyan", "light_foreground",
+            "muted", "bright_red", "bright_green", "bright_yellow", "bright_blue", "bright_magenta",
+            "bright_cyan", "bright_foreground"]
+    kitty = [f"foreground {c['foreground']}", f"background {c['dark_background']}",
+             f"cursor {c['accent']}", f"selection_foreground {c['bright_foreground']}",
+             f"selection_background {c['selection']}", f"url_color {c['accent']}",
+             f"tab_bar_background {c['dark_background']}", f"active_tab_foreground {c['accent']}",
+             f"active_tab_background {c['dark_background']}", f"inactive_tab_foreground {c['dark_foreground']}",
+             f"inactive_tab_background {c['dark_background']}"]
+    kitty += [f"color{i} {c[k]}" for i, k in enumerate(ansi)]
+    write(HOME / ".config/kitty/matugen.conf", "\n".join(kitty) + "\n")
+    return c
+
+
+def hypr(c):
+    """Window borders: the theme's accent, or Yunagi's defaults (no file)."""
+    f = STATE / "hypr-theme.lua"
+    if c is None:
+        f.unlink(missing_ok=True)
+    else:
+        hexa = lambda h, a: "rgba(" + h.lstrip("#") + a + ")"
+        write(f, f'return {{ active = "{hexa(c["accent"], "ee")}", inactive = "{hexa(c["muted"], "aa")}" }}\n')
+    subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
+
+
+def set_theme(name):
+    if name not in themes():
+        raise SystemExit(f"Unknown theme: {name}. Themes: {', '.join(themes())}")
+    if name == "yunagi":
+        subprocess.run(["matugen", "image", wallpaper(), "-m", "dark", "-t", "scheme-vibrant",
+                        "--source-color-index", "0"], check=True, stdout=subprocess.DEVNULL)
+        # Without its own ANSI colours kitty keeps the ones in kitty.conf
+        hypr(None)
+    else:
+        hypr(palette(name))
+    write(STATE / "theme", name + "\n")
+    subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
+
+
+def main(args):
+    if not args:
+        print(f"theme {read('theme', 'yunagi')}, style {read('style', 'rounded')}")
+    elif args == ["list"]:
+        print("\n".join(themes()))
+    elif len(args) == 2 and args[0] == "set":
+        set_theme(args[1])
+    elif len(args) == 2 and args[0] == "style":
+        if args[1] not in STYLES:
+            raise SystemExit("Style is rounded or square.")
+        write(STATE / "style", args[1] + "\n")
+    else:
+        raise SystemExit(__doc__.strip())
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

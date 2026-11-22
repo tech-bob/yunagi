@@ -82,9 +82,9 @@ Scope {
             height: row.implicitHeight + 56
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            radius: 24
-            border.color: Colors.outlineVariant
-            border.width: 1
+            radius: Colors.r(24)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.alpha(Colors.surface, 0.95) }
                 GradientStop { position: 1; color: Qt.alpha(Colors.surfaceContainerHigh, 0.95) }
@@ -145,7 +145,7 @@ Scope {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 72
                             height: 72
-                            radius: 36
+                            radius: Colors.r(36)
                             color: item.current ? Colors.secondaryContainer : Qt.alpha(Colors.surfaceContainerHighest, 0.6)
                             border.color: item.current ? Colors.primary : Colors.outlineVariant
                             border.width: 1

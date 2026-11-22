@@ -220,6 +220,16 @@ FONTS = ("Hack Nerd Font", "JetBrainsMono Nerd Font")
 KITTY_FONT = Path.home() / ".config/kitty/font.conf"
 
 
+# Colour theme and style: yunagi-theme does the work
+THEME_CMD = Path(__file__).resolve().parent / "yunagi-theme"
+
+
+def read_theme():
+    themes = subprocess.run([THEME_CMD, "list"], capture_output=True, text=True).stdout.split()
+    read = lambda n, d: (FONT.parent / n).read_text().strip() if (FONT.parent / n).exists() else d
+    return {"theme": read("theme", "yunagi"), "style": read("style", "rounded"), "themes": themes}
+
+
 def read_font():
     try:
         return {"font": FONT.read_text().strip() or FONTS[0]}
@@ -325,6 +335,10 @@ def set_other(key, raw):
     elif key in ("natural_scroll", "tap_to_click"):
         inp[key] = new
         write_input(inp)
+    elif key in ("theme", "style"):
+        done = subprocess.run([THEME_CMD, "set" if key == "theme" else "style", raw], capture_output=True, text=True)
+        if done.returncode:
+            raise ValueError(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "Could not change the theme.")
     elif key == "font":
         if raw not in FONTS:
             raise ValueError("Unknown font.")
@@ -364,6 +378,7 @@ def get_all(idle_text):
     out.update(read_git())
     out.update(read_menu_size())
     out.update(read_font())
+    out.update(read_theme())
     out.update(read_display_name())
     out.update(read_lock())
     return out

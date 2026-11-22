@@ -52,7 +52,7 @@ PanelWindow {
     }
 
     PanelBackground {
-        radius: 16 * calWin.k
+        radius: Colors.r(16 * calWin.k)
     }
 
     SystemClock {
@@ -158,6 +158,7 @@ PanelWindow {
                     readonly property bool today: !isWeek && modelData.day.toDateString() === calClock.date.toDateString()
                     width: calGrid.cell
                     height: 36 * calWin.k
+                    radius: Colors.r(8 * calWin.k)
                     color: today ? Colors.primary : "transparent"
 
                     Text {

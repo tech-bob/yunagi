@@ -24,9 +24,25 @@ Singleton {
     readonly property color outline: c.outline || "#879298"
     readonly property color tertiary: c.tertiary || "#abc8f7"
     readonly property color outlineVariant: c.outlineVariant || "#3d484d"
+    // Gradient of the Yunagi mark in a colour theme; null keeps the original (Mark.qml)
+    readonly property var markStops: c.mark || null
 
     // Monospace font chosen in Settings → Font (yunagi-settings writes the file)
     readonly property string mono: fontFile.text().trim() || "Hack Nerd Font"
+
+    // Style from yunagi-theme: rounded (Yunagi) or square (corners off, 2 px frames in the accent)
+    readonly property bool square: styleFile.text().trim() === "square"
+    function r(n) { return square ? 0 : n; }
+    readonly property int frameWidth: square ? 2 : 1
+    readonly property color frame: square ? primary : outlineVariant
+
+    FileView {
+        id: styleFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/style"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+    }
 
     FileView {
         id: fontFile

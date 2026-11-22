@@ -64,6 +64,10 @@ Scope {
     readonly property var lockBackgroundOptions: (settings.lock_backgrounds || []).map(f =>
         [f.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/^./, c => c.toUpperCase()), f])
     readonly property var lockBlurOptions: [["Off", 0], ["Light", 1], ["Medium", 2], ["Strong", 3]]
+    // Themes from yunagi-theme list: "neon-dusk" → "Neon Dusk"; yunagi takes its colours from the wallpaper
+    readonly property var themeOptions: (settings.themes || ["yunagi"]).map(t =>
+        [t === "yunagi" ? "Yunagi · from the wallpaper" : t.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" "), t])
+    readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
@@ -87,6 +91,10 @@ Scope {
             { label: "Lock screen", detail: "Locking, background, blur and greeting", icon: "\uf023", page: "lock" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf53f",
+              key: "theme", kind: "choice", options: themeOptions, value: optionLabel(themeOptions, settings.theme) },
+            { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf5cb",
+              key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "About mark", detail: "Mark and colours in System information", icon: "\udb80\udfd8", page: "look" },
@@ -572,9 +580,9 @@ Scope {
                 NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
             }
             color: Qt.alpha(Colors.surface, 0.98)
-            radius: 18
-            border.width: 1
-            border.color: Colors.outlineVariant
+            radius: Colors.r(18)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
 
             MouseArea { anchors.fill: parent }
 
@@ -592,11 +600,10 @@ Scope {
                     Item {
                         width: 20
                         height: 20
-                        Image {
+                        Mark {
                             visible: root.page === "root"
                             anchors.fill: parent
                             sourceSize: Qt.size(40, 40)
-                            source: Qt.resolvedUrl("mark/diamant.svg")
                         }
                         Text {
                             visible: root.page !== "root"
@@ -625,7 +632,7 @@ Scope {
                 Rectangle {
                     width: parent.width
                     height: 40
-                    radius: 10
+                    radius: Colors.r(10)
                     color: Colors.surfaceContainer
                     Text {
                         x: 14
@@ -702,7 +709,7 @@ Scope {
                             readonly property bool current: root.selected === index && !modelData.info && !modelData.head
                             width: content.width
                             height: modelData.head ? (index === 0 ? 22 : 34) : modelData.picture ? 74 : modelData.info && !modelData.detail ? 34 : modelData.info ? 64 : 48
-                            radius: 10
+                            radius: Colors.r(10)
                             color: current ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0)
                             Behavior on color { ColorAnimation { duration: 150 } }
                             opacity: modelData.disabled ? 0.4 : 1

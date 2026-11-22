@@ -133,9 +133,9 @@ Scope {
             height: 120 + Math.min(2, Math.ceil(grid.count / cols)) * (tile + 10)
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
-            radius: 16
-            border.color: Colors.outlineVariant
-            border.width: 1
+            radius: Colors.r(16)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
             gradient: Gradient {
                 GradientStop { position: 0; color: Qt.alpha(Colors.surface, 0.92) }
                 GradientStop { position: 0.75; color: Qt.alpha(Colors.surfaceContainer, 0.92) }
@@ -237,7 +237,7 @@ Scope {
                     readonly property bool current: GridView.isCurrentItem
                     width: box.tile
                     height: box.tile
-                    radius: 12
+                    radius: Colors.r(12)
                     color: current ? Colors.secondaryContainer : (hover.hovered ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHigh, 0.7))
                     border.color: current ? Colors.primary : Colors.outlineVariant
                     border.width: 1
