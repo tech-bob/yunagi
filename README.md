@@ -137,7 +137,7 @@ The page also lists the shared folders in `/home/delat`, installs Grok Bot and H
 an agent into your tmux. A sudo rule lets you run commands as the AI account (not
 the other way, and not as root), so the agents panel needs no terminal.
 
-The robot right of the clock (`Super+U`) opens the agents panel: Claude Code, Codex
+The robot on the right of the bar (`Super+U`) opens the agents panel: Claude Code, Codex
 and Grok CLI install, sign in (open the page, type the code) and start there, in kitty
 as the AI account, with each plan's usage under them. The robot turns yellow from
 70 % and red from 90 % of the most used limit; Menu → AI → Usage shows every window
