@@ -98,6 +98,30 @@ def palette(name):
     return c
 
 
+def btop(c):
+    """btop's theme from the Quickshell colours; red, yellow and green from the palette."""
+    q = json.loads((STATE / "colors.json").read_text())
+    red, yellow, green = (c["red"], c["yellow"], c["green"]) if c else ("#f7768e", "#e0af68", "#9ece6a")
+    keys = {
+        "main_bg": "", "main_fg": q["text"], "title": q["text"], "hi_fg": q["primary"],
+        "selected_bg": q["secondaryContainer"], "selected_fg": q["text"], "inactive_fg": q["outline"],
+        "graph_text": q["textDim"], "meter_bg": q["outlineVariant"], "proc_misc": q["tertiary"],
+        "cpu_box": q["outlineVariant"], "mem_box": q["outlineVariant"], "net_box": q["outlineVariant"],
+        "proc_box": q["outlineVariant"], "div_line": q["outlineVariant"],
+        "temp_start": green, "temp_mid": yellow, "temp_end": red,
+        "cpu_start": q["primary"], "cpu_mid": q["tertiary"], "cpu_end": red,
+        "free_start": green, "free_mid": "", "free_end": green,
+        "cached_start": q["tertiary"], "cached_mid": "", "cached_end": q["tertiary"],
+        "available_start": q["primary"], "available_mid": "", "available_end": q["primary"],
+        "used_start": yellow, "used_mid": "", "used_end": red,
+        "download_start": q["primary"], "download_mid": "", "download_end": q["tertiary"],
+        "upload_start": green, "upload_mid": "", "upload_end": yellow,
+        "process_start": q["primary"], "process_mid": q["tertiary"], "process_end": red,
+    }
+    write(HOME / ".config/btop/themes/yunagi.theme",
+          "".join(f'theme[{k}]="{v}"\n' for k, v in keys.items()))
+
+
 def hypr(c):
     """Window borders: the theme's accent, or Yunagi's defaults (no file)."""
     f = STATE / "hypr-theme.lua"
@@ -117,8 +141,11 @@ def set_theme(name):
                         "--source-color-index", "0"], check=True, stdout=subprocess.DEVNULL)
         # Without its own ANSI colours kitty keeps the ones in kitty.conf
         hypr(None)
+        btop(None)
     else:
-        hypr(palette(name))
+        c = palette(name)
+        hypr(c)
+        btop(c)
     write(STATE / "theme", name + "\n")
     subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
 
