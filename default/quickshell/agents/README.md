@@ -1,0 +1,4 @@
+Agent icons from LobeHub Icons (@lobehub/icons-static-svg 1.105.0, MIT,
+https://github.com/lobehub/lobe-icons): claude-color, codex-color, grok.
+The logos are trademarks of Anthropic, OpenAI and xAI; they only name the agents.
+grok.svg uses currentColor, which AgentPanel.qml swaps for the theme's text colour.

@@ -190,7 +190,24 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 8
 
+                        // The agent's logo (agents/*.svg); single-colour ones take the text colour
+                        Image {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 20
+                            height: 20
+                            sourceSize: Qt.size(40, 40)
+                            source: iconFile.loaded
+                                ? "data:image/svg+xml;utf8," + encodeURIComponent(iconFile.text().replace(/currentColor/g, Colors.text))
+                                : ""
+                            FileView {
+                                id: iconFile
+                                path: Qt.resolvedUrl("agents/" + agentCol.modelData + ".svg").toString().replace("file://", "")
+                                blockLoading: true
+                            }
+                        }
+
                         Text {
+                            anchors.verticalCenter: parent.verticalCenter
                             text: win.names[agentCol.modelData]
                             color: Colors.text
                             font.family: Colors.mono
@@ -198,7 +215,7 @@ PanelWindow {
                             font.weight: Font.Bold
                         }
                         Text {
-                            anchors.baseline: parent.children[0].baseline
+                            anchors.baseline: parent.children[1].baseline
                             visible: !!agentCol.usage
                             text: agentCol.usage ? (agentCol.usage.stale ? "not updated" : agentCol.usage.plan || "") : ""
                             color: agentCol.usage && agentCol.usage.stale ? "#e0af68" : Colors.textDim
