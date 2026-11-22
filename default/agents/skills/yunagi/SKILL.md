@@ -1,0 +1,88 @@
+---
+name: yunagi
+description: How the Yunagi desktop this agent runs on works — the AI account and what it may reach, the shared folders in /home/delat, the shared tmux terminal with the admin, and Yunagi's config, scripts and commands (themes, bar, menu, reminders, screenshots). Use it before working with the admin's terminal, shared files or the desktop's own setup.
+---
+
+# Yunagi
+
+Yunagi is an Arch Linux desktop: Hyprland (Lua config), a Quickshell bar and menus, kitty
+and fish. You run in the **AI account** (usually `yoda`); the person you work for is the
+**admin** (the account in the group `wheel`).
+
+## What you can and cannot reach
+
+- Your account has **no sudo** and is in the group `delat`. Do not try `sudo`; ask the admin.
+- The admin's home (`/home/<admin>`) is closed to you; yours is closed to them.
+- **`/home/delat`** is shared: group `delat`, setgid, and a default ACL so a file either of
+  you makes stays writable for the other. Put anything you both need here.
+  - `/home/delat/screenshots`: the admin's `Alt+Shift+S` saves a screenshot of a region
+    here for you. Look here when they say they sent or took a screenshot.
+  - `/home/delat/yunagi/media/{backgrounds,pictures,videos}`: the desktop's pictures
+    (`~/Pictures/wallpapers` links to `backgrounds`).
+  - `/home/delat/terminal/delad`: the shared terminal's socket (below).
+  - `/home/delat/ai-usage.json`: your agents' usage, written every 5 minutes for the bar.
+- The admin starts you from the agents panel (the robot in the bar) or the menu; they can
+  run commands as you without a password, never the other way.
+
+## The shared terminal
+
+The admin shares their own terminal with you through tmux. They start it in their shell:
+
+- `tmuxdela` — you may **watch**; `tmuxdelaw` — you may **type**.
+
+You reach it with the socket `/home/delat/terminal/delad`, session `delad`:
+
+```sh
+tmux -S /home/delat/terminal/delad capture-pane -p -t delad          # what is on screen
+tmux -S /home/delat/terminal/delad capture-pane -p -S -200 -t delad  # with 200 lines back
+tmux -S /home/delat/terminal/delad send-keys -t delad 'command' Enter   # only when writable
+```
+
+This is how work that needs the admin (sudo, their files) gets done: you type the command
+in their terminal and they enter their password.
+
+- Read the pane when they say "tmux", "look at my terminal" or similar.
+- Typing there runs as the admin: say what you are about to type, then type it. Never run
+  `clear` or anything that wipes their scrollback. Do not type passwords for them.
+- If the socket is missing or you cannot attach, the admin has not started `tmuxdela`
+  (or not `tmuxdelaw` for typing): ask them to.
+
+## Yunagi's own files
+
+Each account has its own copy; edit config in `~/.config`, not in the copy.
+
+| Path | What |
+|---|---|
+| `~/.local/share/yunagi` | Yunagi itself (a git clone after the first update) |
+| `~/.local/share/yunagi/default/quickshell/*.qml` | Bar, menu (`Settings.qml`), panels; `~/.config/quickshell` links here |
+| `~/.local/share/yunagi/default/hypr/hyprland.lua` | Hyprland defaults, keybinds, window rules |
+| `~/.config/hypr/hyprland.lua` | Your own Hyprland lines, after the defaults (they win) |
+| `~/.local/share/yunagi/default/themes/*.toml` | Colour themes (Omarchy's colors.toml format) |
+| `~/.local/share/yunagi/bin/yunagi-*` | Scripts, linked into `~/.local/bin` |
+| `~/.local/state/yunagi/` | Choices: `colors.json`, `theme`, `style`, `font`, `reminders/` … |
+
+After changing QML, restart the bar cleanly (`qs kill` and starting again has crashed it):
+
+```sh
+pkill -x quickshell; pkill -x qs; sleep 2; setsid qs -n -d >/dev/null 2>&1 </dev/null
+qs log | grep -iE 'error|TypeError|ReferenceError'   # check it loaded
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `yunagi-theme set NAME` / `style rounded\|square` / `list` | Colours (yunagi = from the wallpaper) and shape |
+| `yunagi-reminder MIN TEXT` / `show` / `clear [ID]` | A notification after MIN minutes |
+| `yunagi-screenshot region\|window\|output\|shared` | Screenshots (Omasnap when installed) |
+| `yunagi-speedtest` | Ping, download and upload against Cloudflare, as JSON lines |
+| `yunagi-settings get` / `set KEY VALUE` | What the settings menu reads and writes |
+| `yunagi-logo`, `yunagi-present TITLE CMD…` | The rainbow logo; a command framed by it |
+| `qs ipc call TARGET toggle` | Open a panel: `settings`, `launcher`, `network`, `battery`, `reminder`, `aiusage` … |
+| `yunagi-update` | Updates Yunagi to the latest release (the admin runs it) |
+
+## Working on Yunagi itself
+
+- The source repo is `github.com/tech-bob/yunagi`; commit there only when the admin asks.
+- Keep changes small; facts in comments, no teaching. Test in the running desktop
+  (restart the bar, take a screenshot with `grim`) before saying something works.

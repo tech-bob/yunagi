@@ -240,6 +240,12 @@ for f in "$share"/bin/yunagi-*; do
     as_user ln -sfn "$f" "$dst"
 done
 
+# Yunagi's skill for AI agents: Claude and Grok read ~/.claude/skills, Codex ~/.codex/skills
+for d in .claude/skills .codex/skills; do
+    as_user mkdir -p "$home/$d"
+    as_user ln -sfn "$share/default/agents/skills/yunagi" "$home/$d/yunagi"
+done
+
 # Keyboard layout for Hyprland, in settings.lua where the settings menu changes it
 if [ -n "$keyboard" ] && [ ! -e "$home/.config/hypr/settings.lua" ]; then
     as_user "$home/.local/bin/yunagi-settings" set kb_layout "$keyboard" >/dev/null

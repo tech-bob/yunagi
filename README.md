@@ -131,15 +131,22 @@ Menu → AI sets up an AI account without sudo, which shares `/home/delat` with 
 Create account comes first: the user, the group `delat` and Yunagi's config in its
 home. The account can log in on a tty of its own (e.g. Ctrl+Alt+F3) and start its
 desktop with `start-hyprland`; Power → Switch user opens the login screen instead.
-Claude Code, Codex and Grok install and sign in there, in a terminal the menu
-opens, so their logins never reach your account. The same page installs Grok Bot
-and Hermes (from the AUR) and the shared terminal (`tmuxdela`, `tmuxdelaw`) through
-which you let an agent into your tmux.
+If you used your own account for the agents, Switch to an AI account moves them.
+The page also lists the shared folders in `/home/delat`, installs Grok Bot and Hermes
+(from the AUR) and the shared terminal (`tmuxdela`, `tmuxdelaw`) through which you let
+an agent into your tmux. A sudo rule lets you run commands as the AI account (not
+the other way, and not as root), so the agents panel needs no terminal.
 
-The robot right of the clock shows how much of each plan is used; it turns yellow
-from 70 % and red from 90 % of the most used limit. A click or `Super+U` opens
-every window with its reset time, and Menu → AI → Usage shows the same. A timer
-reads the numbers every 5 minutes; only the percentages leave the AI account.
+The robot right of the clock (`Super+U`) opens the agents panel: Claude Code, Codex
+and Grok CLI install, sign in (open the page, type the code) and start there, in kitty
+as the AI account, with each plan's usage under them. The robot turns yellow from
+70 % and red from 90 % of the most used limit; Menu → AI → Usage shows every window
+with its pace. A timer reads the numbers every 5 minutes; only the percentages leave
+the AI account.
+
+The agents get a Yunagi skill (`default/agents/skills/yunagi`, linked into
+`~/.claude/skills` and `~/.codex/skills`): the account, `/home/delat`, the shared
+terminal and Yunagi's files and commands, so they know how this desktop works.
 
 ## Network
 
