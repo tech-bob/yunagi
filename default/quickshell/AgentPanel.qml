@@ -168,6 +168,8 @@ PanelWindow {
                 required property string modelData
                 readonly property var st: win.agents[modelData] || {}
                 readonly property bool signingThis: win.signing === modelData
+                // Its usage from yunagi-ai-usage, when signed in
+                readonly property var usage: AiUsage.agents.find(a => a.id === modelData) || null
                 width: col.width
                 spacing: 8
 
@@ -175,14 +177,27 @@ PanelWindow {
                     width: parent.width
                     height: 32
 
-                    Text {
+                    Row {
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
-                        text: win.names[agentCol.modelData]
-                        color: Colors.text
-                        font.family: Colors.mono
-                        font.pixelSize: 15
-                        font.weight: Font.Bold
+                        spacing: 8
+
+                        Text {
+                            text: win.names[agentCol.modelData]
+                            color: Colors.text
+                            font.family: Colors.mono
+                            font.pixelSize: 15
+                            font.weight: Font.Bold
+                        }
+                        Text {
+                            anchors.baseline: parent.children[0].baseline
+                            visible: !!agentCol.usage
+                            text: agentCol.usage ? (agentCol.usage.stale ? "not updated" : agentCol.usage.plan || "") : ""
+                            color: agentCol.usage && agentCol.usage.stale ? "#e0af68" : Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 11
+                            font.capitalization: Font.Capitalize
+                        }
                     }
 
                     // Install → Sign in → Start
@@ -222,6 +237,75 @@ PanelWindow {
                                 else if (a === "signin") win.signIn(k);
                                 else if (a === "start") win.start(k);
                             }
+                        }
+                    }
+                }
+
+                // Usage under the agent: a thin bar per window, how much is used and when it resets
+                Repeater {
+                    model: agentCol.st.signedIn && !agentCol.signingThis && agentCol.usage ? agentCol.usage.limits || [] : []
+
+                    Item {
+                        required property var modelData
+                        width: agentCol.width
+                        height: 16
+
+                        Text {
+                            id: limLabel
+                            width: 62
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData.label
+                            color: Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 11
+                        }
+                        Rectangle {
+                            id: track
+                            anchors.left: limLabel.right
+                            anchors.right: limPct.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: 4
+                            radius: Colors.r(2)
+                            color: Colors.surfaceContainerHighest
+                            Rectangle {
+                                width: parent.width * Math.min(1, modelData.used)
+                                height: parent.height
+                                radius: parent.radius
+                                color: AiUsage.color(modelData.used)
+                            }
+                            // Where the window's time is: use past it is ahead of pace
+                            Rectangle {
+                                x: parent.width * AiUsage.gone(modelData) - 1
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 8
+                                color: Colors.textDim
+                            }
+                        }
+                        Text {
+                            id: limPct
+                            anchors.right: limReset.left
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 34
+                            horizontalAlignment: Text.AlignRight
+                            text: Math.round(modelData.used * 100) + "%"
+                            color: AiUsage.color(modelData.used)
+                            font.family: Colors.mono
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                        }
+                        Text {
+                            id: limReset
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 56
+                            horizontalAlignment: Text.AlignRight
+                            text: AiUsage.until(modelData.resetsAt)
+                            color: Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 11
                         }
                     }
                 }
@@ -318,17 +402,5 @@ PanelWindow {
             }
         }
 
-        Divider { visible: win.ready && AiUsage.agents.length > 0 }
-
-        SectionHead {
-            visible: win.ready && AiUsage.agents.length > 0
-            label: "USAGE"
-            value: "every 5 minutes"
-        }
-
-        AiUsageList {
-            visible: win.ready
-            width: col.width
-        }
     }
 }

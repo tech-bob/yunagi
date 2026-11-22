@@ -180,11 +180,13 @@ Scope {
             // The agents themselves are in the panel under the robot in the bar
             const panel = { label: "Agents", detail: "Install, sign in and start Claude, Codex and Grok · the robot in the bar",
                             icon: "\udb81\udea9", run: ["qs", "ipc", "call", "aiusage", "toggle"] };
+            // Each agent's windows in detail, as before
+            const usage = { label: "Usage", detail: "Each agent's limits, pace and resets", icon: "\uf080", page: "aiusage" };
             const folders = [{ head: "Shared folders · /home/delat" }].concat((aiStatus.folders || []).map(f => ({
                 label: f, detail: "Open in Files", icon: "\uf07b", run: ["nautilus", "/home/delat/" + f]
             })));
             // Logged in as the AI account itself: only its agents
-            if (self && !own) return [{ head: "Agents · " + account + " (you)" }, panel];
+            if (self && !own) return [{ head: "Agents · " + account + " (you)" }, panel, usage];
             // No AI account: create one (or let the agents work as you)
             if (!self && !account) return [
                 { head: "Account" },
@@ -202,7 +204,7 @@ Scope {
                 { label: "Switch to an AI account", detail: "Its own user without sudo; you keep running the agents from the panel",
                   icon: aiBusy === "switch" ? "\uf110" : "\uf067", aiCreate: true, aiSwitch: true,
                   value: aiBusy === "switch" ? "…" : "Recommended", disabled: aiBusy !== "" && aiBusy !== "switch" },
-                { head: "Agents" }, panel
+                { head: "Agents" }, panel, usage
             ].concat(folders, apps);
             // The AI account: what is left to set up, the panel, folders and apps
             const accountRows = [{ label: account, detail: "No sudo · in the group delat", icon: "\uf007", value: "Ready", info: true }]
@@ -210,7 +212,7 @@ Scope {
                 .concat([action("password", aiStatus.password === "ready" ? "Change password" : "Set password", "For logging in and su " + account, "\uf084")])
                 .concat(aiStatus.config === "ready" ? [] : [action("config", "Yunagi config", "Copies Hyprland, fish and kitty config to " + account, "\uf0c5", "Install")])
                 .concat(aiStatus.tmux === "ready" ? [] : [action("tmux", "Shared terminal", "tmuxdela lets it watch, tmuxdelaw lets it type", "\uf120", "Install")]);
-            return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel], folders, apps);
+            return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel, usage], folders, apps);
         }
 
         // Lock backgrounds show a thumbnail of the picture
