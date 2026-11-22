@@ -543,11 +543,13 @@ end
 hl.on("window.title", bitwarden_popout)
 hl.on("window.open", bitwarden_popout)
 
--- Terminals and Files: 0.92 when focused, 0.85 otherwise
+-- Terminals and Files: 0.92 when focused, 0.85 otherwise, or Appearance → Windows
+-- (yunagi-settings writes window-opacity.lua returning "focused unfocused")
+local window_opacity_ok, window_opacity = pcall(dofile, (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/yunagi/window-opacity.lua")
 hl.window_rule({
     name    = "transparent-windows-opacity",
     match   = { class = "^(kitty|bar-tui|org.gnome.Nautilus)$" },
-    opacity = "0.92 0.85",
+    opacity = window_opacity_ok and type(window_opacity) == "string" and window_opacity or "0.92 0.85",
 })
 
 hl.window_rule({

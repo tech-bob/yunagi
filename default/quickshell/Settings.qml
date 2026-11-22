@@ -70,6 +70,7 @@ Scope {
     readonly property var themeOptions: (settings.themes || ["yunagi"]).map(t =>
         [t === "yunagi" ? "Yunagi · from the wallpaper" : t.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" "), t])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
+    readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
@@ -97,6 +98,10 @@ Scope {
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "Panels & menus", detail: "How much of the desktop shows through the bar, panels and menus", icon: "\uf0c8",
+              key: "panel_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.panel_transparency) },
+            { label: "Windows", detail: "How much shows through kitty, Files and the terminal windows", icon: "\uf2d0",
+              key: "window_transparency", kind: "choice", options: transparencyOptions, value: optionLabel(transparencyOptions, settings.window_transparency) },
             { label: "About mark", detail: "Mark and colours in System information", icon: "\uf219", page: "look" }
         ];
         if (page === "prefs") return [
@@ -581,7 +586,7 @@ Scope {
             Behavior on height {
                 NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
             }
-            color: Qt.alpha(Colors.surface, 0.98)
+            color: Qt.alpha(Colors.surface, Colors.menuAlpha)
             radius: Colors.r(18)
             border.color: Colors.frame
             border.width: Colors.frameWidth

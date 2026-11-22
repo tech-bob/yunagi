@@ -230,6 +230,19 @@ def read_theme():
     return {"theme": read("theme", "yunagi"), "style": read("style", "rounded"), "themes": themes}
 
 
+# Transparency: panels and menus (Colors.qml reads the level), windows (Hyprland's rule)
+LEVELS = ("off", "light", "medium", "strong")
+PANEL_LEVEL = MENU_SIZE.parent / "panel-transparency"
+WINDOW_LEVEL = MENU_SIZE.parent / "window-transparency"
+WINDOW_LUA = MENU_SIZE.parent / "window-opacity.lua"
+WINDOW_OPACITY = {"off": "1.0 1.0", "light": "0.96 0.92", "medium": "0.92 0.85", "strong": "0.85 0.75"}
+
+
+def read_transparency():
+    read = lambda f, d: f.read_text().strip() if f.exists() else d
+    return {"panel_transparency": read(PANEL_LEVEL, "light"), "window_transparency": read(WINDOW_LEVEL, "medium")}
+
+
 def read_font():
     try:
         return {"font": FONT.read_text().strip() or FONTS[0]}
@@ -339,6 +352,16 @@ def set_other(key, raw):
         done = subprocess.run([THEME_CMD, "set" if key == "theme" else "style", raw], capture_output=True, text=True)
         if done.returncode:
             raise ValueError(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "Could not change the theme.")
+    elif key in ("panel_transparency", "window_transparency"):
+        if raw not in LEVELS:
+            raise ValueError("Transparency is off, light, medium or strong.")
+        PANEL_LEVEL.parent.mkdir(parents=True, exist_ok=True)
+        if key == "panel_transparency":
+            PANEL_LEVEL.write_text(raw + "\n")
+        else:
+            WINDOW_LEVEL.write_text(raw + "\n")
+            WINDOW_LUA.write_text(f'return "{WINDOW_OPACITY[raw]}"\n')
+            subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
     elif key == "font":
         if raw not in FONTS:
             raise ValueError("Unknown font.")
@@ -378,6 +401,7 @@ def get_all(idle_text):
     out.update(read_git())
     out.update(read_menu_size())
     out.update(read_font())
+    out.update(read_transparency())
     out.update(read_theme())
     out.update(read_display_name())
     out.update(read_lock())

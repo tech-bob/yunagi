@@ -113,7 +113,7 @@ Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 | Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
 | AI | The AI account (create it, or switch from your own), the shared folders in /home/delat, Grok Bot and Hermes; the agents are in the panel under the robot in the bar |
-| Appearance | Theme, style (rounded or square), font, menu size, the mark |
+| Appearance | Theme, style (rounded or square), font, menu size, transparency of panels and of windows, the mark |
 | Settings | Screen, lock screen; keyboard, mouse & touchpad, keybinds; git, SSH |
 | System | Audio, display, Bluetooth, network; system information, config files |
 

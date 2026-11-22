@@ -46,7 +46,7 @@ Scope {
             width: Math.min(480, parent.width - 48)
             height: col.implicitHeight + 48
             anchors.centerIn: parent
-            color: Qt.alpha(Colors.surface, 0.98)
+            color: Qt.alpha(Colors.surface, Colors.menuAlpha)
             radius: Colors.r(18)
             border.color: Colors.frame
             border.width: Colors.frameWidth

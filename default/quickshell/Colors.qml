@@ -27,6 +27,21 @@ Singleton {
     // Gradient of the Yunagi mark in a colour theme; null keeps the original (Mark.qml)
     readonly property var markStops: c.mark || null
 
+    // Appearance → Panels & menus: how much of the desktop shows through (yunagi-settings)
+    readonly property string panelLevel: panelFile.text().trim() || "light"
+    readonly property real panelAlpha: ({ off: 1, light: 0.94, medium: 0.85, strong: 0.75 })[panelLevel] ?? 0.94
+    readonly property real barAlpha: ({ off: 1, light: 0.65, medium: 0.55, strong: 0.45 })[panelLevel] ?? 0.65
+    // Menus and prompts a little more solid than panels
+    readonly property real menuAlpha: Math.min(1, panelAlpha + 0.04)
+
+    FileView {
+        id: panelFile
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/panel-transparency"
+        blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
     // Monospace font chosen in Settings → Font (yunagi-settings writes the file)
     readonly property string mono: fontFile.text().trim() || "Hack Nerd Font"
 

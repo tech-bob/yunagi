@@ -86,8 +86,8 @@ Scope {
             border.color: Colors.frame
             border.width: Colors.frameWidth
             gradient: Gradient {
-                GradientStop { position: 0; color: Qt.alpha(Colors.surface, 0.95) }
-                GradientStop { position: 1; color: Qt.alpha(Colors.surfaceContainerHigh, 0.95) }
+                GradientStop { position: 0; color: Qt.alpha(Colors.surface, Colors.panelAlpha) }
+                GradientStop { position: 1; color: Qt.alpha(Colors.surfaceContainerHigh, Colors.panelAlpha) }
             }
             opacity: root.open ? 1 : 0
             scale: root.open ? 1 : 0.96

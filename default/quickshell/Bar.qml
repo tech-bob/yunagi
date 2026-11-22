@@ -230,7 +230,7 @@ Scope {
             Rectangle {
                 anchors.fill: parent
                 radius: 0
-                color: Qt.alpha(Colors.surface, 0.65)
+                color: Qt.alpha(Colors.surface, Colors.barAlpha)
             }
 
             Item {
