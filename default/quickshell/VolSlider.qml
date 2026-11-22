@@ -29,7 +29,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: 14
         height: 14
-        radius: 0
+        // Round knob in the rounded style
+        radius: Colors.r(7)
         color: sl.muted ? Colors.outline : Colors.text
     }
 

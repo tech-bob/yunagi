@@ -539,7 +539,7 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: 14
-                    radius: 0
+                    radius: Colors.r(7)
                     color: Colors.text
                 }
 
