@@ -47,13 +47,40 @@ def iso(epoch):
     return datetime.fromtimestamp(epoch, timezone.utc).isoformat() if epoch else ""
 
 
+def claude_renew(creds, whole):
+    """Renews the sign-in as Claude Code does and writes it back, since the old refresh token stops working."""
+    oauth = whole["claudeAiOauth"]
+    body = json.dumps({
+        "grant_type": "refresh_token",
+        "refresh_token": oauth["refreshToken"],
+        "client_id": "9d1c250a-e61b-44d9-88ed-5944d1962f5e",
+        "scope": " ".join(oauth.get("scopes") or []),
+    }).encode()
+    req = urllib.request.Request("https://platform.claude.com/v1/oauth/token", data=body, headers={
+        "Content-Type": "application/json", "User-Agent": "yunagi-ai-usage"})
+    data = json.load(urllib.request.urlopen(req, timeout=15))
+    now = time.time() * 1000
+    oauth["accessToken"] = data["access_token"]
+    oauth["refreshToken"] = data.get("refresh_token") or oauth["refreshToken"]
+    oauth["expiresAt"] = int(now + data["expires_in"] * 1000)
+    if isinstance(data.get("refresh_token_expires_in"), (int, float)):
+        oauth["refreshTokenExpiresAt"] = int(now + data["refresh_token_expires_in"] * 1000)
+    tmp = creds.with_name(creds.name + ".yunagi")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(whole, f)
+    os.replace(tmp, creds)
+    return oauth
+
+
 def claude():
     creds = HOME / ".claude/.credentials.json"
     if not creds.exists():
         return None
-    oauth = json.loads(creds.read_text())["claudeAiOauth"]
-    if oauth.get("expiresAt", 0) / 1000 < time.time():
-        raise RuntimeError("Sign-in expired; it renews the next time Claude Code runs")
+    whole = json.loads(creds.read_text())
+    oauth = whole["claudeAiOauth"]
+    if oauth.get("expiresAt", 0) / 1000 < time.time() + 60:
+        oauth = claude_renew(creds, whole)
     req = urllib.request.Request("https://api.anthropic.com/api/oauth/usage", headers={
         "Authorization": "Bearer " + oauth["accessToken"],
         "anthropic-beta": "oauth-2025-04-20",
