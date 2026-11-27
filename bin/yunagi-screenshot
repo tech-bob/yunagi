@@ -4,8 +4,22 @@
 #   shared  an area, saved in /home/delat/screenshots for the AI account
 # All but shared go to the clipboard. With Omasnap installed (yunagi-omasnap), region
 # (its smart mode: drag an area, click a window or empty space for the screen), window
-# and output open it instead; shared stays here.
+# and output open it instead; shared stays here. In Plasma, Spectacle: KWin lets only it
+# capture the screen.
 set -e
+
+if [ "$XDG_CURRENT_DESKTOP" = KDE ]; then
+    case "${1:-output}" in
+        region) exec spectacle -r -b -n -c ;;
+        window) exec spectacle -u -b -n -c ;;
+        output) exec spectacle -m -b -n -c ;;
+        shared)
+            file=/home/delat/screenshots/Screenshot_$(date +%Y%m%d_%H%M%S).png
+            spectacle -r -b -n -o "$file"
+            [ -e "$file" ] && notify-send -i "$file" "Screenshot saved" "$file"
+            exit ;;
+    esac
+fi
 
 omasnap=$HOME/.local/bin/omasnap
 if [ -x "$omasnap" ]; then

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot of a window
+Comment=The window under the pointer, to the clipboard
+Exec=sh -c "~/.local/bin/yunagi-screenshot window"
+Icon=spectacle
+Terminal=false
+NoDisplay=true

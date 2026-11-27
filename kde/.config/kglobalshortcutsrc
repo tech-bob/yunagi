@@ -20,11 +20,25 @@ _launch=Meta+B
 _launch=Meta+U
 
 [services][org.kde.spectacle.desktop]
-_launch=Print
-RectangularRegionScreenShot=Meta+Shift+S
+_launch=none
+ActiveWindowScreenShot=none
+CurrentMonitorScreenShot=none
+FullScreenScreenShot=none
+OpenWithoutScreenshot=none
+RectangularRegionScreenShot=none
+WindowUnderCursorScreenShot=none
+
+[services][yunagi-screenshot-region.desktop]
+_launch=Meta+S\tPrint
 
 [services][yunagi-screenshot-shared.desktop]
-_launch=Meta+S
+_launch=Alt+Shift+S
+
+[services][yunagi-screenshot-window.desktop]
+_launch=Meta+Shift+S\tShift+Print
+
+[services][yunagi-screenshot-output.desktop]
+_launch=Meta+Print\tCtrl+Print
 
 [services][hermes-desktop.desktop]
 _launch=Meta+H

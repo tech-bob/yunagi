@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Screenshot of a region
+Comment=A region, to the clipboard
+Exec=sh -c "~/.local/bin/yunagi-screenshot region"
+Icon=spectacle
+Terminal=false
+NoDisplay=true
