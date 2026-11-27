@@ -22,9 +22,7 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
-- **More style in KDE** (bob 2026-11-27): window decorations with a thin frame around
-  windows as in Hyprland, but subtler (Breeze's border size and outline, the accent from
-  the colour scheme's DecorationFocus); a pointer theme. Set by yunagi-plasma-setup.
+- **Pointer theme in KDE**, set by yunagi-plasma-setup.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
@@ -35,3 +33,7 @@
 - **Themes for SDDM and the lock screen:** a theme is a background (picture or
   video) with the clock, greeting, password field and wordmark placed to fit it.
   Last on the list; bob likes them as they are.
+- **A thin accent frame around windows in KDE**, as in Hyprland but subtler. Tried
+  2026-11-27: Breeze's border size Tiny and outline Maximum show no difference (reverted);
+  an Aurorae decoration is slower than Breeze; a C++ fork of Breeze must be rebuilt for every
+  Plasma release; Klassy (a Breeze fork that draws accent frames) is AUR only. None taken.
