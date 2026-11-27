@@ -98,6 +98,16 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
     }
 
     property string pskFor: ""
+    property bool hiddenOpen: false
+
+    // A network that does not broadcast its name; without a password it is an open network
+    function hiddenConnect(ssid, password) {
+        hiddenOpen = false;
+        Quickshell.execDetached(["sh", "-c", 'ssid=$1; set -- device wifi connect "$ssid" hidden yes
+[ -n "$2" ] && set -- "$@" password "$2"
+if out=$(nmcli "$@" 2>&1); then notify-send -a Yunagi "$ssid" "Connected."
+else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
+    }
     property var vpns: []
     readonly property bool vpnUp: vpns.some(v => v.active)
     readonly property color connectedColor: "#9ece6a"
@@ -270,7 +280,7 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                 title: netPanel.wired ? "Network" : "Wi-Fi"
                 mood: netPanel.wired ? "PLUGGED IN"
                     : !Networking.wifiEnabled ? "OFF THE GRID"
-                    : root.wifiActive ? root.wifiActive.name.toUpperCase()
+                    : root.wifiActive ? (root.conns.find(c => !c.wired)?.name ?? root.wifiActive.name).toUpperCase()
                     : "SEARCHING"
                 on: Networking.wifiEnabled
                 onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
@@ -413,7 +423,8 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
 
                         // The network you are on, green as in the list; a click opens IP and DNS
                         DevRow {
-                            readonly property var net: !conn.modelData.wired && root.wifiActive && root.wifiActive.name === conn.modelData.name ? root.wifiActive : null
+                            // One wifi card: the active wifi connection is the network you are on, whatever its name
+                            readonly property var net: !conn.modelData.wired ? root.wifiActive : null
                             icon: conn.modelData.wired ? "󰈀" : root.wifiIcon(net ? net.signalStrength : 1)
                             label: conn.modelData.name
                             detail: (net && net.security !== WifiSecurityType.Open ? "󰌾 " : "") + (net ? root.pct(net.signalStrength) + "%" : conn.modelData.wired ? "wired" : "")
@@ -651,6 +662,60 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
                                     root.pskFor = "";
                                 }
                                 Keys.onEscapePressed: root.pskFor = ""
+                            }
+                        }
+                    }
+                }
+
+                DevRow {
+                    visible: Networking.wifiEnabled && root.wifiDev !== null
+                    icon: "\uf1eb"
+                    label: "Hidden network…"
+                    detail: root.hiddenOpen ? "󰅀" : "󰅂"
+                    onPicked: root.hiddenOpen = !root.hiddenOpen
+                }
+
+                Column {
+                    visible: root.hiddenOpen && Networking.wifiEnabled
+                    width: netList.width
+                    spacing: 8
+                    onVisibleChanged: if (visible) { hidName.text = ""; hidPsk.text = ""; }
+
+                    NetField { id: hidName; label: "Name"; hint: "the network's name (SSID)" }
+                    NetField { id: hidPsk; label: "Password"; hint: "empty for an open network"; secret: true }
+
+                    Row {
+                        spacing: 6
+                        Repeater {
+                            model: ["Connect", "Cancel"]
+                            Rectangle {
+                                required property string modelData
+                                readonly property bool primary: modelData === "Connect"
+                                readonly property bool ready: hidName.text.trim() !== "" && (hidPsk.text === "" || hidPsk.text.length >= 8)
+                                width: 90
+                                height: 30
+                                opacity: primary && !ready ? 0.5 : 1
+                                color: primary ? Colors.primary : "transparent"
+                                border.color: primary ? Colors.primary : Colors.outlineVariant
+                                border.width: 1
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData
+                                    color: parent.primary ? Colors.surface : Colors.textDim
+                                    font.family: Colors.mono
+                                    font.pixelSize: 13
+                                    font.weight: Font.DemiBold
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (!parent.primary)
+                                            root.hiddenOpen = false;
+                                        else if (parent.ready)
+                                            root.hiddenConnect(hidName.text.trim(), hidPsk.text);
+                                    }
+                                }
                             }
                         }
                     }

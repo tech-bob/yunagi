@@ -5,6 +5,7 @@ Column {
     property alias text: input.text
     property string label: ""
     property string hint: ""
+    property bool secret: false
     width: parent.width
     spacing: 3
 
@@ -45,6 +46,7 @@ Column {
             anchors.leftMargin: 10
             anchors.rightMargin: 10
             verticalAlignment: TextInput.AlignVCenter
+            echoMode: parent.parent.secret ? TextInput.Password : TextInput.Normal
             color: Colors.text
             selectionColor: Colors.secondaryContainer
             font.family: Colors.mono
