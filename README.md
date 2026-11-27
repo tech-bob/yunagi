@@ -248,7 +248,12 @@ MIT, see `LICENSE`.
 
 ## Credits
 
-Wallpapers from Unsplash: Jonatan Pie, Randy Tarampi.
+Wallpapers in `home/Pictures/wallpapers`, from Unsplash (Unsplash License):
+`aurora.jpg` (also SDDM's background) by Jonatan Pie, https://unsplash.com/photos/3l3RwQdHRHg;
+`stars.jpg` by Jonatan Pie, https://unsplash.com/photos/h8nxGssjQXs;
+`dream-big.jpg` by Randy Tarampi, https://unsplash.com/photos/U2eUlPEKIgU.
 Theme backgrounds from Wikimedia Commons: Kristoffer Trolle (CC BY 2.0), sergejf
 (CC BY-SA 2.0), Milan Bališin and Pavel.shyshkouski (CC BY-SA 4.0), NASA, ESA and the
 Hubble Heritage Team (CC BY 4.0); see `default/themes/backgrounds/CREDITS.md`.
+Inter (`branding/fonts`) by The Inter Project Authors, SIL Open Font License 1.1, see
+`branding/fonts/LICENSE-Inter.txt`.

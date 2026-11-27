@@ -257,7 +257,7 @@ fi
 as_user sh -c 'python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0' \
     || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
 
-as_user matugen image "$home/Pictures/wallpapers/jonatan-pie-h8nxGssjQXs-unsplash.jpg" \
+as_user matugen image "$home/Pictures/wallpapers/stars.jpg" \
     -m dark -t scheme-vibrant --source-color-index 0
 
 gs="gsettings"

@@ -1,12 +1,5 @@
 # Next
 
-- **Licenses:** every picture and video that ships must be free to
-  redistribute, with credit in the README. The cat video and the other
-  wallsflow clips are personal use only; the Death Star picture cannot ship.
-  Milky way lake (Pexels, Wilson Mallmann) needs a credit if it ships.
-  Rename the shipped pictures by what they show (`aurora.jpg`, `stars.jpg`,
-  `dream-big.jpg`), photographer in the credits; update hyprlock.conf,
-  hyprpaper.conf, install.sh, `default/gnome/00-yunagi` and `kde/`.
 - **Video desktop backgrounds:** mp4 as the desktop background, for desktops
   such as burken; on laptops only if the battery cost is small.
 - **btrfs and snapshots:** btrfs by default with subvolumes (`@`, `@home`, `@log`,

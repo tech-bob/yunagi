@@ -10,12 +10,12 @@ show-battery-percentage=true
 text-scaling-factor=1.03
 
 [org/gnome/desktop/background]
-picture-uri='file:///usr/share/backgrounds/yunagi/jonatan-pie-h8nxGssjQXs-unsplash.jpg'
-picture-uri-dark='file:///usr/share/backgrounds/yunagi/jonatan-pie-h8nxGssjQXs-unsplash.jpg'
+picture-uri='file:///usr/share/backgrounds/yunagi/stars.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/yunagi/stars.jpg'
 picture-options='zoom'
 
 [org/gnome/desktop/screensaver]
-picture-uri='file:///usr/share/backgrounds/yunagi/jonatan-pie-h8nxGssjQXs-unsplash.jpg'
+picture-uri='file:///usr/share/backgrounds/yunagi/stars.jpg'
 
 [org/gnome/desktop/peripherals/keyboard]
 numlock-state=true
