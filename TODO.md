@@ -25,7 +25,9 @@
 - **Yunagi's own pointer theme** (no third party): drawn as SVG in the repo, rendered to
   Xcursor files at a few sizes (rsvg-convert + xcursorgen), with links for every pointer
   name (arrow, hand, text, busy, resize, move, crosshair, not allowed …). Xcursor works in
-  both Hyprland and KDE; set by install.sh and yunagi-plasma-setup.
+  both Hyprland and KDE; set by install.sh and yunagi-plasma-setup. Plan: bob takes 2–3
+  style ideas from Grok as pictures, picks one; the pointers are then drawn as SVG in that
+  style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
