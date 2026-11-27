@@ -21,8 +21,6 @@ Scope {
     // Last pointer position; rows moving under a still pointer must not steal the selection
     property point pointer: Qt.point(-1, -1)
     property string optionReturn: "root"
-    property string lookMark: ""
-    property string lookTitle: ""
     readonly property string helper: Quickshell.env("HOME") + "/.local/bin/yunagi-settings"
     // AI page: state from yunagi-ai, the item being worked on and its progress
     property var aiStatus: ({})
@@ -67,9 +65,9 @@ Scope {
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
     readonly property string title: ({
-        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", config: "Config", look: "About mark",
+        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", config: "Config",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
-        choice: optionTitle, input: optionTitle, lookcolour: lookTitle
+        choice: optionTitle, input: optionTitle
     })[page] || ""
     // [label, value] lists for the choice page
     readonly property var minuteOptions: [1, 2, 5, 10, 15, 30, 60].map(n => [n + (n === 1 ? " minute" : " minutes"), n * 60])
@@ -131,8 +129,7 @@ Scope {
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
-            { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" },
-            { label: "About mark", detail: "Mark and colours in System information", icon: "\uf219", page: "look" }
+            { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" }
         ];
         if (page === "transparency") return [
             { label: "Bar", detail: "How much of the desktop shows through the bar", icon: "\uf2d1",
@@ -264,18 +261,6 @@ Scope {
             picture: o[1] === "theme" && optionKey === "desktop_background" ? "file://" + settings.theme_picture
                 : optionKey === "lock_background" || optionKey === "desktop_background" ? "file://" + Quickshell.env("HOME") + "/Pictures/wallpapers/" + o[1] : ""
         }));
-        const current = markChoice.text().trim() || "diamant-solnedgang";
-        // [label, file key]
-        // The other candidates stay in branding/ and mark/, out of the menu
-        if (page === "look") return [["Diamond", "diamant"], ["Labyrinth", "labyrint"]].map(m => ({
-            label: m[0], look: m[1], value: current.startsWith(m[1] + "-") ? "Current" : ""
-        }));
-        if (page === "lookcolour") return [["Aurora", "aurora"], ["Sunset", "solnedgang"], ["Ocean", "hav"], ["Neon", "neon"],
-                                           ["Candy", "godis"], ["Ice", "is"]]
-            .map(c => {
-                const mark = lookMark + "-" + c[1];
-                return { label: c[0], mark: mark, value: mark === current ? "Current" : "" };
-            });
         return [
             { head: "Devices" },
             { label: "Audio", detail: "Volume, outputs and inputs", icon: "\uf028", target: "audio", center: true },
@@ -432,13 +417,6 @@ Scope {
         if (row.aiItem) { aiRun(row); return; }
         if (row.aiCreate) { aiAsk(row.aiSwitch); return; }
         if (row.kind === "slider") return;
-        if (row.look) { lookMark = row.look; lookTitle = row.label; navigate("lookcolour"); return; }
-        if (row.mark) {
-            Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.local/state/yunagi" && printf %s "$1" > "$HOME/.local/state/yunagi/about-mark"', "sh", row.mark]);
-            open = false;
-            Quickshell.execDetached(["qs", "ipc", "call", "info", "toggle"]);
-            return;
-        }
         if (row.kind === "toggle") {
             request(["set", row.key, String(!settings[row.key])]);
         } else if (row.kind === "choice" || row.kind === "text") {
@@ -486,23 +464,16 @@ Scope {
 
     function back() {
         if (page === "root") open = false;
-        else navigate(page === "choice" || page === "input" ? optionReturn : page === "lookcolour" ? "look"
+        else navigate(page === "choice" || page === "input" ? optionReturn
                       : page === "config" ? "system"
                       : page === "aiusage" ? "ai"
-                      : page === "look" || page === "transparency" ? "appearance"
+                      : page === "transparency" ? "appearance"
                       : ["screen", "lock", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
 
     FileView {
         id: menuSizeFile
         path: Quickshell.env("HOME") + "/.local/state/yunagi/menu-size"
-        watchChanges: true
-        onFileChanged: reload()
-    }
-
-    FileView {
-        id: markChoice
-        path: Quickshell.env("HOME") + "/.local/state/yunagi/about-mark"
         watchChanges: true
         onFileChanged: reload()
     }

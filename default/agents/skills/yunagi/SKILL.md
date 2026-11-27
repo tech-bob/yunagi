@@ -108,7 +108,9 @@ The admin asks from Appearance → New theme with AI, with a short description. 
    `mode`, `accent`, `selection`, `muted`, `background`, `dark_background`,
    `darker_background`, `lighter_background`, `foreground`, `dark_foreground`,
    `light_foreground`, `bright_foreground`, `red`, `yellow`, `orange`, `green`, `cyan`,
-   `blue`, `magenta`, `brown` and `bright_` of red, yellow, green, cyan, blue, magenta.
+   `blue`, `magenta`, `brown` and `bright_` of red, yellow, green, cyan, blue, magenta,
+   and `mark`: the Yunagi mark's gradient in the bar and About, three colours from the
+   theme that suit the picture (e.g. `["#83afe2", "#c49edb", "#f2b877"]`).
    Take the hue from the picture (sample it with Pillow) and follow the style the prompt
    names (below). Foreground against background needs a contrast of at least 7:1, the
    accent at least 4.5:1; the other colours stay readable in a terminal on it.

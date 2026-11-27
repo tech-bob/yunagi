@@ -1,19 +1,10 @@
 #!/usr/bin/env python3
 # About view: the Yunagi mark with a light sweep, system info beside it. Any key closes.
-import os, re, select, signal, subprocess, sys, termios, time, tty
+import json, os, re, select, signal, subprocess, sys, termios, time, tty
 
 HOME = os.path.expanduser("~")
 QS = os.path.join(HOME, ".config/quickshell")
-PAL = {
-    "aurora": ["#67e8f9", "#60a5fa", "#a78bfa", "#f472b6"],
-    "solnedgang": ["#fbbf24", "#f97316", "#ef4444", "#db2777"],
-    "hav": ["#2dd4bf", "#38bdf8", "#3b82f6", "#6366f1"],
-    "neon": ["#4ade80", "#22d3ee", "#e879f9"],
-    "godis": ["#f472b6", "#fde68a", "#67e8f9"],
-    "is": ["#f4f4f2", "#93c5fd", "#3b82f6"],
-    "original": ["#f4f4f2", "#f4f4f2"],
-}
-GIRDLE, LIGHT = (74, 222, 128), (244, 244, 242)
+LIGHT = (244, 244, 242)
 ESC = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 
 hx = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
@@ -21,21 +12,20 @@ def grad(stops, t):
     t = min(max(t, 0), 1) * (len(stops) - 1); i = min(int(t), len(stops) - 2); f = t - i
     a, b = hx(stops[i]), hx(stops[i + 1]); return tuple(round(x + (y - x) * f) for x, y in zip(a, b))
 
+# The Yunagi mark in the theme's gradient (colors.json, as the bar's); the yunagi theme
+# keeps the original green, cyan and magenta
 try:
-    choice = open(os.path.join(HOME, ".local/state/yunagi/about-mark")).read().strip()
-except OSError:
-    choice = ""
-mark, _, pal = (choice or "diamant-solnedgang").partition("-")
-grid = open(os.path.join(QS, "mark/grid", mark + ".txt")).read().split("\n")
+    stops = json.load(open(os.path.join(HOME, ".local/state/yunagi/colors.json"))).get("mark")
+except (OSError, ValueError):
+    stops = None
+stops = stops or ["#4ade80", "#22d3ee", "#e879f9"]
+grid = open(os.path.join(QS, "mark/grid/diamant.txt")).read().split("\n")
 grid = [r for r in grid if r]
 H, W = len(grid), len(grid[0])
-stops = ["#4ade80", "#22c55e"] if (mark, pal) == ("prisma", "original") else PAL.get(pal, PAL["neon"])
 dim = lambda c, k: tuple(round(v * k) for v in c)
 def colour(c, x, y):
     if c == ".": return None
-    if c == "g" and pal == "original": return GIRDLE
     if c == "p": return (185, 245, 208)
-    if pal == "original" and c in "dkn": return {"d": (106, 106, 120), "k": (31, 107, 65), "n": (74, 222, 128)}[c]
     g = grad(stops, (x / W + y / H) / 2)
     return {"f": .2, "F": .34, "d": .4, "k": .65}.get(c) and dim(g, {"f": .2, "F": .34, "d": .4, "k": .65}[c]) or g
 base = [[colour(c, x, y) for x, c in enumerate(row)] for y, row in enumerate(grid)]

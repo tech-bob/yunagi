@@ -4,6 +4,9 @@ accent = "#f2b877"
 selection = "#304b70"
 muted = "#57749b"
 
+# The Yunagi mark's gradient (bar and About), three stops
+mark = ["#83afe2", "#c49edb", "#f2b877"]
+
 background = "#141e2e"
 dark_background = "#0e1726"
 darker_background = "#090f1a"

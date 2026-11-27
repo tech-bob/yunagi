@@ -93,7 +93,7 @@ def palette(name):
         "tertiary": c["light_foreground"],
         "outlineVariant": c["muted"],
         # The mark's gradient (Mark.qml)
-        "mark": [c["accent"], c["light_foreground"], c["accent"]],
+        "mark": c.get("mark") or [c["accent"], c["light_foreground"], c["accent"]],
     }
     write(STATE / "colors.json", json.dumps(qs, indent=2) + "\n")
 
