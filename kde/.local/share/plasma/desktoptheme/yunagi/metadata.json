@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Yunagi" }],
+        "Description": "Breeze with opaque popups: the app launcher, calendar and tray in the colour scheme's own dark",
+        "Id": "yunagi",
+        "License": "LGPL-2.1-or-later",
+        "Name": "Yunagi",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

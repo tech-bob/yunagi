@@ -182,9 +182,9 @@ done < <(find home -type f -print0
 # KDE: Yunagi's themes as colour schemes (new and changed ones too)
 [ "$kde" = yes ] && "$share/bin/yunagi-theme" kde --all >/dev/null
 
-# Plasma's panel template is for new installs: one you have already stays as it is
-if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-panel" ]; then
-    mkdir -p "$HOME/.local/state/yunagi" && touch "$HOME/.local/state/yunagi/plasma-panel"
+# Plasma setup (panel, colours, style, splash) is for new installs: what you have stays
+if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-setup" ]; then
+    mkdir -p "$HOME/.local/state/yunagi" && touch "$HOME/.local/state/yunagi/plasma-setup"
 fi
 
 # TerminalTextEffects for the screensaver, if this install does not have it yet

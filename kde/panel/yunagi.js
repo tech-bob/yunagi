@@ -1,6 +1,6 @@
 // Yunagi's Plasma panel on every screen: on top, floating, opaque (the Plasma style's dark
 // ground), 36 px. Tasks on the left, the menu (Yunagi mark) and the clock in the middle, the
-// tray on the right; the clock without date or bold. Replaces the panels there are. Run by yunagi-plasma-panel.
+// tray on the right; the clock without date or bold. Replaces the panels there are. Run by yunagi-plasma-setup.
 for (const p of panels()) p.remove();
 for (let s = 0; s < screenCount; s++) {
     const p = new Panel();

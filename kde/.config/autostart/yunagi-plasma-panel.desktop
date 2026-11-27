@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Yunagi panel
-Comment=Yunagi's Plasma panel, the first time after an install
-Exec=sh -c "~/.local/bin/yunagi-plasma-panel --once"
-OnlyShowIn=KDE;
-NoDisplay=true
-X-KDE-autostart-phase=2
