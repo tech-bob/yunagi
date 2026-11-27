@@ -5,7 +5,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
 
 from configure import HERE, configure, style_config
 
@@ -59,9 +58,8 @@ class BootTests(unittest.TestCase):
                     self.assertTrue(configure(root))
                 self.assertEqual(first, config.read_bytes())
                 self.assertEqual(ORIGINAL, config.with_name('limine.conf.yunagi-backup').read_text())
-                self.assertIn('boot():/' + str(config.parent.relative_to(root)) + '/yunagi-ion.png', config.read_text())
+                self.assertIn('interface_branding: Yunagi', config.read_text())
                 self.assertTrue((root / 'usr/share/plymouth/themes/yunagi-ion/yunagi-ion.script').exists())
-                self.assertTrue((config.parent / 'yunagi-ion.png').exists())
 
     def test_other_bootloaders_unchanged(self):
         with tempfile.TemporaryDirectory(dir=Path.home() / '.cache') as tmp:
@@ -70,16 +68,17 @@ class BootTests(unittest.TestCase):
                 self.assertFalse(configure(root))
             self.assertEqual([], list(root.iterdir()))
 
-    def test_separate_boot_partition_uses_partition_relative_path(self):
+    def test_earlier_background_picture_goes(self):
         with tempfile.TemporaryDirectory(dir=Path.home() / '.cache') as tmp:
             root = Path(tmp)
             config = root / 'boot/EFI/arch-limine/limine.conf'
             config.parent.mkdir(parents=True)
-            config.write_text(ORIGINAL)
-            with patch.object(Path, 'is_mount', lambda path: path == root / 'boot'):
-                with contextlib.redirect_stdout(io.StringIO()):
-                    configure(root)
-            self.assertIn('wallpaper: boot():/EFI/arch-limine/yunagi-ion.png', config.read_text())
+            config.write_text('wallpaper: boot():/EFI/arch-limine/yunagi-ion.png\nwallpaper_style: stretched\n' + ORIGINAL)
+            (config.parent / 'yunagi-ion.png').write_bytes(b'')
+            with contextlib.redirect_stdout(io.StringIO()):
+                configure(root)
+            self.assertNotIn('wallpaper', config.read_text())
+            self.assertFalse((config.parent / 'yunagi-ion.png').exists())
 
     def test_hooks_keep_encryption_and_keyboard_order(self):
         for hooks, unlock in [

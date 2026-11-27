@@ -30,6 +30,8 @@ def style_config(original, header):
             if ':' in line and not line.lstrip().startswith('#')}
     # A previous custom font must not refer to an absent bitmap font.
     keys.update(('term_font', 'term_font_size'))
+    # Earlier Ion versions had a background picture, doubled text and a fixed resolution
+    keys.update(('wallpaper', 'wallpaper_style', 'term_font_scale', 'term_margin', 'term_margin_gradient', 'interface_resolution'))
     comments = {line for line in header.splitlines() if line.startswith('#')}
     lines = [line for line in original.splitlines()
              if line not in comments
@@ -56,16 +58,10 @@ def configure(root):
     if config is None:
         print('Ion: no Limine config found; boot configuration left as-is.')
         return False
-    # boot(): is the filesystem containing limine.conf, including on systems
-    # where /boot is a plain directory rather than its own mounted filesystem.
-    mount = config.parent
-    while mount != root and not mount.is_mount():
-        mount = mount.parent
-    image = config.parent / 'yunagi-ion.png'
-    wallpaper = 'boot():/' + image.relative_to(mount).as_posix()
-    header = (HERE / 'ion/limine.conf').read_text().replace('@WALLPAPER@', wallpaper)
+    header = (HERE / 'ion/limine.conf').read_text()
     original = config.read_text()
-    shutil.copyfile(HERE / 'ion/limine.png', image)
+    # No picture any more: an earlier Ion background goes
+    (config.parent / 'yunagi-ion.png').unlink(missing_ok=True)
     backup_write(config, style_config(original, header))
     theme = root / 'usr/share/plymouth/themes/yunagi-ion'
     theme.mkdir(parents=True, exist_ok=True)

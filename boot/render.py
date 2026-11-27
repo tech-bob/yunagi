@@ -3,7 +3,6 @@
 from pathlib import Path
 import shutil
 import subprocess
-import xml.etree.ElementTree as ET
 
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.boundsPen import BoundsPen
@@ -14,8 +13,6 @@ from fontTools.varLib.instancer import instantiateVariableFont
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 OUT = HERE / 'ion'
-NS = '{http://www.w3.org/2000/svg}'
-MARK = ET.parse(REPO / 'branding/neon/diamant.svg').find(f'.//{NS}polyline').attrib['points']
 
 GRADIENTS = '''
 <linearGradient id="ion" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
@@ -30,13 +27,6 @@ GRADIENTS = '''
   <feGaussianBlur stdDeviation="8"/>
 </filter>
 '''
-
-
-def diamond(x, y, size, glow=False):
-    line = f'<polyline points="{MARK}" fill="none" stroke="url(#ion)" stroke-width="9" stroke-linejoin="miter" stroke-linecap="square"/>'
-    if glow:
-        line = f'<g filter="url(#glow)">{line}</g>'
-    return f'<g transform="translate({x} {y}) scale({size / 256})">{line}</g>'
 
 
 def wordmark(text):
@@ -68,9 +58,6 @@ def write(name, width, height, body):
     subprocess.run(['rsvg-convert', str(path.with_suffix('.svg')), '-o', str(path.with_suffix('.png'))], check=True)
 
 
-# Limine: plain dark ground, the mark small in the bottom-right corner
-write('limine', 1920, 1080, '<rect width="1920" height="1080" fill="#08090e"/>'
-      + diamond(1680, 840, 144, True) + diamond(1680, 840, 144))
 write('plymouth/wordmark', 470, 140, WORD_CAPS)
 write('wordmark', 470, 140, WORD)
 for target in ('sddm/yunagi/wordmark.png', 'home/.config/hypr/lock/wordmark.png'):

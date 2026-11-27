@@ -1,4 +1,4 @@
-# Ion: the wordmark in the middle, breathing a soft glow at start-up, on a plain dark ground.
+# Ion: the wordmark in the middle, breathing a soft glow, on a plain dark ground.
 # The disk password goes in a field below it; after that a bar shows the start-up.
 Window.SetBackgroundTopColor(0.031, 0.035, 0.055);
 Window.SetBackgroundBottomColor(0.031, 0.035, 0.055);
@@ -11,8 +11,6 @@ caption = Sprite();
 track = Sprite();
 fill = Sprite();
 phase = 0;
-# Only start-up (and the disk password) breathes; shutdown and reboot show the name alone
-booting = Plymouth.GetMode() == "boot";
 state = "normal";
 unlocked = 0;
 since = 0;
@@ -51,10 +49,9 @@ fun layout() {
 
 fun refresh() {
     if (width != Window.GetWidth() || height != Window.GetHeight()) layout();
-    # One breath about every four seconds (refresh runs at 50 Hz)
-    global.phase += 0.032;
-    if (booting) glow.SetOpacity(0.2 + 0.8 * (0.5 - 0.5 * Math.Cos(phase)));
-    else glow.SetOpacity(0);
+    # One breath in six seconds, as SDDM's wordmark (refresh runs at 50 Hz); start-up and shutdown alike
+    global.phase += 0.0209;
+    glow.SetOpacity(0.3 + 0.5 * (0.5 - 0.5 * Math.Cos(phase)));
     # The bar follows Plymouth's estimate, and creeps on by itself if that stalls
     if (unlocked && state == "normal") {
         global.since += 1;
