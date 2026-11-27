@@ -545,9 +545,9 @@ Scope {
                             else if (!Networking.wifiEnabled)
                                 icon = "󰤮";
                             else if (network.wifiActive)
-                                icon = network.wifiIcon(network.wifiActive.signalStrength) + " " + network.wifiActive.name;
-                            const up = network.vpns.filter(v => v.active).map(v => v.name);
-                            return up.length > 0 ? icon + "  󰖂 " + up.join(", ") : icon;
+                                icon = network.wifiIcon(network.wifiActive.signalStrength);
+                            // Only the signal; the network's name and VPNs are in the panel
+                            return icon;
                         }
                         color: root.activePanel === "network" ? Colors.primary : Colors.textDim
                         font.family: Colors.mono
