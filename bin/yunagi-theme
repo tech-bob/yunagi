@@ -161,17 +161,19 @@ def kde(name, apply=True):
     Colours only: the wallpaper stays as it is."""
     c = tomllib.loads((theme_dir(name) / f"{name}.toml").read_text())
     rgb = lambda k: ",".join(str(int(c[k][i:i + 2], 16)) for i in (1, 3, 5))
-    # Buttons and drop-downs a clear step lighter than the window: 20 % of the text colour in
+    # Cards, lists and fields (View) a step lighter than the window, buttons and drop-downs a
+    # clear step: some of the text colour mixed into the window's
     c = dict(c)
     hx = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-    c["_button"] = "#" + "".join(f"{round(a + (b - a) * .20):02x}" for a, b in zip(hx(c["lighter_background"]), hx(c["foreground"])))
+    mix = lambda k: "#" + "".join(f"{round(a + (b - a) * k):02x}" for a, b in zip(hx(c["background"]), hx(c["foreground"])))
+    c["_view"], c["_view_alt"], c["_button"] = mix(.07), mix(.10), mix(.16)
     title = " ".join(w.capitalize() for w in name.split("-"))
     fg = {"ForegroundNormal": "foreground", "ForegroundInactive": "dark_foreground",
           "ForegroundActive": "accent", "ForegroundLink": "blue", "ForegroundVisited": "magenta",
           "ForegroundNegative": "red", "ForegroundNeutral": "yellow", "ForegroundPositive": "green",
           "DecorationFocus": "accent", "DecorationHover": "accent"}
     # Each set: its background and the alternate rows
-    sets = {"Window": ("background", "lighter_background"), "View": ("dark_background", "background"),
+    sets = {"Window": ("background", "lighter_background"), "View": ("_view", "_view_alt"),
             "Button": ("_button", "selection"), "Header": ("darker_background", "dark_background"),
             "Tooltip": ("lighter_background", "background"), "Complementary": ("darker_background", "background"),
             "Selection": ("accent", "selection")}
