@@ -22,7 +22,10 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
-- **Pointer theme in KDE**, set by yunagi-plasma-setup.
+- **Yunagi's own pointer theme** (no third party): drawn as SVG in the repo, rendered to
+  Xcursor files at a few sizes (rsvg-convert + xcursorgen), with links for every pointer
+  name (arrow, hand, text, busy, resize, move, crosshair, not allowed …). Xcursor works in
+  both Hyprland and KDE; set by install.sh and yunagi-plasma-setup.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
@@ -37,3 +40,5 @@
   2026-11-27: Breeze's border size Tiny and outline Maximum show no difference (reverted);
   an Aurorae decoration is slower than Breeze; a C++ fork of Breeze must be rebuilt for every
   Plasma release; Klassy (a Breeze fork that draws accent frames) is AUR only. None taken.
+- **Klassy on burken only** (bob 2026-11-27): maybe try it locally from AUR for the accent
+  frames, outside Yunagi.
