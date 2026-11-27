@@ -31,6 +31,21 @@ Scope {
     property string aiThemeStyle: "nordic"
     readonly property var themeStyleOptions: [["Nordic · soft, muted colours on a tinted dark ground", "nordic"],
                                               ["Neon · vivid, saturated colours on near black", "neon"]]
+    // Three of these at random after the style, beside your own
+    readonly property var themeIdeas: ({
+        nordic: ["a misty pine forest at dawn", "a frozen lake under a pale moon", "fjords in blue hour", "a snowy mountain village at dusk",
+                 "autumn birches in fog", "a lighthouse on a grey northern coast", "moss and stone by a quiet stream",
+                 "a calm sea at the last light", "lavender fields at dusk", "an old harbour in rain"],
+        neon: ["a rainy city street at night", "a glowing jellyfish in the deep", "lightning over the sea", "a night market in Tokyo",
+               "the Milky Way over a desert", "a lava flow at night", "fireworks over water", "a bioluminescent cave",
+               "an aurora in vivid green and purple", "a neon-lit bridge in the fog"]
+    })
+    function themeIdeaOptions(style) {
+        const pool = themeIdeas[style].slice();
+        const out = [];
+        for (let i = 0; i < 3; i++) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        return out.map(t => [t.charAt(0).toUpperCase() + t.slice(1), t]).concat([["Your own…", ""]]);
+    }
     // Creating the AI account from your own account (switch) rather than from none
     property bool aiSwitching: false
     property string aiBusy: ""
@@ -438,8 +453,17 @@ Scope {
             if (row.kind === "text") search.text = settings[row.key] || "";
         } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
             aiThemeStyle = String(row.choice);
-            optionKey = "ai_theme";
+            optionKey = "ai_theme_idea";
             optionTitle = "New " + (aiThemeStyle === "neon" ? "Neon" : "Nordic") + " theme: what it shows";
+            optionList = themeIdeaOptions(aiThemeStyle);
+            navigate("choice");
+        } else if (row.choice !== undefined && optionKey === "ai_theme_idea") {
+            if (row.choice !== "") {
+                open = false;
+                Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, String(row.choice)]);
+                return;
+            }
+            optionKey = "ai_theme";
             navigate("input");
             search.text = "";
         } else if (row.choice !== undefined) {
