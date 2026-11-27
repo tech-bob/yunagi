@@ -22,6 +22,9 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
+- **More style in KDE** (bob 2026-11-27): window decorations with a thin frame around
+  windows as in Hyprland, but subtler (Breeze's border size and outline, the accent from
+  the colour scheme's DecorationFocus); a pointer theme. Set by yunagi-plasma-setup.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
