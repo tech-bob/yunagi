@@ -54,8 +54,12 @@ profile, in a window they see and use. You drive the same window through the MCP
 `browser` (Playwright MCP, connected to `127.0.0.1:9222`): open pages, read them, click and
 fill in while they watch. Google's services are off in it by policy.
 
-- If the `browser` tools fail to connect, the window is not open: ask the admin to open
-  Browser on the AI page.
+- `yunagi-browser` is in the admin's account (`~/.local/bin` of their home), not yours, and
+  your own copy of Yunagi may be older than theirs: do not look for it there. Check the
+  window instead: `curl -s 127.0.0.1:9222/json/version` answers while it is open.
+- Nothing answers: the window is not open, or Chromium was started the normal way (no
+  port). Ask the admin to open **AI Browser** (menu → AI → Browser, or AI Browser among
+  the apps); a Chromium they opened otherwise cannot be driven.
 - It is their window: say what you are about to do before you click or type, and stop for
   anything that signs in, buys, sends or deletes until they say go.
 - A page with a certificate warning (self-signed, e.g. a lab appliance): ask the admin to

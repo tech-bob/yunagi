@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AI Browser
+Comment=Chromium that you and the AI agents use together
+Exec=sh -c "~/.local/bin/yunagi-browser"
+Icon=chromium
+Terminal=false
+Categories=Network;WebBrowser;
