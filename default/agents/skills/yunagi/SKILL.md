@@ -129,6 +129,9 @@ the hue of its main dark area (sky, water, forest).
   `dark_foreground` s 15–25, l 55–60; `bright_foreground` l 96–97.
 - The eight colours muted and of one lightness: s 30–65, l 68–74; `bright_` ones
   l 80–85. Same hue family as usual (red 350°, green 120–140°, blue 210–215° …).
+- Except blue and cyan: s 75–90, so they read clearly blue against a tinted ground
+  and do not turn grey (`bright_blue` and `bright_cyan` s 80–95). Blue's hue
+  210–220°, not the background's.
 - `accent`: warm against a cool picture (or cool against a warm one), or the picture's
   own highlight; s 75–85, l 68–72. It may equal one of the eight colours.
 - `selection` the background hue, s 35–45, l 25–30; `muted` s 25–35, l 45–50.
