@@ -86,3 +86,31 @@ qs log | grep -iE 'error|TypeError|ReferenceError'   # check it loaded
 - The source repo is `github.com/tech-bob/yunagi`; commit there only when the admin asks.
 - Keep changes small; facts in comments, no teaching. Test in the running desktop
   (restart the bar, take a screenshot with `grim`) before saying something works.
+
+## Making a theme
+
+The admin asks from Appearance → New theme with AI, with a short description. Make it in
+`/home/delat/yunagi/themes` (shared, writable for you); it then shows in Appearance → Theme.
+
+1. **Name**: two or three words, lowercase with dashes (`black-ice`); not one that exists
+   (`yunagi-theme list`).
+2. **Picture**: from Wikimedia Commons, through its API with curl (no browser):
+   `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6&gsrsearch=…&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=640`.
+   Landscape, at least 3840 px wide. Licence CC0, public domain, CC BY or CC BY-SA only,
+   never NC or ND. Look at the thumbnails before choosing (save them and view the files);
+   a dark picture suits a dark theme, with room for windows in the middle.
+3. **Crop and scale** to 16:9, 3840×2160, JPEG quality 88 (Python with Pillow), into
+   `backgrounds/NAME/WHAT-IT-SHOWS.jpg`.
+4. **Credit**: a line in `backgrounds/CREDITS.md` (make it if missing):
+   `` - `NAME/FILE.jpg`: AUTHOR, "TITLE.jpg", LICENCE (LICENCE URL), FILE PAGE URL. Cropped to 16:9 and scaled. ``
+5. **Colours**: `NAME.toml` with exactly these keys, in the format of
+   `~/.local/share/yunagi/default/themes/black-ice.toml` (read it first):
+   `mode`, `accent`, `selection`, `muted`, `background`, `dark_background`,
+   `darker_background`, `lighter_background`, `foreground`, `dark_foreground`,
+   `light_foreground`, `bright_foreground`, `red`, `yellow`, `orange`, `green`, `cyan`,
+   `blue`, `magenta`, `brown` and `bright_` of red, yellow, green, cyan, blue, magenta.
+   Take the accent and backgrounds from the picture (sample it with Pillow); foreground
+   against background needs a contrast of at least 7:1, the accent at least 4.5:1. The
+   other colours stay readable in a terminal on that background.
+6. **Check**: `yunagi-theme list` shows it. Do not set it yourself; tell the admin it is
+   ready and to choose it in Appearance → Theme.

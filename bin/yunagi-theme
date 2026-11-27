@@ -4,6 +4,8 @@
 yunagi-theme                     show the current theme and style
 yunagi-theme list                the themes
 yunagi-theme set THEME           yunagi (colours from the wallpaper) or one in default/themes
+                                 or /home/delat/yunagi/themes (made with AI, shared with the AI account)
+yunagi-theme picture THEME       the theme's own picture, if it has one
 yunagi-theme style rounded|square
 yunagi-theme wallpaper FILE         desktop background; with the yunagi theme the colours follow
 """
@@ -19,16 +21,23 @@ import tomllib
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 THEMES = Path(__file__).resolve().parent.parent / "default/themes"
+# Themes of your own, made by the agent in the AI account: same layout as default/themes
+SHARED = Path("/home/delat/yunagi/themes")
+THEME_DIRS = (THEMES, SHARED)
 STYLES = ("rounded", "square")
-# A theme's pictures: default/themes/backgrounds/NAME/ (credits in CREDITS.md there)
-BACKGROUNDS = THEMES / "backgrounds"
+# A theme's pictures: backgrounds/NAME/ beside its toml (credits in CREDITS.md there)
 HYPRPAPER = HOME / ".config/hypr/hyprpaper.conf"
 # Your own wallpaper while a theme's picture is shown; back with the yunagi theme
 OWN = STATE / "wallpaper-own"
 
 
 def themes():
-    return ["yunagi"] + sorted(p.stem for p in THEMES.glob("*.toml"))
+    return ["yunagi"] + sorted({p.stem for d in THEME_DIRS for p in d.glob("*.toml")})
+
+
+def theme_dir(name):
+    """Yunagi's own theme first, then the shared one of the same name."""
+    return next(d for d in THEME_DIRS if (d / f"{name}.toml").exists())
 
 
 def read(name, default):
@@ -63,12 +72,13 @@ def set_wallpaper(path):
 
 
 def theme_picture(name):
-    pics = sorted(p for p in (BACKGROUNDS / name).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    pics = sorted(p for p in (theme_dir(name) / "backgrounds" / name).glob("*")
+                  if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
     return pics[0] if pics else None
 
 
 def palette(name):
-    c = tomllib.loads((THEMES / f"{name}.toml").read_text())
+    c = tomllib.loads((theme_dir(name) / f"{name}.toml").read_text())
     # The same names Colors.qml reads from matugen
     qs = {
         "primary": c["accent"],
@@ -201,6 +211,9 @@ def main(args):
         print("\n".join(themes()))
     elif len(args) == 2 and args[0] == "set":
         set_theme(args[1])
+    elif len(args) == 2 and args[0] == "picture":
+        pic = theme_picture(args[1]) if args[1] in themes()[1:] else None
+        print(pic or "")
     elif len(args) == 2 and args[0] == "wallpaper":
         set_own_wallpaper(args[1])
     elif len(args) == 2 and args[0] == "style":

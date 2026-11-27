@@ -222,7 +222,6 @@ KITTY_FONT = Path.home() / ".config/kitty/font.conf"
 
 # Colour theme and style: yunagi-theme does the work
 THEME_CMD = Path(__file__).resolve().parent / "yunagi-theme"
-THEMES = Path(__file__).resolve().parent.parent / "default/themes"
 
 
 def read_theme():
@@ -298,11 +297,11 @@ def read_desktop():
     pic = Path(m[1].strip()).expanduser() if m else Path()
     # The theme's own picture, offered while a theme that has one is chosen
     theme = read_theme()["theme"]
-    themed = sorted(p for p in (THEMES / "backgrounds" / theme).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")) \
-        if theme != "yunagi" else []
+    themed = subprocess.run([THEME_CMD, "picture", theme], capture_output=True, text=True).stdout.strip() \
+        if theme != "yunagi" else ""
     # Matched by name: ~/Pictures/wallpapers may be a link to the shared folder
-    current = "theme" if themed and pic == themed[0] else pic.name if pic.parent.resolve() == WALLPAPERS.resolve() else ""
-    return {"desktop_background": current, "theme_picture": str(themed[0]) if themed else ""}
+    current = "theme" if themed and pic == Path(themed) else pic.name if pic.parent.resolve() == WALLPAPERS.resolve() else ""
+    return {"desktop_background": current, "theme_picture": themed}
 
 
 def set_lock(key, raw):

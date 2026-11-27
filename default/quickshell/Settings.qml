@@ -107,6 +107,8 @@ Scope {
             { label: "Background", detail: "Pictures in ~/Pictures/wallpapers; with the Yunagi theme the colours follow", icon: "\uf03e",
               key: "desktop_background", kind: "choice", options: desktopBackgroundOptions,
               value: optionLabel(desktopBackgroundOptions, settings.desktop_background) || "Other" },
+            { label: "New theme with AI", detail: "Describe it; an agent picks the colours and a free picture", icon: "\uee0d",
+              key: "ai_theme", kind: "text", value: "›" },
             { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf0c8",
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
@@ -317,6 +319,13 @@ Scope {
             aiName = text || "yoda";
             navigate("ai");
             aiRun({ aiItem: aiSwitching ? "switch" : "account" });
+            return;
+        }
+        // The agent opens in its own terminal; the theme shows up in Theme when it is done
+        if (optionKey === "ai_theme") {
+            if (text === "") return;
+            open = false;
+            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", text]);
             return;
         }
         request(["set", optionKey, text]);
@@ -923,7 +932,7 @@ Scope {
                     readonly property var sel: root.shown[root.selected]
                     text: backend.running ? "Loading…"
                         : sel && sel.detail && !sel.info ? sel.detail
-                        : root.page === "input" ? (root.optionKey === "ai_create" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
+                        : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
                         : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
                         : root.page === "keybinds" ? "Type to search   ·   ↑ ↓ scroll   ·   Esc back"
                         : root.page === "ai" ? "Enter opens a terminal for it   ·   Esc back"
