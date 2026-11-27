@@ -66,7 +66,7 @@ Scope {
     property var keybinds: []
     readonly property string title: ({
         root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", config: "Config",
-        keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
+        keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiapps: "AI apps", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
         choice: optionTitle, input: optionTitle
     })[page] || ""
     // [label, value] lists for the choice page
@@ -202,7 +202,7 @@ Scope {
             { label: "New key", detail: "ed25519, shows the public key for GitHub and servers", icon: "\uf067", sshDo: ["new"] }
         ];
         if (page === "aiusage") return [];
-        if (page === "ai") {
+        if (page === "ai" || page === "aiapps") {
             const account = aiStatus.account || "";
             const self = !!aiStatus.self;
             const own = self && !!aiStatus.own;
@@ -216,15 +216,16 @@ Scope {
                 value: aiBusy === key ? "…" : aiStatus[key] === "ready" ? "Ready" : "Install",
                 disabled: aiBusy !== "" && aiBusy !== key
             });
-            const apps = [{ head: "Apps" }, app("grokbot", "Grok Bot"), app("hermes", "Hermes", "Never starts by itself")];
+            if (page === "aiapps") return [{ head: "Apps" }, app("grokbot", "Grok Bot"), app("hermes", "Hermes", "Never starts by itself")];
+            const apps = [{ label: "Apps", detail: "Grok Bot and Hermes", icon: "\uf00a", page: "aiapps" }];
             // The agents themselves are in the panel under the robot in the bar
             const panel = { label: "Agents", detail: "Install, sign in and start Claude, Codex and Grok · the robot in the bar",
                             icon: "\udb81\udea9", run: ["qs", "ipc", "call", "aiusage", "toggle"] };
             // Each agent's windows in detail, as before
             const usage = { label: "Usage", detail: "Each agent's limits, pace and resets", icon: "\uf080", page: "aiusage" };
-            const folders = [{ head: "Shared folders · /home/delat" }].concat((aiStatus.folders || []).map(f => ({
-                label: f, detail: "Open in Files", icon: "\uf07b", run: ["nautilus", "/home/delat/" + f]
-            })));
+            // One folder both accounts can write to; opens in Files
+            const folders = [{ label: "Shared folder", detail: "/home/delat · files between you and " + (account || "the AI account"),
+                               icon: "\uf07b", run: ["nautilus", "/home/delat"] }];
             // Logged in as the AI account itself: only its agents
             if (self && !own) return [{ head: "Agents · " + account + " (you)" }, panel, usage];
             // No AI account: create one (or let the agents work as you)
@@ -466,7 +467,7 @@ Scope {
         if (page === "root") open = false;
         else navigate(page === "choice" || page === "input" ? optionReturn
                       : page === "config" ? "system"
-                      : page === "aiusage" ? "ai"
+                      : page === "aiusage" || page === "aiapps" ? "ai"
                       : page === "transparency" ? "appearance"
                       : ["screen", "lock", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
@@ -942,7 +943,7 @@ Scope {
                         : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
                         : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
                         : root.page === "keybinds" ? "Type to search   ·   ↑ ↓ scroll   ·   Esc back"
-                        : root.page === "ai" ? "Enter opens a terminal for it   ·   Esc back"
+                        : root.page === "ai" || root.page === "aiapps" ? "Enter opens a terminal for it   ·   Esc back"
                         : root.page === "aiusage" ? "Updates every 5 minutes   ·   Esc back"
                         : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
                         : "↑ ↓ navigate   ·   Enter select   ·   Esc back"
