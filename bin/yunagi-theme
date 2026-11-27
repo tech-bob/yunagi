@@ -161,6 +161,10 @@ def kde(name, apply=True):
     Colours only: the wallpaper stays as it is."""
     c = tomllib.loads((theme_dir(name) / f"{name}.toml").read_text())
     rgb = lambda k: ",".join(str(int(c[k][i:i + 2], 16)) for i in (1, 3, 5))
+    # Buttons and drop-downs a clear step lighter than the window: 12 % of the text colour in
+    c = dict(c)
+    hx = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+    c["_button"] = "#" + "".join(f"{round(a + (b - a) * .12):02x}" for a, b in zip(hx(c["lighter_background"]), hx(c["foreground"])))
     title = " ".join(w.capitalize() for w in name.split("-"))
     fg = {"ForegroundNormal": "foreground", "ForegroundInactive": "dark_foreground",
           "ForegroundActive": "accent", "ForegroundLink": "blue", "ForegroundVisited": "magenta",
@@ -168,7 +172,7 @@ def kde(name, apply=True):
           "DecorationFocus": "accent", "DecorationHover": "accent"}
     # Each set: its background and the alternate rows
     sets = {"Window": ("background", "lighter_background"), "View": ("dark_background", "background"),
-            "Button": ("lighter_background", "selection"), "Header": ("darker_background", "dark_background"),
+            "Button": ("_button", "selection"), "Header": ("darker_background", "dark_background"),
             "Tooltip": ("lighter_background", "background"), "Complementary": ("darker_background", "background"),
             "Selection": ("accent", "selection")}
     out = []
@@ -183,7 +187,7 @@ def kde(name, apply=True):
         out += [f"{k}={rgb(v)}" for k, v in keys.items()]
         out.append("")
     out += ["[General]", f"ColorScheme=Yunagi{name.title().replace('-', '')}", f"Name=Yunagi {title}", "",
-            "[KDE]", "contrast=4", "",
+            "[KDE]", "contrast=7", "",
             "[WM]", f"activeBackground={rgb('darker_background')}", f"activeForeground={rgb('foreground')}",
             f"inactiveBackground={rgb('darker_background')}", f"inactiveForeground={rgb('dark_foreground')}", ""]
     scheme = f"Yunagi{name.title().replace('-', '')}"
