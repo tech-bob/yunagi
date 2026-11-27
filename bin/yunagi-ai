@@ -153,6 +153,7 @@ ensure_account() {
         echo "You were added to delat; it takes effect when you restart the computer."
     fi
     [ -d "$shared" ] || sudo install -d -m 2775 -o root -g delat "$shared"
+    sudo -u "$ai" -H sh -c 'mkdir -p ~/Work'
     [ "$(cat "$conf" 2>/dev/null)" = "$ai" ] || echo "$ai" | sudo install -Dm644 /dev/stdin "$conf"
     # The agents live in ~/.local/bin and ~/.grok/bin
     case $(getent passwd "$ai" | cut -d: -f7) in
@@ -394,7 +395,9 @@ case ${1:-} in
         panel_account; ai_run /usr/local/bin/yunagi-ai-usage >/dev/null 2>&1 || true ;;
     start)
         is_agent "${2:-}"; panel_account
-        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i "${bin[$2]##*/}" \
+        # The agents start in ~/Work, not straight in the home folder
+        ai_run mkdir -p Work
+        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i env -C Work "${bin[$2]##*/}" \
             >/dev/null 2>&1 < /dev/null & ;;
     status) status ;;
     menu) menu ;;
