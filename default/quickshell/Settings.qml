@@ -97,6 +97,8 @@ Scope {
     // Themes from yunagi-theme list: "neon-dusk" → "Neon Dusk"; yunagi takes its colours from the wallpaper
     readonly property var themeOptions: (settings.themes || ["yunagi"]).map(t =>
         [t === "yunagi" ? "Yunagi · from the wallpaper" : t.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" "), t])
+    // The Theme list ends with making a new one
+    readonly property var themeChoiceOptions: themeOptions.concat([["New theme with AI…", "__ai"]])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
@@ -119,12 +121,10 @@ Scope {
         ];
         if (page === "appearance") return [
             { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf1fc",
-              key: "theme", kind: "choice", options: themeOptions, value: optionLabel(themeOptions, settings.theme) },
+              key: "theme", kind: "choice", options: themeChoiceOptions, value: optionLabel(themeOptions, settings.theme) },
             { label: "Background", detail: "Pictures in ~/Pictures/wallpapers; with the Yunagi theme the colours follow", icon: "\uf03e",
               key: "desktop_background", kind: "choice", options: desktopBackgroundOptions,
               value: optionLabel(desktopBackgroundOptions, settings.desktop_background) || "Other" },
-            { label: "New theme with AI", detail: "Pick a style and describe it; an agent picks the colours and a free picture", icon: "\uee0d",
-              key: "ai_theme_style", kind: "choice", options: themeStyleOptions, value: "›" },
             { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf0c8",
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
@@ -448,6 +448,11 @@ Scope {
             optionReturn = page;
             navigate(row.kind === "choice" ? "choice" : "input");
             if (row.kind === "text") search.text = settings[row.key] || "";
+        } else if (row.choice === "__ai" && optionKey === "theme") {
+            optionKey = "ai_theme_style";
+            optionTitle = "New theme with AI";
+            optionList = themeStyleOptions;
+            navigate("choice");
         } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
             aiThemeStyle = String(row.choice);
             optionKey = "ai_theme_idea";
