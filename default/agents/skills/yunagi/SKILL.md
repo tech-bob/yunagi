@@ -103,8 +103,8 @@ The admin asks from Appearance → New theme with AI, with a short description. 
    `backgrounds/NAME/WHAT-IT-SHOWS.jpg`.
 4. **Credit**: a line in `backgrounds/CREDITS.md` (make it if missing):
    `` - `NAME/FILE.jpg`: AUTHOR, "TITLE.jpg", LICENCE (LICENCE URL), FILE PAGE URL. Cropped to 16:9 and scaled. ``
-5. **Colours**: `NAME.toml` with exactly these keys, in the format of
-   `~/.local/share/yunagi/default/themes/black-ice.toml` (read it first):
+5. **Colours**: `NAME.toml` with exactly these keys, in the format of the themes in
+   `~/.local/share/yunagi/default/themes/` (read one first):
    `mode`, `accent`, `selection`, `muted`, `background`, `dark_background`,
    `darker_background`, `lighter_background`, `foreground`, `dark_foreground`,
    `light_foreground`, `bright_foreground`, `red`, `yellow`, `orange`, `green`, `cyan`,
