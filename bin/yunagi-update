@@ -179,6 +179,9 @@ while IFS= read -r -d '' f; do
 done < <(find home -type f -print0
          [ "$kde" = yes ] && find kde -path kde/panel -prune -o -type f -print0)
 
+# KDE: Yunagi's themes as colour schemes (new and changed ones too)
+[ "$kde" = yes ] && "$share/bin/yunagi-theme" kde --all >/dev/null
+
 # Plasma's panel template is for new installs: one you have already stays as it is
 if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-panel" ]; then
     mkdir -p "$HOME/.local/state/yunagi" && touch "$HOME/.local/state/yunagi/plasma-panel"

@@ -231,6 +231,9 @@ for d in .claude/skills .codex/skills; do
     as_user ln -sfn "$share/default/agents/skills/yunagi" "$home/$d/yunagi"
 done
 
+# KDE: Yunagi's themes as colour schemes in Settings → Colours
+[ "$kde" = yes ] && [ "$config_only" = no ] && as_user "$share/bin/yunagi-theme" kde --all >/dev/null
+
 # Keyboard layout for Hyprland, in settings.lua where the settings menu changes it
 if [ -n "$keyboard" ] && [ ! -e "$home/.config/hypr/settings.lua" ]; then
     as_user "$home/.local/bin/yunagi-settings" set kb_layout "$keyboard" >/dev/null

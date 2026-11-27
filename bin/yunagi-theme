@@ -6,6 +6,8 @@ yunagi-theme list                the themes
 yunagi-theme set THEME           yunagi (colours from the wallpaper) or one in default/themes
                                  or /home/delat/yunagi/themes (made with AI, shared with the AI account)
 yunagi-theme picture THEME       the theme's own picture, if it has one
+yunagi-theme kde THEME           the theme as a KDE colour scheme, applied in Plasma (not the picture)
+yunagi-theme kde --all           every theme as a KDE colour scheme, for Settings → Colours; none applied
 yunagi-theme style rounded|square
 yunagi-theme wallpaper FILE         desktop background; with the yunagi theme the colours follow
 """
@@ -154,6 +156,43 @@ def btop(c):
           "".join(f'theme[{k}]="{v}"\n' for k, v in keys.items()))
 
 
+def kde(name, apply=True):
+    """The theme as a KDE colour scheme (~/.local/share/color-schemes), applied when Plasma runs.
+    Colours only: the wallpaper stays as it is."""
+    c = tomllib.loads((theme_dir(name) / f"{name}.toml").read_text())
+    rgb = lambda k: ",".join(str(int(c[k][i:i + 2], 16)) for i in (1, 3, 5))
+    title = " ".join(w.capitalize() for w in name.split("-"))
+    fg = {"ForegroundNormal": "foreground", "ForegroundInactive": "dark_foreground",
+          "ForegroundActive": "accent", "ForegroundLink": "blue", "ForegroundVisited": "magenta",
+          "ForegroundNegative": "red", "ForegroundNeutral": "yellow", "ForegroundPositive": "green",
+          "DecorationFocus": "accent", "DecorationHover": "accent"}
+    # Each set: its background and the alternate rows
+    sets = {"Window": ("background", "lighter_background"), "View": ("dark_background", "background"),
+            "Button": ("lighter_background", "selection"), "Header": ("darker_background", "dark_background"),
+            "Tooltip": ("lighter_background", "background"), "Complementary": ("darker_background", "background"),
+            "Selection": ("accent", "selection")}
+    out = []
+    for group, (bg, alt) in sets.items():
+        keys = dict(fg)
+        if group == "Selection":
+            # Dark text on the accent
+            keys.update(ForegroundNormal="darker_background", ForegroundInactive="dark_background",
+                        ForegroundActive="darker_background")
+        out.append(f"[Colors:{group}]")
+        out += [f"BackgroundNormal={rgb(bg)}", f"BackgroundAlternate={rgb(alt)}"]
+        out += [f"{k}={rgb(v)}" for k, v in keys.items()]
+        out.append("")
+    out += ["[General]", f"ColorScheme=Yunagi{name.title().replace('-', '')}", f"Name=Yunagi {title}", "",
+            "[KDE]", "contrast=4", "",
+            "[WM]", f"activeBackground={rgb('darker_background')}", f"activeForeground={rgb('foreground')}",
+            f"inactiveBackground={rgb('darker_background')}", f"inactiveForeground={rgb('dark_foreground')}", ""]
+    scheme = f"Yunagi{name.title().replace('-', '')}"
+    write(HOME / f".local/share/color-schemes/{scheme}.colors", "\n".join(out))
+    if apply and os.environ.get("XDG_CURRENT_DESKTOP") == "KDE":
+        subprocess.run(["plasma-apply-colorscheme", scheme], stdout=subprocess.DEVNULL, check=False)
+    return scheme
+
+
 def hypr(c):
     """Window borders: the theme's accent, or Yunagi's defaults (no file)."""
     f = STATE / "hypr-theme.lua"
@@ -211,6 +250,13 @@ def main(args):
         print("\n".join(themes()))
     elif len(args) == 2 and args[0] == "set":
         set_theme(args[1])
+    elif args == ["kde", "--all"]:
+        for t in themes()[1:]:
+            print(kde(t, apply=False))
+    elif len(args) == 2 and args[0] == "kde":
+        if args[1] not in themes()[1:]:
+            raise SystemExit("A theme from yunagi-theme list (not yunagi).")
+        print(kde(args[1]))
     elif len(args) == 2 and args[0] == "picture":
         pic = theme_picture(args[1]) if args[1] in themes()[1:] else None
         print(pic or "")
