@@ -30,6 +30,9 @@ usage_file=$shared/ai-usage.json
 declare -A url=([claude]=https://claude.ai/install.sh [codex]=https://chatgpt.com/codex/install.sh [grok]=https://x.ai/cli/install.sh)
 declare -A login=([claude]="claude auth login" [codex]="codex login" [grok]="grok login --oauth")
 declare -A bin=([claude]=.local/bin/claude [codex]=.local/bin/codex [grok]=.grok/bin/grok)
+# Started with these: Codex without its approval prompts and sandbox (--yolo); it runs in the
+# AI account, which has no sudo and cannot reach your files
+declare -A flags=([codex]="--dangerously-bypass-approvals-and-sandbox")
 declare -A cred=([claude]=.claude/.credentials.json [codex]=.codex/auth.json [grok]=.grok/auth.json)
 declare -A pkg=([grokbot]=grok-bot-bin [hermes]=hermes-agent-desktop)
 
@@ -433,7 +436,7 @@ case ${1:-} in
         is_agent "${2:-}"; panel_account
         # The agents start in ~/Work, not straight in the home folder
         ai_run mkdir -p Work
-        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i env -C Work "${bin[$2]##*/}" \
+        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i env -C Work "${bin[$2]##*/}" ${flags[$2]:-} \
             >/dev/null 2>&1 < /dev/null & ;;
     # A new theme: the first signed-in agent of the AI account (or your own, in your own mode)
     # gets the description and the skill's Making a theme
@@ -453,7 +456,7 @@ case ${1:-} in
         [ -n "$agent" ] || { notify-send -a Yunagi "New theme" "Install and sign in to Claude or Codex in the AI menu first."; exit 1; }
         as mkdir -p "$home/Work"
         prompt="Make a new Yunagi desktop theme in the ${2^} style: $3. Follow the yunagi skill, section Making a theme."
-        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${run[@]}" "${bin[$agent]##*/}" "$prompt" \
+        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${run[@]}" "${bin[$agent]##*/}" ${flags[$agent]:-} "$prompt" \
             >/dev/null 2>&1 < /dev/null & ;;
     status) status ;;
     menu) menu ;;
