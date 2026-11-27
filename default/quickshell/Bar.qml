@@ -546,8 +546,8 @@ Scope {
                                 icon = "󰤮";
                             else if (network.wifiActive)
                                 icon = network.wifiIcon(network.wifiActive.signalStrength);
-                            // Only the signal; the network's name and VPNs are in the panel
-                            return icon;
+                            // Only the signal, and a shield while a VPN is up; names are in the panel
+                            return network.vpnUp ? icon + "  󰦝" : icon;
                         }
                         color: root.activePanel === "network" ? Colors.primary : Colors.textDim
                         font.family: Colors.mono
