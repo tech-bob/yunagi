@@ -250,5 +250,5 @@ MIT, see `LICENSE`.
 
 Wallpapers from Unsplash: Jonatan Pie, Randy Tarampi.
 Theme backgrounds from Wikimedia Commons: Kristoffer Trolle (CC BY 2.0), sergejf
-(CC BY-SA 2.0), Milan Bališin and Pavel.shyshkouski (CC BY-SA 4.0); see
-`default/themes/backgrounds/CREDITS.md`.
+(CC BY-SA 2.0), Milan Bališin and Pavel.shyshkouski (CC BY-SA 4.0), NASA, ESA and the
+Hubble Heritage Team (CC BY 4.0); see `default/themes/backgrounds/CREDITS.md`.
