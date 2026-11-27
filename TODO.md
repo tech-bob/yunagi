@@ -1,15 +1,8 @@
 # Next
 
-- **Limine:** a new theme in the look of SDDM: the same blurred photo, a bit
-  darker, the wordmark at the bottom centre, light menu text in the middle.
-  The current Ion menu (dark ground, diamond in the corner) does not look right.
-- **Softer pulse:** the wordmark pulses too much. SDDM goes from opacity 1 to
-  0.35 over 2.4 s each way; check the Plymouth glow as well.
-- **Themes for SDDM and the lock screen:** a theme is a background (picture or
-  video) with the clock, greeting, password field and wordmark placed to fit it,
-  as `greetingY` does for the cat video. One more with a video and two with a
-  still picture; bob has chosen the pictures. Chosen in Settings → Lock screen,
-  with the thumbnail preview.
+- **More desktop themes:** besides Neon Dusk and Nordic Winter Dusk, each a
+  `default/themes/NAME.toml` and a picture from Wikimedia Commons (free licence,
+  credit in CREDITS.md). Next two: a cyan and black one, and a green one.
 - **Licenses:** every picture and video that ships must be free to
   redistribute, with credit in the README. The cat video and the other
   wallsflow clips are personal use only; the Death Star picture cannot ship.
@@ -53,3 +46,6 @@
 - **Network tool:** our own, in Yunagi's look, for what the network panel does not
   do (VLAN, bridges, saved connections). Until then the panel has IPv4 and DNS of
   the current connection, and More settings… opens nm-connection-editor.
+- **Themes for SDDM and the lock screen:** a theme is a background (picture or
+  video) with the clock, greeting, password field and wordmark placed to fit it.
+  Last on the list; bob likes them as they are.
