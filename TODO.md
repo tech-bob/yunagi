@@ -1,8 +1,5 @@
 # Next
 
-- **More desktop themes:** besides Neon Dusk and Nordic Winter Dusk, each a
-  `default/themes/NAME.toml` and a picture from Wikimedia Commons (free licence,
-  credit in CREDITS.md). Next two: a cyan and black one, and a green one.
 - **Licenses:** every picture and video that ships must be free to
   redistribute, with credit in the README. The cat video and the other
   wallsflow clips are personal use only; the Death Star picture cannot ship.
