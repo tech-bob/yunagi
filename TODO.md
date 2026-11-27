@@ -15,9 +15,8 @@
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
-  `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot;
-  ship the panel layout (`kde/panel/opaque.js`: opaque, floating, 36 px; bob's own in
-  dotfiles `KDE_DESKTOP`). KDE without Hyprland is not offered.
+  `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
+  KDE without Hyprland is not offered.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe

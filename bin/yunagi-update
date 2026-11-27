@@ -179,6 +179,11 @@ while IFS= read -r -d '' f; do
 done < <(find home -type f -print0
          [ "$kde" = yes ] && find kde -path kde/panel -prune -o -type f -print0)
 
+# Plasma's panel template is for new installs: one you have already stays as it is
+if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-panel" ]; then
+    mkdir -p "$HOME/.local/state/yunagi" && touch "$HOME/.local/state/yunagi/plasma-panel"
+fi
+
 # TerminalTextEffects for the screensaver, if this install does not have it yet
 if [ ! -x "$HOME/.local/lib/yunagi-tte/bin/tte" ]; then
     python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0 \

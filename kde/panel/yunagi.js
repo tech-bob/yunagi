@@ -1,0 +1,23 @@
+// Yunagi's Plasma panel on every screen: on top, floating, opaque (the Plasma style's dark
+// ground), 36 px. Tasks on the left, the menu (Yunagi mark) and the clock in the middle, the
+// tray on the right. Replaces the panels there are. Run by yunagi-plasma-panel.
+for (const p of panels()) p.remove();
+for (let s = 0; s < screenCount; s++) {
+    const p = new Panel();
+    p.screen = s;
+    p.location = "top";
+    p.height = 36;
+    p.floating = true;
+    p.opacity = "opaque";
+    const tasks = p.addWidget("org.kde.plasma.icontasks");
+    tasks.currentConfigGroup = ["General"];
+    tasks.writeConfig("launchers", "preferred://browser");
+    p.addWidget("org.kde.plasma.panelspacer");
+    const menu = p.addWidget("org.kde.plasma.kickoff");
+    menu.currentConfigGroup = ["General"];
+    menu.writeConfig("icon", "yunagi");
+    p.addWidget("org.kde.plasma.digitalclock");
+    p.addWidget("org.kde.plasma.panelspacer");
+    p.addWidget("org.kde.plasma.marginsseparator");
+    p.addWidget("org.kde.plasma.systemtray");
+}
