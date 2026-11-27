@@ -161,10 +161,10 @@ def kde(name, apply=True):
     Colours only: the wallpaper stays as it is."""
     c = tomllib.loads((theme_dir(name) / f"{name}.toml").read_text())
     rgb = lambda k: ",".join(str(int(c[k][i:i + 2], 16)) for i in (1, 3, 5))
-    # Buttons and drop-downs a clear step lighter than the window: 12 % of the text colour in
+    # Buttons and drop-downs a clear step lighter than the window: 20 % of the text colour in
     c = dict(c)
     hx = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-    c["_button"] = "#" + "".join(f"{round(a + (b - a) * .12):02x}" for a, b in zip(hx(c["lighter_background"]), hx(c["foreground"])))
+    c["_button"] = "#" + "".join(f"{round(a + (b - a) * .20):02x}" for a, b in zip(hx(c["lighter_background"]), hx(c["foreground"])))
     title = " ".join(w.capitalize() for w in name.split("-"))
     fg = {"ForegroundNormal": "foreground", "ForegroundInactive": "dark_foreground",
           "ForegroundActive": "accent", "ForegroundLink": "blue", "ForegroundVisited": "magenta",
