@@ -9,8 +9,13 @@
   (Omarchy installs in under a minute this way). This also makes every ISO
   offline.
 - **UEFI boot menu** of the ISO in Yunagi's look.
-- **Installer disk wipe:** erase any disk from the disk step, not only the
-  install disk, without dropping to the shell.
+- **Installer, look and disk step** (bob 2026-11-27, from Omarchy's installer): the whole
+  installer in Yunagi's rainbow colours, a big pixel-style YUNAGI wordmark on top as
+  Omarchy's, and not a plain black background (Omarchy's has a coloured one). Disk step
+  as Omarchy's: "Select installation mode on /dev/nvme0n1" → Full disk install / Free
+  space install (alongside existing data) / Choose a different disk, plus **Manual
+  partitioning** (make the partitions yourself). Erase any disk from there too, without
+  dropping to the shell. More on the colours to come from bob.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
