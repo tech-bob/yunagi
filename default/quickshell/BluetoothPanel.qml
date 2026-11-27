@@ -101,6 +101,13 @@ Scope {
             when: btPanel.adapter !== null
         }
 
+        Binding {
+            target: btPanel.adapter
+            property: "pairable"
+            value: root.open && btPanel.btOn
+            when: btPanel.adapter !== null
+        }
+
         PanelBackground {}
 
         // Esc closes it, as a click beside it does
@@ -128,10 +135,11 @@ Scope {
                     : "LOOKING AROUND"
                 on: btPanel.btOn
                 onToggled: {
-                    if (btPanel.adapter)
-                        btPanel.adapter.enabled = !btPanel.adapter.enabled;
+                    // A soft block restored at boot would make the adapter refuse to power on
+                    if (btPanel.btOn)
+                        btPanel.adapter.enabled = false;
                     else
-                        Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
+                        Quickshell.execDetached(["sh", "-c", "rfkill unblock bluetooth; sleep 0.5; bluetoothctl power on"]);
                 }
             }
 

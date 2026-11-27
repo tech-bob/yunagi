@@ -11,6 +11,7 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 quickshell
 headsetcontrol
+bluez-tools
 
 # Look
 matugen

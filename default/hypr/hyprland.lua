@@ -62,6 +62,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprsunset")
   hl.exec_cmd("qs -n -d")
   hl.exec_cmd("wl-paste --watch cliphist store")
+  -- Bluetooth pairing from the panel: headphones and the like have no PIN
+  hl.exec_cmd("bt-agent -c NoInputNoOutput")
 end)
 
 
