@@ -1,7 +1,5 @@
 # Next
 
-- **Video desktop backgrounds:** mp4 as the desktop background, for desktops
-  such as burken; on laptops only if the battery cost is small.
 - **btrfs and snapshots:** btrfs by default with subvolumes (`@`, `@home`, `@log`,
   `@pkg`), snapper and snap-pac for a snapshot before and after every pacman run,
   and snapshots as Limine boot entries (our own, since `limine-snapper-sync` is
