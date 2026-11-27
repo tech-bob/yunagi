@@ -640,6 +640,9 @@ cp -r "$src" "$mnt/home/$user/.local/share/yunagi"
 arch-chroot "$mnt" chown -R "$user:$user" "/home/$user/.local"
 run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' --desktop $desktop $apps --keyboard '$kb_xkb'" ||
     fail "The $desktop_name install failed, see $log"
+# Wifi country from the timezone; without it 5 GHz is passive-scan only
+country=$(awk -v tz="$timezone" '$3 == tz { print $1 }' /usr/share/zoneinfo/zone.tab)
+[ -n "$country" ] && echo "WIRELESS_REGDOM=\"$country\"" >>"$mnt/etc/conf.d/wireless-regdom"
 # One initramfs build with everything in place (Plymouth, unlocking)
 rm -f "$mnt/etc/pacman.d/hooks/90-mkinitcpio-install.hook"
 run_step 96 100 "arch-chroot '$mnt' mkinitcpio -P" || fail "Could not build the initramfs, see $log"
