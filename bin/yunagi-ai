@@ -3,6 +3,7 @@
 #
 #   yunagi-ai status            JSON for the menu: the AI account and the state of each item
 #   yunagi-ai do ITEM [NAME]    sets ITEM up in this terminal, with sudo where needed
+#   yunagi-ai do browser        Playwright MCP for the AI account's agents (drives yunagi-browser)
 #   yunagi-ai theme STYLE TEXT  an agent makes a theme (nordic or neon) from TEXT in /home/delat/yunagi/themes
 #   yunagi-ai menu              the AI page in a terminal, for desktops without Yunagi's menu
 #
@@ -93,6 +94,14 @@ status() {
         [ -f "$HOME/.config/fish/functions/tmuxdela.fish" ] && [ -d "$shared/terminal" ] && s=ready || s=install
         items+=("\"tmux\":\"$s\"")
     fi
+    # Playwright MCP in the agents' account (its home is closed: asked through sudo -n)
+    local mcp=.local/lib/yunagi-browser-mcp/node_modules/@playwright/mcp/cli.js
+    if $self; then [ -f "$HOME/$mcp" ] && s=ready || s=setup
+    else
+        s=setup
+        [ -n "$ai" ] && sudo -n -u "$ai" test -f "$(getent passwd "$ai" | cut -d: -f6)/$mcp" 2>/dev/null && s=ready
+    fi
+    items+=("\"browser\":\"$s\"")
     # The agents panel works without a terminal when sudo -n reaches the AI account
     local direct=false
     ! $self && [ -n "$ai" ] && sudo -n -u "$ai" true 2>/dev/null && direct=true
@@ -303,6 +312,28 @@ EOF
     echo "tmuxdela lets $ai watch, tmuxdelaw lets it type; it joins with: tmux -S $shared/terminal/delad attach"
 }
 
+# Playwright MCP (Microsoft, Apache 2.0, no telemetry) for the AI account's agents, at a fixed
+# version: it drives the Chromium you open with yunagi-browser through 127.0.0.1:9222. Claude
+# and Codex get it as "browser"; Grok reads Claude's ~/.claude.json
+mcp_version=0.0.86
+browser_mcp() {
+    say "Browser for the agents: Playwright MCP $mcp_version"
+    as_ai bash -c '
+        set -e
+        lib=$HOME/.local/lib/yunagi-browser-mcp
+        npm install --prefix "$lib" --no-fund --no-audit --ignore-scripts --silent "@playwright/mcp@$1"
+        set -- node "$lib/node_modules/@playwright/mcp/cli.js" --cdp-endpoint http://127.0.0.1:9222
+        if command -v claude >/dev/null; then
+            claude mcp remove --scope user browser >/dev/null 2>&1 || true
+            claude mcp add --scope user browser -- "$@"
+        fi
+        if command -v codex >/dev/null; then
+            codex mcp remove browser >/dev/null 2>&1 || true
+            codex mcp add browser -- "$@"
+        fi
+    ' _ "$mcp_version"
+}
+
 do_item() {
     local item=$1 name=${2:-}
     ai=$USER
@@ -319,6 +350,7 @@ do_item() {
         grokbot|hermes) aur "$item"; ensure_own_usage ;;
         password) need_account; set_password ;;
         tmux) need_account; shared_terminal ;;
+        browser) is_ai || need_account; browser_mcp ;;
         *) echo "Unknown item: $item"; return 1 ;;
     esac
 }

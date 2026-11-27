@@ -47,6 +47,20 @@ in their terminal and they enter their password.
 - If the socket is missing or you cannot attach, the admin has not started `tmuxdela`
   (or not `tmuxdelaw` for typing): ask them to.
 
+## The browser
+
+The admin opens **Browser** on the AI page of the menu (`yunagi-browser`): Chromium in its own
+profile, in a window they see and use. You drive the same window through the MCP server
+`browser` (Playwright MCP, connected to `127.0.0.1:9222`): open pages, read them, click and
+fill in while they watch. Google's services are off in it by policy.
+
+- If the `browser` tools fail to connect, the window is not open: ask the admin to open
+  Browser on the AI page.
+- It is their window: say what you are about to do before you click or type, and stop for
+  anything that signs in, buys, sends or deletes until they say go.
+- A page with a certificate warning (self-signed, e.g. a lab appliance): ask the admin to
+  click through it, then carry on.
+
 ## Yunagi's own files
 
 Each account has its own copy; edit config in `~/.config`, not in the copy.

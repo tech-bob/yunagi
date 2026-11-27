@@ -135,6 +135,10 @@ if changed bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage; then
     say "AI scripts"
     sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 fi
+if changed default/chromium-policy.json; then
+    say "Chromium policy"
+    sudo install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json
+fi
 if changed default/faillock.conf; then
     say "Lockout after wrong passwords"
     sudo install -Dm644 default/faillock.conf /etc/security/faillock.conf

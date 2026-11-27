@@ -1,0 +1,7 @@
+#!/bin/sh
+# yunagi-browser: Chromium in its own profile for working with the AI agents. You see and use
+# it; the agents drive the same window through its debugging port (127.0.0.1:9222, Playwright
+# MCP in the AI account). Your own browser and its data stay apart. Google's services are off
+# by policy (/etc/chromium/policies/managed/yunagi.json).
+exec chromium --user-data-dir="$HOME/.local/share/yunagi-browser" \
+    --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 "$@"

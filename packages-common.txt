@@ -32,3 +32,8 @@ bluez
 bluez-utils
 power-profiles-daemon
 upower
+
+# Browser for the AI agents (yunagi-browser; Google services off by policy) and Playwright MCP
+chromium
+nodejs
+npm

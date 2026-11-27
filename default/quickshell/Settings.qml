@@ -223,6 +223,11 @@ Scope {
                             icon: "\udb81\udea9", run: ["qs", "ipc", "call", "aiusage", "toggle"] };
             // Each agent's windows in detail, as before
             const usage = { label: "Usage", detail: "Each agent's limits, pace and resets", icon: "\uf080", page: "aiusage" };
+            // Chromium you see and the agents drive together (Playwright MCP in the AI account)
+            const browser = aiStatus.browser === "ready"
+                ? { label: "Browser", detail: "Chromium that you and the agents use together", icon: "\uf0ac",
+                    run: [Quickshell.env("HOME") + "/.local/bin/yunagi-browser"] }
+                : action("browser", "Browser for the agents", "Chromium you see and the agents drive (Playwright)", "\uf0ac", "Set up");
             // One folder both accounts can write to; opens in Files
             const folders = [{ label: "Shared folder", detail: "/home/delat · files between you and " + (account || "the AI account"),
                                icon: "\uf07b", run: ["nautilus", "/home/delat"] }];
@@ -245,7 +250,7 @@ Scope {
                 { label: "Switch to an AI account", detail: "Its own user without sudo; you keep running the agents from the panel",
                   icon: aiBusy === "switch" ? "\uf110" : "\uf067", aiCreate: true, aiSwitch: true,
                   value: aiBusy === "switch" ? "…" : "Recommended", disabled: aiBusy !== "" && aiBusy !== "switch" },
-                { head: "Agents" }, panel, usage
+                { head: "Agents" }, panel, usage, browser
             ].concat(folders, apps);
             // The AI account: what is left to set up, the panel, folders and apps
             const accountRows = [{ label: account, detail: "No sudo · in the group delat", icon: "\uf007", value: "Ready", info: true }]
@@ -253,7 +258,7 @@ Scope {
                 .concat([action("password", aiStatus.password === "ready" ? "Change password" : "Set password", "For logging in and su " + account, "\uf084")])
                 .concat(aiStatus.config === "ready" ? [] : [action("config", "Yunagi config", "Copies Hyprland, fish and kitty config to " + account, "\uf0c5", "Install")])
                 .concat(aiStatus.tmux === "ready" ? [] : [action("tmux", "Shared terminal", "tmuxdela lets it watch, tmuxdelaw lets it type", "\uf120", "Install")]);
-            return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel, usage], folders, apps);
+            return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel, usage, browser], folders, apps);
         }
 
         // Backgrounds show a thumbnail of the picture

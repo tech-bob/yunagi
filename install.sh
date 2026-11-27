@@ -103,6 +103,8 @@ as_root python3 boot/configure.py
 firewall
 # Milder lockout after wrong passwords (5 tries, 2 minutes)
 as_root install -Dm644 default/faillock.conf /etc/security/faillock.conf
+# Chromium without Google's services (Safe Browsing, updates, sync, translate, suggestions)
+as_root install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json
 svc_enable NetworkManager bluetooth power-profiles-daemon nftables
 
 # The SSH agent (gcr-ssh-agent) is off until you turn it on: System → SSH in the menu
