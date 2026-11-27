@@ -134,6 +134,10 @@ if changed bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage; then
     say "AI scripts"
     sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 fi
+if changed default/faillock.conf; then
+    say "Lockout after wrong passwords"
+    sudo install -Dm644 default/faillock.conf /etc/security/faillock.conf
+fi
 if [ "$desktop" = yunagi ] && changed sddm; then
     say "Login screen"
     # Files of your own there (theme.conf.user, a video) stay

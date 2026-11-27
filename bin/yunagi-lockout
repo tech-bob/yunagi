@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Lock screen line while faillock holds the account after too many wrong passwords;
+# prints nothing otherwise.
+conf() { sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([0-9]*\).*/\1/p" /etc/security/faillock.conf 2>/dev/null | tail -1; }
+deny=$(conf deny); deny=${deny:-3}
+unlock=$(conf unlock_time); unlock=${unlock:-600}
+interval=$(conf fail_interval); interval=${interval:-900}
+[ "$unlock" -gt 0 ] || exit 0
+
+mapfile -t times < <(faillock --user "$USER" 2>/dev/null | awk '$NF == "V" { print $1 " " $2 }')
+[ ${#times[@]} -ge "$deny" ] || exit 0
+epochs=()
+for t in "${times[@]}"; do epochs+=("$(date -d "$t" +%s)"); done
+last=$(printf '%s\n' "${epochs[@]}" | sort -n | tail -1)
+n=0
+for e in "${epochs[@]}"; do (( last - e <= interval )) && (( n++ )); done
+left=$(( unlock - ($(date +%s) - last) ))
+(( n >= deny && left > 0 )) || exit 0
+if (( left >= 60 )); then wait="$(( (left + 59) / 60 )) min"; else wait="$left s"; fi
+echo "Too many attempts · try again in $wait"
