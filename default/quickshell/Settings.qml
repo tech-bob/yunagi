@@ -63,8 +63,20 @@ Scope {
                                           ["Danish", "dk"], ["Finnish", "fi"], ["German", "de"], ["French", "fr"], ["Spanish", "es"]]
     readonly property var rateOptions: [["Slow · 20/s", 20], ["Normal · 25/s", 25], ["Fast · 35/s", 35], ["Faster · 50/s", 50]]
     // Pictures in ~/Pictures/wallpapers, by file name
-    readonly property var lockBackgroundOptions: (settings.lock_backgrounds || []).map(f =>
-        [f.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/^./, c => c.toUpperCase()), f])
+    // Unsplash and Pexels names lose the site and the photo id: "jonatan-pie-3l3RwQdHRHg-unsplash" → "Jonatan Pie";
+    // the same name twice gets a number
+    readonly property var lockBackgroundOptions: {
+        const seen = {};
+        return (settings.lock_backgrounds || []).map(f => {
+            let n = f.replace(/\.[^.]+$/, "").replace(/[-_](unsplash|pexels)$/i, "").replace(/[-_][A-Za-z0-9]{11}$/, "")
+                .split(/[-_ ]+/).map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(" ");
+            seen[n] = (seen[n] || 0) + 1;
+            return [seen[n] > 1 ? n + " " + seen[n] : n, f];
+        });
+    }
+    // The theme's own picture first, while a theme that has one is chosen
+    readonly property var desktopBackgroundOptions: (settings.theme_picture ? [[optionLabel(themeOptions, settings.theme), "theme"]] : [])
+        .concat(lockBackgroundOptions)
     readonly property var lockBlurOptions: [["Off", 0], ["Light", 1], ["Medium", 2], ["Strong", 3]]
     // Themes from yunagi-theme list: "neon-dusk" → "Neon Dusk"; yunagi takes its colours from the wallpaper
     readonly property var themeOptions: (settings.themes || ["yunagi"]).map(t =>
@@ -92,6 +104,9 @@ Scope {
         if (page === "appearance") return [
             { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf1fc",
               key: "theme", kind: "choice", options: themeOptions, value: optionLabel(themeOptions, settings.theme) },
+            { label: "Background", detail: "Pictures in ~/Pictures/wallpapers; with the Yunagi theme the colours follow", icon: "\uf03e",
+              key: "desktop_background", kind: "choice", options: desktopBackgroundOptions,
+              value: optionLabel(desktopBackgroundOptions, settings.desktop_background) || "Other" },
             { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf0c8",
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
@@ -225,10 +240,11 @@ Scope {
             return [{ head: "Account" }].concat(accountRows, [{ head: "Agents" }, panel, usage], folders, apps);
         }
 
-        // Lock backgrounds show a thumbnail of the picture
+        // Backgrounds show a thumbnail of the picture
         if (page === "choice") return optionList.map(o => ({
             label: o[0], choice: o[1], value: String(settings[optionKey]) === String(o[1]) ? "Current" : "",
-            picture: optionKey === "lock_background" ? "file://" + Quickshell.env("HOME") + "/Pictures/wallpapers/" + o[1] : ""
+            picture: o[1] === "theme" && optionKey === "desktop_background" ? "file://" + settings.theme_picture
+                : optionKey === "lock_background" || optionKey === "desktop_background" ? "file://" + Quickshell.env("HOME") + "/Pictures/wallpapers/" + o[1] : ""
         }));
         const current = markChoice.text().trim() || "diamant-solnedgang";
         // [label, file key]
@@ -775,6 +791,9 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 3
                                 Text {
+                                    // Room for the value on the right
+                                    width: Math.min(implicitWidth, entry.width - parent.x - 100)
+                                    elide: Text.ElideRight
                                     text: entry.modelData.label || ""
                                     color: entry.current ? Colors.primary : Colors.text
                                     font.family: Colors.mono

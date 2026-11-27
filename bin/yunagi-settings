@@ -222,6 +222,7 @@ KITTY_FONT = Path.home() / ".config/kitty/font.conf"
 
 # Colour theme and style: yunagi-theme does the work
 THEME_CMD = Path(__file__).resolve().parent / "yunagi-theme"
+THEMES = Path(__file__).resolve().parent.parent / "default/themes"
 
 
 def read_theme():
@@ -287,6 +288,21 @@ def read_lock():
     except (OSError, ValueError):
         pass
     return out
+
+
+def read_desktop():
+    try:
+        m = re.search(r"^\s*preload\s*=\s*(.+)$", (Path.home() / ".config/hypr/hyprpaper.conf").read_text(), re.M)
+    except OSError:
+        m = None
+    pic = Path(m[1].strip()).expanduser() if m else Path()
+    # The theme's own picture, offered while a theme that has one is chosen
+    theme = read_theme()["theme"]
+    themed = sorted(p for p in (THEMES / "backgrounds" / theme).glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp")) \
+        if theme != "yunagi" else []
+    # Matched by name: ~/Pictures/wallpapers may be a link to the shared folder
+    current = "theme" if themed and pic == themed[0] else pic.name if pic.parent.resolve() == WALLPAPERS.resolve() else ""
+    return {"desktop_background": current, "theme_picture": str(themed[0]) if themed else ""}
 
 
 def set_lock(key, raw):
@@ -390,6 +406,14 @@ def set_other(key, raw):
         DISPLAY_NAME.write_text(raw.strip() + "\n")
     elif key in ("lock_background", "lock_blur"):
         set_lock(key, raw)
+    elif key == "desktop_background" and raw == "theme":
+        set_other("theme", read_theme()["theme"])
+    elif key == "desktop_background":
+        if raw not in read_lock()["lock_backgrounds"]:
+            raise ValueError("No such picture in ~/Pictures/wallpapers.")
+        done = subprocess.run([THEME_CMD, "wallpaper", str(WALLPAPERS / raw)], capture_output=True, text=True)
+        if done.returncode:
+            raise ValueError(done.stderr.strip().splitlines()[-1] if done.stderr.strip() else "Could not change the background.")
     else:
         raise ValueError("Unknown setting.")
 
@@ -409,6 +433,7 @@ def get_all(idle_text):
     out.update(read_theme())
     out.update(read_display_name())
     out.update(read_lock())
+    out.update(read_desktop())
     return out
 
 
