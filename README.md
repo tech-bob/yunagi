@@ -21,7 +21,10 @@ sudo dd if=yunagi-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
 The installer starts by itself. It asks for language, keyboard, time zone, user,
 password, encryption, computer name, desktop and disk (erase the whole disk, use
-free space or existing partitions), then installs Arch and Yunagi.
+free space or existing partitions), then installs Arch and Yunagi. The desktop is
+**Yunagi** (Hyprland) or **Yunagi + KDE** (KDE Plasma beside it, with the one that
+starts first chosen there). For plain Arch, press Esc on the welcome screen and run
+`archinstall`.
 
 Disk encryption is chosen by default: the root is encrypted with LUKS2 using the
 user's password, asked for at boot, and after that you are logged in
@@ -37,8 +40,7 @@ cd yunagi
 ./install.sh
 ```
 
-It asks for a desktop: **yunagi** (Hyprland with the Yunagi shell), **gnome**
-(GNOME with a lean set of apps) or **minimal** (only NetworkManager).
+It asks whether to add **KDE Plasma** beside Hyprland.
 
 Yunagi is kept in `~/.local/share/yunagi`, and the bar and menus (Quickshell), the
 Hyprland defaults and the `yunagi-*` scripts run from there, so an update only
@@ -63,11 +65,12 @@ curl -fsSLo /tmp/yunagi-update https://raw.githubusercontent.com/tech-bob/yunagi
 Optional flags (useful from the ISO chroot or scripts):
 
 ```
-./install.sh --user NAME [--desktop yunagi|gnome|minimal] [--apps|--no-apps] [--keyboard LAYOUT]
+./install.sh --user NAME [--kde] [--session hyprland|plasma] [--apps|--no-apps] [--keyboard LAYOUT]
 ```
 
 - `--user` — install for this user (required when run as root)
-- `--desktop` — skip the interactive desktop prompt
+- `--kde` — add KDE Plasma (`packages-kde.txt`, the config in `kde/`); kept in `/etc/yunagi/desktops`
+- `--session` — the session SDDM offers first (default: plasma with `--kde`)
 - `--apps` / `--no-apps` — install or skip the programs in `apps.txt`
 - `--keyboard` — set the login-screen and desktop keyboard layout
 
@@ -167,7 +170,7 @@ prompt over the whole screen. Enter confirms, Esc cancels.
 
 ## Packages
 
-Menu → Packages (`Super+Y`), or **Packages** among the apps in GNOME. The tool is
+Menu → Packages (`Super+Y`), or **Packages** among the apps in KDE. The tool is
 the TUI binary `yunagi-pkg`; full usage in [`docs/packages.md`](docs/packages.md).
 
 | Key | Action |

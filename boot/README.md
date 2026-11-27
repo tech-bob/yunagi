@@ -8,8 +8,8 @@ reboot, one breath in six seconds as SDDM's wordmark.
 Preview Plymouth without rebooting: `sudo boot/preview.sh [seconds] [boot|shutdown]`. It shows
 the splash on tty5 and restores the previous theme; the boot setup is untouched.
 
-`install.sh` installs it for Yunagi and GNOME when an existing Limine configuration
-is found. Minimal and other bootloaders are left unchanged. The ISO installer's
+`install.sh` installs it when an existing Limine configuration
+is found. Other bootloaders are left unchanged. The ISO installer's
 branding is unchanged; the theme appears when booting the installed system.
 
 - `ion/limine.conf` supplies the menu colours;

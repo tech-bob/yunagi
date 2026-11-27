@@ -153,7 +153,7 @@ welcome() {
     center $(( top + LH + 1 )) 7 $'\e[97mtech\e[92mBob'
     center $(( top + LH + 2 )) 26 $'\e[90mA lean Arch-based desktop.'
     center $(( top + LH + 5 )) 29 $'\e[97mPress Return to start install'
-    center $(( top + LH + 6 )) 10 $'\e[90mEsc  shell\e[0m'
+    center $(( top + LH + 6 )) 39 $'\e[90mEsc  shell · archinstall for plain Arch\e[0m'
     # The sweep crosses the logo again and again until a key
     while :; do
         draw_logo "$top" "$sweep"
@@ -258,11 +258,17 @@ while :; do
     [[ $hostname =~ ^[a-zA-Z0-9-]{1,63}$ ]] || hostname=yunagi
 
     header
-    desktop_name=$(printf '%s\n' "Yunagi    Hyprland with the Yunagi shell" \
-        "GNOME     GNOME with a lean set of apps" "Minimal   No desktop, only the network" |
+    desktop_name=$(printf '%s\n' "Yunagi         Hyprland with the Yunagi shell" \
+        "Yunagi + KDE   Hyprland and KDE Plasma, chosen at login" |
         gum choose --header "Desktop") || desktop_name=Yunagi
-    desktop_name=${desktop_name%% *}
-    desktop=${desktop_name,,}
+    desktop_name=$(sed 's/  .*//' <<<"$desktop_name")
+    desktop_args=
+    if [ "$desktop_name" = "Yunagi + KDE" ]; then
+        header
+        first=$(printf 'KDE Plasma\nYunagi (Hyprland)\n' | gum choose --header "Which one starts first? The other is chosen at login") || first="KDE Plasma"
+        [ "$first" = "KDE Plasma" ] && desktop_args="--kde --session plasma" || desktop_args="--kde --session hyprland"
+        desktop_name="Yunagi + KDE, ${first%% *} first"
+    fi
 
     header
     stars=$(printf '%*s' ${#pass1} ''); stars=${stars// /•}
@@ -638,7 +644,7 @@ run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed limine efiboot
 mkdir -p "$mnt/home/$user/.local/share"
 cp -r "$src" "$mnt/home/$user/.local/share/yunagi"
 arch-chroot "$mnt" chown -R "$user:$user" "/home/$user/.local"
-run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' --desktop $desktop $apps --keyboard '$kb_xkb'" ||
+run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' $desktop_args $apps --keyboard '$kb_xkb'" ||
     fail "The $desktop_name install failed, see $log"
 # Wifi country from the timezone; without it 5 GHz is passive-scan only
 country=$(awk -v tz="$timezone" '$3 == tz { print $1 }' /usr/share/zoneinfo/zone.tab)

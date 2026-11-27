@@ -15,20 +15,11 @@
   install disk, without dropping to the shell.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
-- **KDE** as a third desktop (`packages-kde.txt`): KDE only, Hyprland not installed
-  unless chosen beside it, as with GNOME; KWallet off, gnome-keyring in every desktop;
-  `~/.config/plasma-workspace/env/yunagi.sh` for Plasma after Hyprland. Config to
-  copy into ~/.config is in `kde/` (window rule, shortcuts as in Hyprland, KWallet off,
-  screensaver via hypridle at 5 min, lock 10 min, screens off 30 s after lock).
-  AI and AI Usage (`yunagi-ai menu`, `yunagi-ai-usage show`) work but are plain;
-  make them nicer, maybe a Plasma panel widget for usage like the bar's robot.
-  Panel: no Panel Colorizer; opaque (dark Plasma style), floating, 36 px via
-  `kde/panel/opaque.js` (bob 2026-11-22); ship a layout template. bob's own panel is
-  in dotfiles `KDE_DESKTOP`. The earlier Panel Colorizer looks are kept in
-  `kde/panel/` (`yunagi-style.json`, `kde-native.json`).
-  yunagi-update picks the desktop from the login manager (SDDM → Yunagi), so a
-  KDE-only install would get Hyprland's packages: record the chosen desktops at
-  install (e.g. /etc/yunagi/desktops) and update by that; `kde/` is not updated yet.
+- **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
+  are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
+  `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot;
+  ship the panel layout (`kde/panel/opaque.js`: opaque, floating, 36 px; bob's own in
+  dotfiles `KDE_DESKTOP`). KDE without Hyprland is not offered.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe

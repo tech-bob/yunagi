@@ -52,7 +52,7 @@ if [ "$user_only" = no ] && [ -t 0 ] && [ -t 1 ]; then
 fi
 
 restart_bar() {
-    [ "$desktop" = yunagi ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || return 0
+    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] || return 0
     say "Reloading Hyprland and restarting the bar"
     hyprctl reload >/dev/null
     pkill -u "$USER" -x qs || true; pkill -u "$USER" -x quickshell || true
@@ -76,9 +76,9 @@ trap '[ $? -eq 0 ] && update_ai' EXIT
 
 done_at() { mkdir -p "${state%/*}"; git -C "$share" rev-parse HEAD >"$state"; }
 
-if systemctl is-enabled -q sddm 2>/dev/null; then desktop=yunagi
-elif systemctl is-enabled -q gdm 2>/dev/null; then desktop=gnome
-else desktop=minimal; fi
+# The desktops chosen at install; installs from before the file: Hyprland, and KDE if Plasma is there
+desktops=$(cat /etc/yunagi/desktops 2>/dev/null || { echo hyprland; pacman -Q plasma-desktop &>/dev/null && echo kde || true; })
+[[ " $(echo $desktops) " == *" kde "* ]] && kde=yes || kde=no
 
 if [ ! -d "$share/.git" ]; then
     say "First update: $share becomes a git clone"
@@ -94,7 +94,7 @@ if [ ! -d "$share/.git" ]; then
     rmdir "$tmp"
     git -C "$share" checkout -q "$(latest)"
     if [ "$user_only" = yes ]; then "$share/install.sh" --config-only
-    else "$share/install.sh" --desktop "$desktop" --no-apps; fi
+    else "$share/install.sh" $([ "$kde" = yes ] && echo --kde || echo) --no-apps; fi
     done_at
     restart_bar
     exit 0
@@ -118,12 +118,13 @@ fi
 git log --oneline "$before..HEAD"
 changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
 
-if [ "$desktop" = minimal ] || [ "$user_only" = yes ]; then :
+if [ "$user_only" = yes ]; then :
 else
 
 # Only packages not installed yet, with the system brought up to date (no partial upgrade)
 lists=(packages-common.txt)
-if [ "$desktop" = yunagi ]; then lists+=(packages.txt); else lists+=(packages-gnome.txt); fi
+lists+=(packages.txt)
+[ "$kde" = yes ] && lists+=(packages-kde.txt)
 mapfile -t missing < <(grep -hv -e '^#' -e '^$' "${lists[@]}" | xargs pacman -T || true)
 if [ ${#missing[@]} -gt 0 ]; then
     say "New packages: ${missing[*]}"
@@ -138,7 +139,7 @@ if changed default/faillock.conf; then
     say "Lockout after wrong passwords"
     sudo install -Dm644 default/faillock.conf /etc/security/faillock.conf
 fi
-if [ "$desktop" = yunagi ] && changed sddm; then
+if changed sddm; then
     say "Login screen"
     # Files of your own there (theme.conf.user, a video) stay
     sudo install -d /usr/share/sddm/themes/yunagi
@@ -165,15 +166,14 @@ if [ ! -L "$HOME/Pictures/wallpapers" ] || changed shared-media.sh home/Pictures
 fi
 
 fi # system
-[ "$desktop" = minimal ] && { done_at; say "Updated to $(cat VERSION)"; exit 0; }
 
 # Only files you do not have yet; the ones in ~/.config are yours to change
 while IFS= read -r -d '' f; do
-    dst=$HOME/${f#home/}
+    dst=$HOME/${f#*/}  # home/… or kde/…
     [[ $f == home/Pictures/wallpapers/* && -L $HOME/Pictures/wallpapers ]] && continue
     [ -e "$dst" ] || { install -D -m "$(stat -c %a "$f")" "$f" "$dst"; echo "New: ${dst#"$HOME"/}"; }
-done < <(if [ "$desktop" = yunagi ]; then find home -type f -print0
-         else find home/.vimrc home/.config/kitty home/.config/fish home/.config/nvim home/Pictures -type f -print0; fi)
+done < <(find home -type f -print0
+         [ "$kde" = yes ] && find kde -path kde/panel -prune -o -type f -print0)
 
 # TerminalTextEffects for the screensaver, if this install does not have it yet
 if [ ! -x "$HOME/.local/lib/yunagi-tte/bin/tte" ]; then
