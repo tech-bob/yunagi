@@ -318,11 +318,14 @@ EOF
 mcp_version=0.0.86
 browser_mcp() {
     say "Browser for the agents: Playwright MCP $mcp_version"
+    # Clicks shown in the page (a ring at the point), from Yunagi's copy of yours
     as_ai bash -c '
         set -e
         lib=$HOME/.local/lib/yunagi-browser-mcp
+        mkdir -p "$lib"
+        cat > "$lib/clicks.js"
         npm install --prefix "$lib" --no-fund --no-audit --ignore-scripts --silent "@playwright/mcp@$1"
-        set -- node "$lib/node_modules/@playwright/mcp/cli.js" --cdp-endpoint http://127.0.0.1:9222
+        set -- node "$lib/node_modules/@playwright/mcp/cli.js" --cdp-endpoint http://127.0.0.1:9222 --init-script "$lib/clicks.js"
         if command -v claude >/dev/null; then
             claude mcp remove --scope user browser >/dev/null 2>&1 || true
             claude mcp add --scope user browser -- "$@"
@@ -331,7 +334,7 @@ browser_mcp() {
             codex mcp remove browser >/dev/null 2>&1 || true
             codex mcp add browser -- "$@"
         fi
-    ' _ "$mcp_version"
+    ' _ "$mcp_version" < "${YUNAGI_SHARE:-$HOME/.local/share/yunagi}/default/agents/browser-clicks.js"
 }
 
 do_item() {

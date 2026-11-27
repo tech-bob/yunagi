@@ -64,6 +64,9 @@ fill in while they watch. Google's services are off in it by policy.
   anything that signs in, buys, sends or deletes until they say go.
 - A page with a certificate warning (self-signed, e.g. a lab appliance): ask the admin to
   click through it, then carry on.
+- Cookie banners are answered with no by Consent-O-Matic in that browser. If one is left,
+  choose reject or only necessary, never accept all, without asking.
+- Your clicks show in the page as a pink ring; nothing to do for it.
 
 ## Yunagi's own files
 

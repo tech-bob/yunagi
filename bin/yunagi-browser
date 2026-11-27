@@ -2,6 +2,21 @@
 # yunagi-browser: Chromium in its own profile for working with the AI agents. You see and use
 # it; the agents drive the same window through its debugging port (127.0.0.1:9222, Playwright
 # MCP in the AI account). Your own browser and its data stay apart. Google's services are off
-# by policy (/etc/chromium/policies/managed/yunagi.json).
-exec chromium --user-data-dir="$HOME/.local/share/yunagi-browser" \
-    --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 "$@"
+# by policy (/etc/chromium/policies/managed/yunagi.json). Consent-O-Matic (MIT, Aarhus
+# University) answers cookie banners with no; fetched once at the version and checksum below.
+set -eu
+data=$HOME/.local/share/yunagi-browser
+ext=$data-extensions/consent-o-matic-1.1.5
+if [ ! -f "$ext/manifest.json" ]; then
+    url=https://github.com/cavi-au/Consent-O-Matic/releases/download/v1.1.5/consent-o-matic-v1.1.5-unpacked-release-chromium.zip
+    tmp=$(mktemp -d)
+    if curl -fsSL -o "$tmp/com.zip" "$url" &&
+        echo "37cec881fc5f53c84419e39d6a01cb79ff0b06b8df556219ac5c74887ba1473a  $tmp/com.zip" | sha256sum -c --quiet; then
+        mkdir -p "$ext"
+        python3 -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$tmp/com.zip" "$ext"
+    fi
+    rm -rf "$tmp"
+fi
+set -- --user-data-dir="$data" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 "$@"
+[ -f "$ext/manifest.json" ] && set -- --load-extension="$ext" "$@"
+exec chromium "$@"
