@@ -27,6 +27,10 @@ Scope {
     // AI page: state from yunagi-ai, the item being worked on and its progress
     property var aiStatus: ({})
     property string aiName: "yoda"
+    // New theme with AI: the style chosen first, then the description
+    property string aiThemeStyle: "nordic"
+    readonly property var themeStyleOptions: [["Nordic · soft, muted colours on a tinted dark ground", "nordic"],
+                                              ["Neon · vivid, saturated colours on near black", "neon"]]
     // Creating the AI account from your own account (switch) rather than from none
     property bool aiSwitching: false
     property string aiBusy: ""
@@ -107,8 +111,8 @@ Scope {
             { label: "Background", detail: "Pictures in ~/Pictures/wallpapers; with the Yunagi theme the colours follow", icon: "\uf03e",
               key: "desktop_background", kind: "choice", options: desktopBackgroundOptions,
               value: optionLabel(desktopBackgroundOptions, settings.desktop_background) || "Other" },
-            { label: "New theme with AI", detail: "Describe it; an agent picks the colours and a free picture", icon: "\uee0d",
-              key: "ai_theme", kind: "text", value: "›" },
+            { label: "New theme with AI", detail: "Pick a style and describe it; an agent picks the colours and a free picture", icon: "\uee0d",
+              key: "ai_theme_style", kind: "choice", options: themeStyleOptions, value: "›" },
             { label: "Style", detail: "Rounded corners or square with accent frames", icon: "\uf0c8",
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
@@ -325,7 +329,7 @@ Scope {
         if (optionKey === "ai_theme") {
             if (text === "") return;
             open = false;
-            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", text]);
+            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, text]);
             return;
         }
         request(["set", optionKey, text]);
@@ -432,6 +436,12 @@ Scope {
             optionReturn = page;
             navigate(row.kind === "choice" ? "choice" : "input");
             if (row.kind === "text") search.text = settings[row.key] || "";
+        } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
+            aiThemeStyle = String(row.choice);
+            optionKey = "ai_theme";
+            optionTitle = "New " + (aiThemeStyle === "neon" ? "Neon" : "Nordic") + " theme: what it shows";
+            navigate("input");
+            search.text = "";
         } else if (row.choice !== undefined) {
             request(["set", optionKey, String(row.choice)]);
             navigate(optionReturn);

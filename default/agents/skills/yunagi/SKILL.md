@@ -109,8 +109,34 @@ The admin asks from Appearance → New theme with AI, with a short description. 
    `darker_background`, `lighter_background`, `foreground`, `dark_foreground`,
    `light_foreground`, `bright_foreground`, `red`, `yellow`, `orange`, `green`, `cyan`,
    `blue`, `magenta`, `brown` and `bright_` of red, yellow, green, cyan, blue, magenta.
-   Take the accent and backgrounds from the picture (sample it with Pillow); foreground
-   against background needs a contrast of at least 7:1, the accent at least 4.5:1. The
-   other colours stay readable in a terminal on that background.
-6. **Check**: `yunagi-theme list` shows it. Do not set it yourself; tell the admin it is
+   Take the hue from the picture (sample it with Pillow) and follow the style the prompt
+   names (below). Foreground against background needs a contrast of at least 7:1, the
+   accent at least 4.5:1; the other colours stay readable in a terminal on it.
+6. **Check**: `yunagi-theme list` shows it. Print each colour's hue, saturation and
+   lightness (HSL) and compare with the style. Do not set it yourself; tell the admin it is
    ready and to choose it in Appearance → Theme.
+
+### Styles
+
+HSL: hue in degrees, saturation (s) and lightness (l) in percent. "The picture's hue" is
+the hue of its main dark area (sky, water, forest).
+
+**Nordic**: soft and calm (as `nordic-winter-dusk` and `aurora-night`).
+- Backgrounds tinted with the picture's hue, never plain black: `background` s 25–40,
+  l 6–12; `dark_background` and `darker_background` 3 and 6 points darker,
+  `lighter_background` 6–8 lighter. Picture with a pale sky: the darker end.
+- `foreground` the same hue, s 40–70, l 90–93; `light_foreground` l 80–84,
+  `dark_foreground` s 15–25, l 55–60; `bright_foreground` l 96–97.
+- The eight colours muted and of one lightness: s 30–65, l 68–74; `bright_` ones
+  l 80–85. Same hue family as usual (red 350°, green 120–140°, blue 210–215° …).
+- `accent`: warm against a cool picture (or cool against a warm one), or the picture's
+  own highlight; s 75–85, l 68–72. It may equal one of the eight colours.
+- `selection` the background hue, s 35–45, l 25–30; `muted` s 25–35, l 45–50.
+
+**Neon**: vivid and sharp (as `neon-dusk` and `black-ice`).
+- Backgrounds near black with a hint of the picture's hue: `background` s 40–50,
+  l 3–9; the others 2–4 points apart.
+- `foreground` slightly tinted, s 80–100, l 92–95.
+- The eight colours saturated: s 85–100, l 58–70; `bright_` ones l 75–82.
+- `accent`: the picture's brightest glow, s 100, l 58–62.
+- `selection` the accent's hue, s 40–55, l 18–25; `muted` s 30–45, l 40–48.
