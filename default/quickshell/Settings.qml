@@ -29,16 +29,13 @@ Scope {
     property string aiName: "yoda"
     // New theme with AI: the style chosen first, then the description
     property string aiThemeStyle: "nordic"
-    readonly property var themeStyleOptions: [["Nordic · soft, muted colours on a tinted dark ground", "nordic"],
-                                              ["Neon · vivid, saturated colours on near black", "neon"]]
+    readonly property var themeStyleOptions: [["Nordic · soft colours", "nordic"], ["Neon · bright colours", "neon"]]
     // Three of these at random after the style, beside your own
     readonly property var themeIdeas: ({
-        nordic: ["a misty pine forest at dawn", "a frozen lake under a pale moon", "fjords in blue hour", "a snowy mountain village at dusk",
-                 "autumn birches in fog", "a lighthouse on a grey northern coast", "moss and stone by a quiet stream",
-                 "a calm sea at the last light", "lavender fields at dusk", "an old harbour in rain"],
-        neon: ["a rainy city street at night", "a glowing jellyfish in the deep", "lightning over the sea", "a night market in Tokyo",
-               "the Milky Way over a desert", "a lava flow at night", "fireworks over water", "a bioluminescent cave",
-               "an aurora in vivid green and purple", "a neon-lit bridge in the fog"]
+        nordic: ["misty pine forest", "frozen lake", "fjord at dusk", "snowy village", "autumn fog",
+                 "northern lighthouse", "mossy stream", "calm sea", "lavender dusk", "harbour in rain"],
+        neon: ["rainy city night", "glowing jellyfish", "lightning storm", "Tokyo at night", "Milky Way",
+               "lava at night", "fireworks", "glowing cave", "vivid aurora", "foggy neon bridge"]
     })
     function themeIdeaOptions(style) {
         const pool = themeIdeas[style].slice();
@@ -454,7 +451,7 @@ Scope {
         } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
             aiThemeStyle = String(row.choice);
             optionKey = "ai_theme_idea";
-            optionTitle = "New " + (aiThemeStyle === "neon" ? "Neon" : "Nordic") + " theme: what it shows";
+            optionTitle = "New " + (aiThemeStyle === "neon" ? "Neon" : "Nordic") + " theme";
             optionList = themeIdeaOptions(aiThemeStyle);
             navigate("choice");
         } else if (row.choice !== undefined && optionKey === "ai_theme_idea") {
