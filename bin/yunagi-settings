@@ -409,8 +409,10 @@ def set_other(key, raw):
         MENU_SIZE.parent.mkdir(parents=True, exist_ok=True)
         MENU_SIZE.write_text(f"{float(raw):g}\n")
     elif key.startswith("sound_") and key[6:] in SOUND_DEFAULTS:
-        if raw not in ("yunagi", "freedesktop", "off"):
-            raise ValueError("Yunagi, freedesktop or off.")
+        # Notifications have a few of Yunagi's to choose from
+        extra = ("low", "wood", "piano") if key in ("sound_notify", "sound_critical") else ()
+        if raw not in ("yunagi", "freedesktop", "off") + extra:
+            raise ValueError("Unknown sound.")
         sounds = {k[6:]: v for k, v in read_sounds().items()}
         sounds[key[6:]] = raw
         SOUNDS.parent.mkdir(parents=True, exist_ok=True)

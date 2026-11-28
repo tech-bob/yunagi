@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, rest, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, notify-low, notify-wood, notify-piano, rest, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -43,6 +43,21 @@ def swell(freq, length, rise=0.35):
 
 
 
+
+
+def rhodes(freq, length, decay=3.0, depth=1.2):
+    """An electric piano: a sine bent by another at the same pitch, softening as it fades."""
+    n = int(RATE * length)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.006) * math.exp(-decay * t)
+        index = depth * math.exp(-5 * t)
+        out.append(env * math.sin(2 * math.pi * freq * t + index * math.sin(2 * math.pi * freq * t)))
+    return out
+
+
+WOOD = ((1, 1.0), (4.0, 0.05), (9.2, 0.015))
 
 
 def mix(*parts):
@@ -139,6 +154,11 @@ def build(only=()):
         # (ordinary ones keep freedesktop's dialog-warning, which bob liked best)
         "critical": (lambda: mix((0, note(392, 1.5, ((1, 1.0), (2.0, 0.04)), 2.8, 0.06), 0.8),
                                  (0.18, note(587.33, 1.6, ((1, 1.0),), 2.6, 0.06), 0.55)), 0.3),
+        # More for notifications, the others bob liked: lower, on wood, on electric piano
+        "notify-low": (lambda: mix((0, note(349.23, 1.6, ((1, 1.0), (2.0, 0.04)), 2.6, 0.06), 0.8),
+                                   (0.2, note(523.25, 1.7, ((1, 1.0),), 2.4, 0.06), 0.55)), 0.3),
+        "notify-wood": (lambda: mix((0, note(392, 1.5, WOOD, 3.2, 0.02), 0.8), (0.18, note(587.33, 1.6, WOOD, 2.8, 0.02), 0.55)), 0.3),
+        "notify-piano": (lambda: mix((0, rhodes(440, 1.4, 2.6, 0.9), 0.8), (0.16, rhodes(659.25, 1.5, 2.4, 0.8), 0.55)), 0.3),
         # The end of an eye break: a fifth that swells in and fades
         "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
