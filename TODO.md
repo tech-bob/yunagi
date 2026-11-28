@@ -28,6 +28,8 @@
   both Hyprland and KDE; set by install.sh and yunagi-plasma-setup. Plan: bob takes 2–3
   style ideas from Grok as pictures, picks one; the pointers are then drawn as SVG in that
   style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
+- **An icon for Kaku** (the text editor, yunagi-edit), made in the same round as the
+  pointers: style from Grok, drawn as SVG. Until then it borrows accessories-text-editor.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
