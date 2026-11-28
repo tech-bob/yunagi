@@ -168,11 +168,18 @@ void Snap::deliver(const QString &png, bool copy, bool save)
 
     if (copy)
         QProcess::startDetached("sh", {"-c", "wl-copy --type image/png < \"$1\"", "sh", file});
-    // Utsu's own soft click (utsu/shutter.oga), else the freedesktop shutter
-    QString shutter = "/usr/local/share/utsu/shutter.oga";
+    // Utsu's own soft click (utsu/shutter.oga), the freedesktop shutter, or none: in Yunagi
+    // as chosen in Settings → Sounds (sounds.json), elsewhere the click
+    QString state = qEnvironmentVariable("XDG_STATE_HOME", QDir::homePath() + "/.local/state");
+    QFile choice(state + "/yunagi/sounds.json");
+    QString sound = choice.open(QIODevice::ReadOnly)
+        ? QJsonDocument::fromJson(choice.readAll()).object().value("screenshot").toString() : QString();
+    QString shutter = sound == "freedesktop" ? "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"
+                                             : "/usr/local/share/utsu/shutter.oga";
     if (!QFile::exists(shutter))
         shutter = "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga";
-    QProcess::startDetached("pw-play", {shutter});
+    if (sound != "off")
+        QProcess::startDetached("pw-play", {shutter});
 
     // The card in the corner, with Edit and Copy
     QStringList args{"--preview", file};
