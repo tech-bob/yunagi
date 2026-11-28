@@ -163,6 +163,12 @@ if changed yunagi-pkg; then
     [ -n "$had_rust" ] || sudo pacman -Rns --noconfirm rust
 fi
 
+# Kaku, the text editor
+if changed yunagi-edit || [ ! -x /usr/local/bin/yunagi-edit ]; then
+    say "Text editor"
+    sudo sh yunagi-edit/build.sh
+fi
+
 # Shared media in /home/delat, for you and the AI account
 if [ ! -L "$HOME/Pictures/wallpapers" ] || changed shared-media.sh home/Pictures; then
     say "Shared media in /home/delat"
