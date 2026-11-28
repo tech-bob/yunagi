@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 
-// Right-click menu for system tray items, drawn in the panel style.
+// Right-click menu for system tray items: small and rounded, like a context menu.
 Scope {
     id: root
 
@@ -18,6 +18,8 @@ Scope {
     onOpenChanged: stack = []
     onItemChanged: stack = []
 
+    function clean(text) { return text.replace(/_(?=\S)/, ""); }
+
     QsMenuOpener {
         id: opener
         menu: root.stack.length > 0 ? root.stack[root.stack.length - 1] : (root.item ? root.item.menu : null)
@@ -26,8 +28,9 @@ Scope {
     PanelWindow {
         id: win
         visible: root.open && root.item !== null
-        implicitWidth: 280
-        implicitHeight: col.implicitHeight + 16
+        // As wide as the longest entry, within reason
+        implicitWidth: Math.min(300, Math.max(180, col.widest + 12))
+        implicitHeight: col.implicitHeight + 12
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
@@ -43,7 +46,13 @@ Scope {
             right: root.screen ? Math.max(10, root.screen.width - root.anchorX - width / 2) : 10
         }
 
-        PanelBackground {}
+        Rectangle {
+            anchors.fill: parent
+            radius: Colors.r(10)
+            color: Qt.alpha(Colors.surfaceContainer, Colors.menuAlpha)
+            border.color: Colors.frame
+            border.width: Colors.frameWidth
+        }
 
         // Esc closes it, as a click beside it does
         Item {
@@ -53,16 +62,16 @@ Scope {
 
         Column {
             id: col
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 8
-            spacing: 2
+            x: 6
+            y: 6
+            width: parent.width - 12
+            property real widest: 0
 
-            DevRow {
+            // In a submenu: its name, and a click goes back
+            TrayEntry {
+                owner: col
                 visible: root.stack.length > 0
-                icon: "󰁍"
-                label: "Back"
+                label: root.stack.length > 0 ? "󰁍  " + root.clean(root.stack[root.stack.length - 1].text) : ""
                 onPicked: root.stack = root.stack.slice(0, -1)
             }
 
@@ -75,25 +84,26 @@ Scope {
                     width: col.width
                     height: modelData.isSeparator ? 9 : row.height
 
-                    Divider {
+                    Rectangle {
                         visible: entry.modelData.isSeparator
                         anchors.verticalCenter: parent.verticalCenter
+                        x: 8
+                        width: parent.width - 16
+                        height: 1
+                        color: Colors.outlineVariant
                     }
 
-                    DevRow {
+                    TrayEntry {
                         id: row
+                        owner: col
                         visible: !entry.modelData.isSeparator
-                        opacity: entry.modelData.enabled ? 1 : 0.4
-                        active: entry.modelData.buttonType !== QsMenuButtonType.None && entry.modelData.checkState === Qt.Checked
-                        icon: entry.modelData.buttonType === QsMenuButtonType.CheckBox ? (active ? "󰄲" : "󰄱")
-                            : entry.modelData.buttonType === QsMenuButtonType.RadioButton ? (active ? "󰐾" : "󰄯")
-                            : ""
-                        label: entry.modelData.text.replace(/_(?=\S)/, "")
-                        detail: entry.modelData.hasChildren ? "󰅂" : ""
+                        enabled: entry.modelData.enabled
+                        checked: entry.modelData.buttonType !== QsMenuButtonType.None && entry.modelData.checkState === Qt.Checked
+                        check: entry.modelData.buttonType !== QsMenuButtonType.None
+                        label: root.clean(entry.modelData.text)
+                        more: entry.modelData.hasChildren
                         onPicked: {
                             const e = entry.modelData;
-                            if (!e.enabled)
-                                return;
                             if (e.hasChildren) {
                                 root.stack = root.stack.concat([e]);
                                 return;
