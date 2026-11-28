@@ -22,7 +22,9 @@ cmake --build "$build" -j"$(nproc)"
 for a in $apps; do
     install -Dm755 "$build/$a/$a" "/usr/local/bin/$a"
     install -Dm644 "$a/$a.desktop" "/usr/share/applications/$a.desktop"
-    install -Dm644 "$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/$a.svg"
+    # yunagi- first: icon themes such as Papirus have their own "kaku"
+    install -Dm644 "$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"
+    rm -f "/usr/share/icons/hicolor/scalable/apps/$a.svg"
 done
 gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 
