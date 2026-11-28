@@ -27,6 +27,11 @@ cliphist
 wl-clipboard
 grim
 slurp
+# Utsu: the overlay, and text recognition in English and Swedish
+layer-shell-qt
+tesseract
+tesseract-data-eng
+tesseract-data-swe
 gpu-screen-recorder
 brightnessctl
 ddcutil

@@ -564,9 +564,9 @@ hl.window_rule({
 })
 
 
--- Omasnap draws its own overlay; Hyprland's fade would show in the capture
+-- Utsu draws its own overlay and card; Hyprland's fade would show in the capture
 hl.layer_rule({
-    match     = { namespace = "^omasnap$" },
+    match     = { namespace = "^utsu(-preview)?$" },
     no_anim   = true,
     animation = "none",
 })

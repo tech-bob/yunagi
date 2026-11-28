@@ -30,10 +30,6 @@
   style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
 - **An icon for Kaku** (the text editor, in yunagi-apps), made in the same round as the
   pointers: style from Grok, drawn as SVG. Until then it borrows accessories-text-editor.
-- **Utsu in place of Omasnap:** Utsu (yunagi-apps) is built; once bob has used it a while,
-  Super+S, Print and the rest start utsu instead of Omasnap (bin/yunagi-screenshot,
-  bin/yunagi-omasnap go), a layer rule without animation for the namespaces utsu and
-  utsu-preview, and tesseract with eng and swe data in the packages for OCR.
 - **Notifications redone:** the popups and the list (Notifications.qml) in the newer
   look of the panels and menus.
 - **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an

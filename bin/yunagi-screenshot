@@ -2,10 +2,9 @@
 # yunagi-screenshot [output|region|window|shared]
 #   output  the focused screen      region  an area        window  a window you click
 #   shared  an area, saved in /home/delat/screenshots for the AI account
-# All but shared go to the clipboard. With Omasnap installed (yunagi-omasnap), region
-# (its smart mode: drag an area, click a window or empty space for the screen), window
-# and output open it instead; shared stays here. In Plasma, Spectacle: KWin lets only it
-# capture the screen.
+# All but shared go to the clipboard. With Utsu (yunagi-apps), region is its smart mode
+# (drag an area, click a window or beside them for the screen), and window and output
+# its own; shared stays here. In Plasma, Spectacle: KWin lets only it capture the screen.
 set -e
 
 if [ "$XDG_CURRENT_DESKTOP" = KDE ]; then
@@ -21,12 +20,11 @@ if [ "$XDG_CURRENT_DESKTOP" = KDE ]; then
     esac
 fi
 
-omasnap=$HOME/.local/bin/omasnap
-if [ -x "$omasnap" ]; then
+if command -v utsu >/dev/null; then
     case "${1:-output}" in
-        region) exec "$omasnap" ;;
-        window) exec "$omasnap" --capture-window ;;
-        output) exec "$omasnap" --capture-fullscreen ;;
+        region) exec utsu ;;
+        window) exec utsu window ;;
+        output) exec utsu screen ;;
     esac
 fi
 
