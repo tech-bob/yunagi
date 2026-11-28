@@ -10,7 +10,7 @@ ApplicationWindow {
     height: 680
     visible: true
     color: Theme.page
-    title: current ? (current.modified ? "● " : "") + current.doc.name + " — Text Editor" : "Text Editor"
+    title: current ? (current.modified ? "● " : "") + current.doc.name + " — Kaku" : "Kaku"
 
     // Font for text mode, shared by all tabs; code mode uses Yunagi's monospace font
     property string family: "Noto Sans"
