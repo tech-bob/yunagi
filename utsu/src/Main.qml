@@ -1,3 +1,4 @@
+import QtCore
 import QtQuick
 import Utsu
 
@@ -69,6 +70,12 @@ Window {
     }
 
     property bool shelf: true
+
+    // The shortcut guide in the bottom left corner; ? turns it on and off, kept between runs
+    Settings {
+        id: settings
+        property bool guide: true
+    }
 
     // Every change to the marks goes through here, so it can be undone
     function commit(list) {
@@ -208,7 +215,8 @@ Window {
             } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
                 if (win.stage === 0) win.choose(win.hovered.width > 0 ? win.hovered : win.area);
                 else win.finish(true, true);
-            } else if (e.key === Qt.Key_Space && win.stage === 0) win.shelf = !win.shelf;
+            } else if (e.text === "?" || e.key === Qt.Key_F1) settings.guide = !settings.guide;
+            else if (e.key === Qt.Key_Space && win.stage === 0) win.shelf = !win.shelf;
             else if (ctrl && e.key === Qt.Key_C) win.finish(true, false);
             else if (ctrl && e.key === Qt.Key_S) win.finish(false, true);
             else if (ctrl && (e.key === Qt.Key_Y || (e.key === Qt.Key_Z && (e.modifiers & Qt.ShiftModifier)))) win.redo();
@@ -943,6 +951,93 @@ Window {
             }
         }
 
+        // Every shortcut, in the bottom left corner, as a panel
+        Item {
+            id: guide
+            visible: settings.guide && !win.busy && !win.dragging
+            readonly property var rows: win.stage === 1 ? [
+                ["V", "select and move"], ["A", "arrow"], ["R", "rectangle"], ["P", "pen"],
+                ["H", "highlighter"], ["T", "text"], ["N", "numbers"], ["X", "hide"],
+                ["1–7", "colour"], ["O", "read the text"], ["DEL", "remove the picked mark"],
+                ["2×CLICK", "write a text again"], ["CTRL Z", "undo"], ["CTRL ⇧ Z", "redo"],
+                ["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["ESC", "close"]
+            ] : [
+                ["DRAG", "an area"], ["CLICK", "a window"], ["CLICK", "beside them: the screen"],
+                ["ENTER", "what is lit"], ["SPACE", "recent on and off"], ["CLICK", "a recent one to edit"],
+                ["ESC", "close"]
+            ]
+            x: 22
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 28
+            width: 300
+            height: guideCol.implicitHeight + 28
+
+            Panel {}
+
+            Column {
+                id: guideCol
+                x: 16
+                y: 14
+                width: parent.width - 32
+                spacing: 4
+
+                Item {
+                    width: parent.width
+                    height: 22
+
+                    Text {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Shortcuts"
+                        color: Theme.text
+                        font.family: Theme.mono
+                        font.pixelSize: 14
+                        font.weight: Font.Bold
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "? HIDES"
+                        color: Theme.textDim
+                        font.family: Theme.mono
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                        font.letterSpacing: 1.2
+                    }
+                }
+
+                Rectangle { width: parent.width; height: 1; color: Theme.outlineVariant }
+
+                Item { width: 1; height: 2 }
+
+                Repeater {
+                    model: guide.rows
+                    Row {
+                        required property var modelData
+                        spacing: 10
+
+                        Text {
+                            width: 74
+                            text: parent.modelData[0]
+                            color: Theme.primary
+                            font.family: Theme.mono
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                            font.letterSpacing: 1.2
+                        }
+
+                        Text {
+                            text: parent.modelData[1]
+                            color: Theme.textDim
+                            font.family: Theme.mono
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+            }
+        }
+
         // What to do, at the bottom: keys in the accent, as in the panels
         Item {
             visible: !win.busy
@@ -960,10 +1055,10 @@ Window {
                 spacing: 18
 
                 Repeater {
-                    model: win.stage === 1 ? [["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["ESC", "close"]]
+                    model: win.stage === 1 ? [["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["?", "shortcuts"], ["ESC", "close"]]
                         : Snap.mode === "window" ? [["CLICK", "a window"], ["ESC", "close"]]
                         : Snap.mode === "region" ? [["DRAG", "an area"], ["ESC", "close"]]
-                        : [["DRAG", "an area"], ["CLICK", "a window, or beside them for the screen"], ["SPACE", "recent"], ["ESC", "close"]]
+                        : [["DRAG", "an area"], ["CLICK", "a window, or beside them for the screen"], ["?", "shortcuts"], ["ESC", "close"]]
                     Row {
                         required property var modelData
                         spacing: 7
