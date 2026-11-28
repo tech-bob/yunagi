@@ -65,6 +65,12 @@ Window {
     function choose(r) {
         if (r.width < 2 || r.height < 2)
             return;
+        if (Snap.mode === "text") {
+            // Read as text: the overlay goes, Utsu quits once the text is copied
+            win.visible = false;
+            Snap.readPart(r);
+            return;
+        }
         Snap.take(r);
         Qt.quit();
     }
@@ -888,7 +894,7 @@ Window {
         // The last screenshots on the right: a tilted stack that fans out under the pointer
         Item {
             id: recents
-            visible: win.stage === 0 && win.shelf && Snap.recents.length > 0 && !win.dragging
+            visible: win.stage === 0 && win.shelf && Snap.recents.length > 0 && !win.dragging && Snap.mode !== "text"
             readonly property bool open: shelfHover.hovered
             width: 190
             height: open ? 24 + Snap.recents.length * 118 : 154
@@ -961,6 +967,8 @@ Window {
                 ["1–7", "colour"], ["O", "read the text"], ["DEL", "remove the picked mark"],
                 ["2×CLICK", "write a text again"], ["CTRL Z", "undo"], ["CTRL ⇧ Z", "redo"],
                 ["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["ESC", "close"]
+            ] : Snap.mode === "text" ? [
+                ["DRAG", "over the text"], ["CLICK", "a window"], ["", "read and copied as text"], ["ESC", "close"]
             ] : [
                 ["DRAG", "an area"], ["CLICK", "a window"], ["CLICK", "beside them: the screen"],
                 ["ENTER", "what is lit"], ["SPACE", "recent on and off"], ["CLICK", "a recent one to edit"],

@@ -10,6 +10,7 @@
 // utsu [smart|region|window|screen] | --file IMAGE
 //   smart   drag an area, click a window, or click empty space for the screen (default)
 //   region  an area; window  a window you click; screen  the whole screen at once
+//   text    an area or a window read as text, straight to the clipboard
 //   --file  an image already saved, to mark up
 //   --preview IMAGE  the card in the corner after a screenshot (started by utsu itself)
 int main(int argc, char *argv[])
@@ -30,7 +31,7 @@ int main(int argc, char *argv[])
             mode = "preview", file = args[++i];
         else if (a == "--copied")
             copied = true;
-        else if (QStringList{"smart", "region", "window", "screen"}.contains(a.mid(a.startsWith("--") ? 2 : 0)))
+        else if (QStringList{"smart", "region", "window", "screen", "text"}.contains(a.mid(a.startsWith("--") ? 2 : 0)))
             mode = a.mid(a.startsWith("--") ? 2 : 0);
     }
 

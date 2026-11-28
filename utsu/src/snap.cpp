@@ -135,6 +135,24 @@ void Snap::take(const QRect &part)
     deliver(out, true, true);
 }
 
+void Snap::readPart(const QRect &part)
+{
+    QImage img(m_shotPath);
+    QRect px(qRound(part.x() * m_scale), qRound(part.y() * m_scale),
+             qRound(part.width() * m_scale), qRound(part.height() * m_scale));
+    QString out = scratch("text.png");
+    img.copy(px.intersected(img.rect())).save(out);
+    connect(this, &Snap::ocrDone, this, [](const QString &text, const QString &error) {
+        QString title = !error.isEmpty() ? "Could not read the text" : text.isEmpty() ? "No text found" : "Text copied";
+        QString body = !error.isEmpty() && error.contains("not installed")
+            ? "Needs tesseract: sudo pacman -S tesseract tesseract-data-eng tesseract-data-swe"
+            : !error.isEmpty() ? error : text.left(300);
+        QProcess::startDetached("notify-send", {"-a", "Utsu", "-i", "edit-paste", title, body});
+        QCoreApplication::quit();
+    });
+    ocr(out);
+}
+
 void Snap::deliver(const QString &png, bool copy, bool save)
 {
     // A file of its own, so a later shot does not overwrite what the notice opens
@@ -192,11 +210,8 @@ void Snap::ocr(const QString &png)
 
 void Snap::copyText(const QString &text)
 {
-    auto *p = new QProcess(this);
-    connect(p, &QProcess::finished, p, &QObject::deleteLater);
-    p->start("wl-copy", {});
-    p->write(text.toUtf8());
-    p->closeWriteChannel();
+    // Detached, so the clipboard stays when Utsu quits
+    QProcess::startDetached("sh", {"-c", "printf %s \"$1\" | wl-copy", "sh", text});
 }
 
 void Snap::copyImage(const QString &file)

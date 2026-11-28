@@ -49,6 +49,8 @@ public:
     Q_INVOKABLE QString scratch(const QString &name) const;
     // A part of the screen as it was, straight to the clipboard and the folder
     Q_INVOKABLE void take(const QRect &part);
+    // A part read as text, to the clipboard with a notice; quits when done
+    Q_INVOKABLE void readPart(const QRect &part);
     // The rendered result: to the clipboard and/or ~/Pictures/Screenshots, with a sound and the card
     Q_INVOKABLE void deliver(const QString &png, bool copy, bool save);
     // For the card and the recents
