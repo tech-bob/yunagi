@@ -260,7 +260,8 @@ gs="gsettings"
 [ "$chroot" = yes ] && gs="dbus-run-session gsettings"
 as_user $gs set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 as_user $gs set org.gnome.desktop.interface color-scheme prefer-dark
-as_user $gs set org.gnome.desktop.interface icon-theme Papirus-Dark
+as_user "$share/bin/yunagi-icon-colors" || true
+as_user $gs set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark
 as_user $gs set org.gnome.desktop.interface cursor-theme Yunagi
 
 [ "$config_only" = yes ] && echo "Done." || echo "Done. Reboot to log in."

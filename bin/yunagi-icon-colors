@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""yunagi-icon-colors: icons in the theme's colours, run by yunagi-theme.
+
+- Folders: ~/.local/share/icons/Yunagi-Papirus-Dark, Papirus-Dark with the folder colour
+  closest to the theme's accent (Papirus has 26; the same as papirus-folders does, but
+  for this account and without touching /usr).
+- Kaku, Kazu and Utsu: drawn in the theme's mark colours by yunagi-apps' icons.py into
+  ~/.local/share/icons/hicolor, over the ones in /usr.
+"""
+import colorsys
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
+ICONS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "icons"
+PAPIRUS = Path("/usr/share/icons/Papirus")
+THEME = "Yunagi-Papirus-Dark"
+
+
+def accent():
+    try:
+        return json.loads((STATE / "colors.json").read_text())["primary"]
+    except (OSError, ValueError, KeyError):
+        return "#52d5ff"
+
+
+def hls(hexa):
+    h = hexa.lstrip("#")
+    return colorsys.rgb_to_hls(*(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)))
+
+
+def colours():
+    """Papirus' folder colours and the main colour of each."""
+    out = {}
+    for f in (PAPIRUS / "48x48/places").glob("folder-*-documents.svg"):
+        name = f.name[len("folder-"):-len("-documents.svg")]
+        folder = PAPIRUS / f"48x48/places/folder-{name}.svg"
+        if folder.exists():
+            fills = re.findall(r"fill:(#[0-9a-fA-F]{6})", folder.read_text())
+            # Back, paper, front: the front is the folder's colour
+            if len(fills) >= 3:
+                out[name] = fills[2]
+    return out
+
+
+def closest(target, options):
+    th, tl, ts = hls(target)
+    def distance(item):
+        h, l, s = hls(item[1])
+        if ts < 0.15:  # a grey accent wants a grey folder
+            return abs(s - ts) * 4 + abs(l - tl)
+        dh = min(abs(h - th), 1 - abs(h - th))
+        return dh * 4 + abs(s - ts) + abs(l - tl) * 0.5 + (2 if s < 0.15 else 0)
+    return min(options.items(), key=distance)[0]
+
+
+def folders(colour):
+    """A small theme over Papirus-Dark: only the folder links, pointed at one colour."""
+    theme = ICONS / THEME
+    dirs = []
+    for places in sorted(PAPIRUS.glob("*/places")):
+        size = places.parent.name
+        mine = theme / size / "places"
+        if mine.exists():
+            for old in mine.iterdir():
+                old.unlink()
+        for link in places.iterdir():
+            if not link.is_symlink():
+                continue
+            target = os.readlink(link)
+            if "-blue" not in target:
+                continue
+            coloured = places / target.replace("-blue", f"-{colour}", 1)
+            if coloured.exists():
+                mine.mkdir(parents=True, exist_ok=True)
+                (mine / link.name).symlink_to(coloured)
+        if mine.exists():
+            dirs.append(size)
+    # The sections of Papirus' index for the folders we have
+    index = (PAPIRUS / "index.theme").read_text()
+    sections = []
+    for size in dirs:
+        m = re.search(rf"^\[{re.escape(size)}/places\]\n(?:[^\[\n].*\n?)*", index, re.M)
+        if m:
+            sections.append(m.group(0).strip())
+    (theme / "index.theme").write_text(
+        "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
+        "Inherits=Papirus-Dark,breeze-dark,hicolor\n"
+        f"Directories={','.join(d + '/places' for d in dirs)}\n\n" + "\n\n".join(sections) + "\n")
+
+
+def apps():
+    script = HOME / ".local/share/yunagi-apps/common/icons.py"
+    if script.exists():
+        subprocess.run(["python3", str(script), "--colors", str(STATE / "colors.json"),
+                        "--out", str(ICONS / "hicolor/scalable/apps")], check=False)
+
+
+def main():
+    if PAPIRUS.exists():
+        folders(closest(accent(), colours()))
+    apps()
+    # Newer files than the caches: the theme dirs are touched so lookups see them
+    for d in (ICONS / THEME, ICONS / "hicolor"):
+        if d.exists():
+            os.utime(d)
+
+
+if __name__ == "__main__":
+    main()
