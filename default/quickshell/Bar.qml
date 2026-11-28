@@ -183,6 +183,8 @@ Scope {
     IpcHandler {
         target: "brightness"
         function up(): void {
+            if (brightness.hasBacklight && brightness.backlightPct + 2 >= 100)
+                root.maxSound();
             brightness.key(true);
         }
         function down(): void {
@@ -194,6 +196,31 @@ Scope {
         function center(): void {
             root.togglePanel("brightness", null, true);
         }
+    }
+
+    // The volume key: wpctl says nothing at 100 %, so the key comes here to sound at the top
+    IpcHandler {
+        target: "volume"
+        function up(): void {
+            if (audio.volPct + 2 >= 100)
+                root.maxSound();
+            if (audio.volPct >= 100)
+                osd.volume(audio.volPct, audio.volMuted);
+            else
+                Quickshell.execDetached(["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "2%+"]);
+        }
+    }
+
+    // A bell when volume or brightness reaches the top, at most about twice a second
+    function maxSound() {
+        if (maxSoundGap.running)
+            return;
+        maxSoundGap.start();
+        Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/bell.oga"]);
+    }
+    Timer {
+        id: maxSoundGap
+        interval: 450
     }
 
     IpcHandler {
@@ -361,6 +388,7 @@ Scope {
                                 { id: "rec", icon: "󰻂", tip: "Screen recording" },
                                 { id: "night", icon: "󰖔", tip: "Night light" },
                                 { id: "dnd", icon: "󰂛", tip: "Silence notifications" },
+                                { id: "eyes", icon: "\u{f0208}", tip: "Eye breaks: 20 seconds far away every 20 minutes" },
                                 { id: "remind", icon: "󰀠", tip: "Reminders" },
                                 // Next to the clock
                                 { id: "awake", icon: "󰅶", tip: "Stay awake" }
@@ -373,6 +401,7 @@ Scope {
                                     : modelData.id === "awake" ? root.stayAwake
                                     : modelData.id === "night" ? root.night
                                     : modelData.id === "dnd" ? root.dnd
+                                    : modelData.id === "eyes" ? eyes.enabled
                                     : reminders.count > 0 || root.activePanel === "reminder"
                                 // Hidden ones are not clickable: shown on hover, or while on
                                 readonly property bool shown: active || togHover.hovered
@@ -393,8 +422,8 @@ Scope {
                                     anchor.item: togIcon
                                     anchor.edges: Edges.Bottom
                                     anchor.gravity: Edges.Bottom
-                                    implicitWidth: tipText.implicitWidth + 24
-                                    implicitHeight: tipText.implicitHeight + 14 + 12
+                                    implicitWidth: tipText.implicitWidth + 32
+                                    implicitHeight: tipText.implicitHeight + 20 + 12
                                     color: "transparent"
                                     mask: Region {}
 
@@ -412,10 +441,13 @@ Scope {
                                         Text {
                                             id: tipText
                                             anchors.centerIn: parent
-                                            text: togIcon.modelData.id === "rec" && capture.recording ? "Stop recording" : togIcon.modelData.tip
+                                            text: togIcon.modelData.id === "rec" && capture.recording ? "Stop recording"
+                                                : togIcon.modelData.id === "eyes" && eyes.enabled
+                                                    ? (eyes.paused ? "Eye break: paused" : "Eye break in " + eyes.minutesLeft + " min")
+                                                : togIcon.modelData.tip
                                             color: Colors.text
                                             font.family: Colors.mono
-                                            font.pixelSize: 13
+                                            font.pixelSize: 15
                                             font.weight: Font.DemiBold
                                         }
                                     }
@@ -435,6 +467,8 @@ Scope {
                                             root.nightToggle();
                                         else if (id === "dnd")
                                             root.dnd = !root.dnd;
+                                        else if (id === "eyes")
+                                            eyes.toggle();
                                         else if (id === "rec")
                                             root.toggleRecording(bar.screen);
                                         else
@@ -758,6 +792,11 @@ Scope {
     }
 
     // Notifications.qml owns the server and popups; the bar controls Do Not Disturb.
+    EyeBreak {
+        id: eyes
+        dnd: root.dnd
+    }
+
     Notifications {
         dnd: root.dnd
         mainScreen: brightness.mainName

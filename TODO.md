@@ -35,10 +35,12 @@
 - **Our own screenshot tool**, so Yunagi does not build on Omasnap (bin/yunagi-omasnap,
   bin/yunagi-screenshot): very close to Omasnap in what it does and how it feels
   (region, window, full screen, annotate, OCR, a notice with Open and Edit), but ours.
-- **Eye breaks (20-20-20):** every 20 minutes, a reminder to look at something far away
-  for 20 seconds. Turned on and off in the menu or the bar; a calm notice or overlay that
-  counts down the 20 seconds; the clock pauses while idle or locked, during fullscreen
-  (games, video) and with do not disturb. Could build on yunagi-reminder and hypridle.
+- **Notifications redone:** the popups and the list (Notifications.qml) in the newer
+  look of the panels and menus.
+- **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an
+  eye break, screenshot, plugged in, volume) instead of the freedesktop theme, with a
+  setting to turn them off. Today: camera-shutter for screenshots; bell at the end of an eye break and when
+  volume or brightness reaches the top.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe

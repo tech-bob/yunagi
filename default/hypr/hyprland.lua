@@ -377,7 +377,7 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { description = "Resi
 hl.bind(mainMod .. " + ALT + mouse:272", hl.dsp.window.resize(), { description = "Resize window (drag, touchpad)", mouse = true })  -- touchpad
 
 -- Laptop multimedia keys → wpctl/brightnessctl (OSD drawn by Quickshell)
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 2%+"), { description = "Volume up", locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("qs ipc call volume up"),                          { description = "Volume up", locked = true, repeating = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"),        { description = "Volume down", locked = true, repeating = true })
 hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { description = "Mute", locked = true })
 hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),     { description = "Mute microphone", locked = true })

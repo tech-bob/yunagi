@@ -24,6 +24,7 @@ plymouth
 gnome-keyring
 pipewire
 pipewire-pulse
+sound-theme-freedesktop
 wireplumber
 networkmanager
 wireless-regdb
