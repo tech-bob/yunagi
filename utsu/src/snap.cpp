@@ -73,9 +73,10 @@ bool Snap::prepare(const QString &mode, const QString &file)
         return true;
     }
 
-    m_shotPath = m_dir + "/shot.png";
+    // Uncompressed: grim takes about 20 ms for a PPM, against 230 for a PNG
+    m_shotPath = m_dir + "/shot.ppm";
     QFile::remove(m_shotPath);
-    if (QProcess::execute("grim", {"-o", m_monitor, m_shotPath}) != 0 || !QFile::exists(m_shotPath))
+    if (QProcess::execute("grim", {"-t", "ppm", "-o", m_monitor, m_shotPath}) != 0 || !QFile::exists(m_shotPath))
         return false;
     m_shotRect = QRect(QPoint(0, 0), logical);
     m_scale = monScale;
