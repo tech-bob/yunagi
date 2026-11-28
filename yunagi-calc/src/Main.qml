@@ -27,7 +27,7 @@ ApplicationWindow {
         else if (label === ".") calc.point();
         else if (["+", "−", "×", "÷", "^"].includes(label)) calc.op(label);
         else if (label === "=") calc.equals();
-        else if (label === "C") calc.clear();
+        else if (label === "AC") calc.clear();
         else if (label === "⌫") calc.backspace();
         else if (label === "±") calc.sign();
         else if (label === "%") calc.percent();
@@ -61,14 +61,14 @@ ApplicationWindow {
                 label = win.numpad[event.key];
             else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) label = "=";
             else if (event.key === Qt.Key_Backspace) label = "⌫";
-            else if (event.key === Qt.Key_Escape) label = "C";
+            else if (event.key === Qt.Key_Escape) label = "AC";
             // By key as well as by character: dead keys (^ on a Swedish keyboard) and some
             // layouts send no character
             else if (win.byKey[event.key] !== undefined) label = win.byKey[event.key];
             else {
                 const t = event.text;
                 const map = { "+": "+", "-": "−", "*": "×", "x": "×", "X": "×", "/": "÷", "^": "^",
-                              "%": "%", "=": "=", ".": ".", ",": ".", "c": "C", "C": "C", "s": "±", "S": "±" };
+                              "%": "%", "=": "=", ".": ".", ",": ".", "c": "AC", "C": "AC", "s": "±", "S": "±" };
                 if (/^[0-9]$/.test(t)) label = t;
                 else if (map[t] !== undefined) label = map[t];
             }
@@ -81,8 +81,8 @@ ApplicationWindow {
 
         ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 14
-            spacing: 10
+            anchors.margins: 20
+            spacing: 16
 
             // The sum so far, and the number
             Item {
@@ -101,7 +101,7 @@ ApplicationWindow {
                     text: calc.expression
                     color: Theme.textDim
                     font.family: Theme.mono
-                    font.pixelSize: 17
+                    font.pixelSize: 16
                 }
 
                 Text {
@@ -119,21 +119,28 @@ ApplicationWindow {
                     text: calc.display
                     color: calc.failed ? Theme.primary : Theme.text
                     font.family: Theme.mono
-                    font.pixelSize: calc.failed ? 26 : 56
+                    font.pixelSize: calc.failed ? 26 : 64
                     font.weight: Font.Light
                 }
             }
 
+            // A thin line between the number and the keys
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.outlineVariant
+            }
+
             GridLayout {
                 Layout.fillWidth: true
-                Layout.preferredHeight: win.height * 0.66
+                Layout.preferredHeight: win.height * 0.62
                 columns: 4
-                rowSpacing: 8
-                columnSpacing: 8
+                rowSpacing: 12
+                columnSpacing: 12
 
                 Repeater {
                     model: [
-                        ["C", "fn"], ["±", "fn"], ["%", "fn"], ["÷", "op"],
+                        ["AC", "fn"], ["±", "fn"], ["%", "fn"], ["÷", "op"],
                         ["7", "num"], ["8", "num"], ["9", "num"], ["×", "op"],
                         ["4", "num"], ["5", "num"], ["6", "num"], ["−", "op"],
                         ["1", "num"], ["2", "num"], ["3", "num"], ["+", "op"],
