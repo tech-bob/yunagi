@@ -227,7 +227,7 @@ for f in "$share"/bin/yunagi-*; do
     [ -e "$HOME/.local/bin/${f##*/}" ] || ln -sfn "$f" "$HOME/.local/bin/${f##*/}"
 done
 
-# Folders and Yunagi's own app icons in the theme's colours
+# Folders in the theme's colour
 "$share/bin/yunagi-icon-colors" || true
 [ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Papirus-Dark'" ] \
     && gsettings set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark

@@ -260,7 +260,7 @@ def set_theme(name):
         btop(c)
     write(STATE / "theme", name + "\n")
     subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
-    # Folders and Yunagi's own app icons in the new colours
+    # Folders in the new colour
     subprocess.run([os.path.join(os.path.dirname(os.path.realpath(__file__)), "yunagi-icon-colors")], check=False)
 
 

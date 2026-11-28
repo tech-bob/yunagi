@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""yunagi-icon-colors: icons in the theme's colours, run by yunagi-theme.
+"""yunagi-icon-colors: folders in the theme's colour, run by yunagi-theme.
 
-- Folders: ~/.local/share/icons/Yunagi-Papirus-Dark, Papirus-Dark with the folder colour
-  closest to the theme's accent (Papirus has 26; the same as papirus-folders does, but
-  for this account and without touching /usr).
-- Kaku, Kazu and Utsu: drawn in the theme's mark colours by yunagi-apps' icons.py into
-  ~/.local/share/icons/hicolor, over the ones in /usr.
+~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folder colour closest
+to the theme's accent (Papirus has 26; the same as papirus-folders does, but for this
+account and without touching /usr).
 """
 import colorsys
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 
 HOME = Path.home()
@@ -93,21 +90,12 @@ def folders(colour):
         f"Directories={','.join(d + '/places' for d in dirs)}\n\n" + "\n\n".join(sections) + "\n")
 
 
-def apps():
-    script = HOME / ".local/share/yunagi-apps/common/icons.py"
-    if script.exists():
-        subprocess.run(["python3", str(script), "--colors", str(STATE / "colors.json"),
-                        "--out", str(ICONS / "hicolor/scalable/apps")], check=False)
-
-
 def main():
     if PAPIRUS.exists():
         folders(closest(accent(), colours()))
-    apps()
-    # Newer files than the caches: the theme dirs are touched so lookups see them
-    for d in (ICONS / THEME, ICONS / "hicolor"):
-        if d.exists():
-            os.utime(d)
+    # Newer than any cache, so lookups see the change
+    if (ICONS / THEME).exists():
+        os.utime(ICONS / THEME)
 
 
 if __name__ == "__main__":
