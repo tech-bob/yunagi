@@ -8,7 +8,6 @@
   the ISO and write it to disk, instead of installing packages one by one
   (Omarchy installs in under a minute this way). This also makes every ISO
   offline.
-- **UEFI boot menu** of the ISO in Yunagi's look.
 - **Installer, look and disk step** (bob 2026-11-27, from Omarchy's installer): the whole
   installer in Yunagi's rainbow colours, a big pixel-style YUNAGI wordmark on top as
   Omarchy's, and not a plain black background (Omarchy's has a coloured one). Disk step
@@ -28,8 +27,9 @@
   both Hyprland and KDE; set by install.sh and yunagi-plasma-setup. Plan: bob takes 2–3
   style ideas from Grok as pictures, picks one; the pointers are then drawn as SVG in that
   style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
-- **An icon for Kaku** (the text editor, in yunagi-apps), made in the same round as the
-  pointers: style from Grok, drawn as SVG. Until then it borrows accessories-text-editor.
+- **Icons for Kaku, Kazu and Utsu** (yunagi-apps), made in the same round as the
+  pointers: style from Grok, drawn as SVG. Until then they borrow accessories-text-editor,
+  accessories-calculator and applets-screenshooter.
 - **Notifications redone:** the popups and the list (Notifications.qml) in the newer
   look of the panels and menus.
 - **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an
@@ -40,6 +40,7 @@
 
 # Later, maybe
 
+- **UEFI boot menu** of the ISO in Yunagi's look; probably not our own.
 - **Network tool:** our own, in Yunagi's look, for what the network panel does not
   do (VLAN, bridges, saved connections). Until then the panel has IPv4 and DNS of
   the current connection, and More settings… opens nm-connection-editor.
