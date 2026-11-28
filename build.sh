@@ -27,6 +27,7 @@ for a in $apps; do
     rm -f "/usr/share/icons/hicolor/scalable/apps/$a.svg"
 done
 gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+case " $apps " in *" utsu "*) install -Dm644 utsu/shutter.oga /usr/local/share/utsu/shutter.oga ;; esac
 
 # The names they had inside Yunagi
 rm -f /usr/local/bin/yunagi-edit /usr/local/bin/yunagi-calc \

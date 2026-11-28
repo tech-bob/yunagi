@@ -168,7 +168,11 @@ void Snap::deliver(const QString &png, bool copy, bool save)
 
     if (copy)
         QProcess::startDetached("sh", {"-c", "wl-copy --type image/png < \"$1\"", "sh", file});
-    QProcess::startDetached("pw-play", {"/usr/share/sounds/freedesktop/stereo/camera-shutter.oga"});
+    // Utsu's own soft click (utsu/shutter.oga), else the freedesktop shutter
+    QString shutter = "/usr/local/share/utsu/shutter.oga";
+    if (!QFile::exists(shutter))
+        shutter = "/usr/share/sounds/freedesktop/stereo/camera-shutter.oga";
+    QProcess::startDetached("pw-play", {shutter});
 
     // The card in the corner, with Edit and Copy
     QStringList args{"--preview", file};
