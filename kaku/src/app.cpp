@@ -18,7 +18,7 @@ QString App::socketPath()
     QString dir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (dir.isEmpty())
         dir = QDir::tempPath();
-    return dir + QStringLiteral("/yunagi-edit-%1.sock").arg(getuid());
+    return dir + QStringLiteral("/kaku-%1.sock").arg(getuid());
 }
 
 bool App::handOver() const
@@ -60,5 +60,5 @@ void App::listen()
 void App::focusWindow() const
 {
     if (!qEnvironmentVariableIsEmpty("HYPRLAND_INSTANCE_SIGNATURE"))
-        QProcess::startDetached("hyprctl", {"dispatch", "hl.dsp.focus({window='class:yunagi-edit'})"});
+        QProcess::startDetached("hyprctl", {"dispatch", "hl.dsp.focus({window='class:kaku'})"});
 }

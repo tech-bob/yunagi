@@ -26,7 +26,7 @@ Theme::Theme(QObject *parent) : QObject(parent)
 
 void Theme::load()
 {
-    for (const char *name : {"", "/colors.json", "/font", "/style"}) {
+    for (const char *name : {"", "/colors.json", "/font", "/style", "/panel-transparency"}) {
         QString p = m_dir + name;
         if (QFile::exists(p) && !m_watcher.files().contains(p) && !m_watcher.directories().contains(p))
             m_watcher.addPath(p);
@@ -57,5 +57,7 @@ void Theme::load()
     if (m_mono.isEmpty())
         m_mono = "Hack Nerd Font";
     m_square = readLine(m_dir + "/style") == "square";
+    const QString level = readLine(m_dir + "/panel-transparency");
+    m_panelAlpha = level == "off" ? 1 : level == "medium" ? 0.85 : level == "strong" ? 0.75 : 0.94;
     emit changed();
 }

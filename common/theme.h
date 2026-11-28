@@ -4,7 +4,8 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
-// Yunagi's colours, monospace font and style from ~/.local/state/yunagi, followed live
+// Yunagi's colours, monospace font and style from ~/.local/state/yunagi, followed live.
+// Without Yunagi the files are missing and the apps keep Yunagi's dark defaults.
 class Theme : public QObject {
     Q_OBJECT
     QML_ELEMENT
@@ -23,6 +24,8 @@ class Theme : public QObject {
     Q_PROPERTY(QColor page MEMBER m_page NOTIFY changed)
     Q_PROPERTY(QString mono MEMBER m_mono NOTIFY changed)
     Q_PROPERTY(bool square MEMBER m_square NOTIFY changed)
+    // How solid panels are, from Settings → Panels & menus (as the shell's Colors.panelAlpha)
+    Q_PROPERTY(qreal panelAlpha MEMBER m_panelAlpha NOTIFY changed)
 
 public:
     explicit Theme(QObject *parent = nullptr);
@@ -39,4 +42,5 @@ private:
         m_outlineVariant, m_page;
     QString m_mono;
     bool m_square = false;
+    qreal m_panelAlpha = 0.94;
 };

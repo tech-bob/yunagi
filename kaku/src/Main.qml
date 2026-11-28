@@ -40,7 +40,7 @@ ApplicationWindow {
             current.code = false;
     }
 
-    // Remembered between runs, in ~/.config/yunagi/yunagi-edit.conf
+    // Remembered between runs, in ~/.config/kaku/kaku.conf
     Settings {
         property alias family: win.family
         property alias textLines: win.textLines
@@ -86,7 +86,7 @@ ApplicationWindow {
         stack.currentIndex = i;
         if (path)
             editorAt(i).load(path);
-        Qt.callLater(() => editorAt(i) && editorAt(i).focus());
+        Qt.callLater(() => editorAt(i) && editorAt(i).takeFocus());
         return i;
     }
 
@@ -144,7 +144,7 @@ ApplicationWindow {
             return;
         }
         stack.currentIndex = Math.min(i, tabs.count - 1);
-        current.focus();
+        current.takeFocus();
         if (quitting)
             Qt.callLater(win.close);
     }
@@ -190,7 +190,7 @@ ApplicationWindow {
         if (tabs.count === 0)
             newTab();
         ready = true;
-        current.focus();
+        current.takeFocus();
     }
     property bool ready: false
 
@@ -324,7 +324,7 @@ ApplicationWindow {
         modal: true
         padding: 22
         closePolicy: Popup.CloseOnEscape
-        onClosed: { win.asking = -1; if (win.current) win.current.focus(); }
+        onClosed: { win.asking = -1; if (win.current) win.current.takeFocus(); }
         background: Rectangle {
             color: Theme.surfaceContainerHigh
             radius: Theme.square ? 0 : 18
@@ -415,7 +415,7 @@ ApplicationWindow {
                 Behavior on color { ColorAnimation { duration: 120 } }
 
                 HoverHandler { id: hover }
-                TapHandler { onTapped: { stack.currentIndex = tab.index; win.current.focus(); } }
+                TapHandler { onTapped: { stack.currentIndex = tab.index; win.current.takeFocus(); } }
                 TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: win.closeTab(tab.index) }
 
                 Text {
@@ -504,7 +504,7 @@ ApplicationWindow {
             Layout.topMargin: 8
             area: win.current ? win.current.area : null
             doc: win.current ? win.current.doc : null
-            onDone: win.current.focus()
+            onDone: win.current.takeFocus()
         }
 
         // Footer: errors, counts and the switches
@@ -553,7 +553,7 @@ ApplicationWindow {
                     x: 0
                     y: -height - 8
                     padding: 6
-                    onClosed: if (win.current) win.current.focus()
+                    onClosed: if (win.current) win.current.takeFocus()
                     background: Rectangle {
                         color: Theme.surfaceContainerHigh
                         radius: Theme.square ? 0 : 14
@@ -678,7 +678,7 @@ ApplicationWindow {
                     x: gear.width - width
                     y: -height - 8
                     padding: 6
-                    onClosed: if (win.current) win.current.focus()
+                    onClosed: if (win.current) win.current.takeFocus()
                     background: Rectangle {
                         color: Theme.surfaceContainerHigh
                         radius: Theme.square ? 0 : 14

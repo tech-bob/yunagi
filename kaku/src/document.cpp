@@ -222,7 +222,7 @@ void Document::checkDisk()
 QString Document::recoveryDir()
 {
     return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
-        + "/yunagi/edit-recovery";
+        + "/kaku/recovery";
 }
 
 void Document::keep(const QString &text)

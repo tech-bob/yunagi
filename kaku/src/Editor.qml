@@ -83,7 +83,7 @@ Item {
     }
 
     // An empty page waits without a cursor, so "Start writing" shows; typing still lands in it
-    function focus() {
+    function takeFocus() {
         if (blank && !code)
             editor.forceActiveFocus();
         else
