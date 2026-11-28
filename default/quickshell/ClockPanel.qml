@@ -121,8 +121,9 @@ Scope {
             elapsed = before + (running ? Date.now() - since : 0);
         }
     }
+    // Tenths while the panel shows them; the bar needs only whole seconds
     Timer {
-        interval: 50
+        interval: root.open ? 50 : 1000
         running: stopwatch.running
         repeat: true
         onTriggered: stopwatch.tick()
