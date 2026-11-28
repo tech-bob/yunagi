@@ -18,4 +18,4 @@
     <stop offset="0" stop-color="#1b1e22"/>
     <stop offset="1" stop-color="#131518"/>
   </linearGradient>
-</defs><rect x="6" y="6" width="116" height="116" rx="28" fill="url(#tile)" stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/><g transform="translate(64 64) scale(0.82) translate(-64 -64)" fill="none" stroke="url(#edge)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 48 a6 6 0 0 1 6 -6 H44 L50 33 H78 L84 42 H96 a6 6 0 0 1 6 6 V92 a6 6 0 0 1 -6 6 H32 a6 6 0 0 1 -6 -6 Z"/><path d="M32 37 H40"/><circle cx="64" cy="70" r="16" stroke="url(#g)"/><circle cx="64" cy="70" r="6" stroke="url(#g)"/></g></svg>
+</defs><rect x="6" y="6" width="116" height="116" rx="28" fill="url(#tile)" stroke="#ffffff" stroke-opacity="0.10" stroke-width="2"/><g transform="translate(64 64) scale(0.82) translate(-64 -64)" fill="none" stroke="url(#edge)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 44 V36 a6 6 0 0 1 6 -6 H44 M84 30 H92 a6 6 0 0 1 6 6 V44 M98 84 V92 a6 6 0 0 1 -6 6 H84 M44 98 H36 a6 6 0 0 1 -6 -6 V84"/><rect x="46" y="48" width="36" height="32" rx="3" stroke="url(#g)" stroke-dasharray="6 6"/></g></svg>
