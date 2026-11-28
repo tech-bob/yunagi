@@ -69,7 +69,9 @@ ApplicationWindow {
         session = JSON.stringify({ paths: paths, front: front });
     }
 
-    readonly property Editor current: editors.itemAt(stack.currentIndex)
+    // itemAt() does not notify, so tabs being created or removed count as a change too
+    property int tabItems: 0
+    readonly property Editor current: tabItems >= 0 ? editors.itemAt(stack.currentIndex) : null
     // Closing the window closes the tabs one by one, asking about each unsaved one
     property bool quitting: false
     property int asking: -1
@@ -471,6 +473,8 @@ ApplicationWindow {
             Repeater {
                 id: editors
                 model: tabs
+                onItemAdded: win.tabItems++
+                onItemRemoved: win.tabItems++
                 Editor {
                     required property int index
                     family: win.family
