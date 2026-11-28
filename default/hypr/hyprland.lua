@@ -525,7 +525,7 @@ hl.window_rule({
 hl.window_rule({
     name   = "file-dialog",
     match  = {
-        class = "(firefox|brave-browser|org.gnome.Nautilus|org.gnome.TextEditor)",
+        class = "(firefox|brave-browser|org.gnome.Nautilus)",
         title = "^(Open.*Files?|Open [Ff]older.*|Save.*Files?|Save.*As|Save|All Files|.*wants to (open|save).*|[Cc]hoose.*|Öppna.*|Spara.*|Välj.*)$",
     },
     float  = true,

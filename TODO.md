@@ -30,6 +30,11 @@
   style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
 - **An icon for Kaku** (the text editor, yunagi-edit), made in the same round as the
   pointers: style from Grok, drawn as SVG. Until then it borrows accessories-text-editor.
+- **Our own calculator**, C++ and Qt Quick like Kaku, in place of borrowing Omarchy's
+  omacalc: a floating window at a fixed size, Yunagi's theme.
+- **Our own screenshot tool**, so Yunagi does not build on Omasnap (bin/yunagi-omasnap,
+  bin/yunagi-screenshot): very close to Omasnap in what it does and how it feels
+  (region, window, full screen, annotate, OCR, a notice with Open and Edit), but ours.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
