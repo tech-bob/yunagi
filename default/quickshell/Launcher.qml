@@ -18,6 +18,8 @@ Scope {
     FileView {
         id: sizeFile
         path: Quickshell.env("HOME") + "/.local/state/yunagi/menu-size"
+        // Missing until a size is chosen in Settings
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
     }
