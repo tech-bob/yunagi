@@ -21,6 +21,22 @@ Scope {
             if (notifs.trackedNotifications.values.length === 0)
                 popupTarget.select(Quickshell.screens.find(sc => sc.name === root.mainScreen) ?? null);
             n.tracked = true;
+            // A soft sound for ordinary notifications; none with do not disturb, none for
+            // critical ones yet, and none for apps that ask for silence
+            if (!root.dnd && n.urgency !== NotificationUrgency.Critical && !(n.hints && n.hints["suppress-sound"]))
+                soundGap.play();
+        }
+    }
+
+    // A burst of notifications sounds once
+    Timer {
+        id: soundGap
+        interval: 600
+        function play() {
+            if (running)
+                return;
+            start();
+            Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/dialog-information.oga"]);
         }
     }
 
