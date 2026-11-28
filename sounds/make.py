@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, rest, login, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, rest, unlock, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -43,20 +43,6 @@ def swell(freq, length, rise=0.35):
 
 
 
-def pad(freq, length, rise=0.5):
-    """Two sines a little apart, swelling slowly: warm and wide."""
-    a = swell(freq * 0.998, length, rise)
-    b = swell(freq * 1.002, length, rise)
-    return [x + y for x, y in zip(a, b)]
-
-
-
-
-
-
-
-
-WOOD = ((1, 1.0), (4.0, 0.05), (9.2, 0.015))
 
 
 def mix(*parts):
@@ -155,9 +141,8 @@ def build(only=()):
                                  (0.18, note(587.33, 1.6, ((1, 1.0),), 2.6, 0.06), 0.55)), 0.3),
         # The end of an eye break: a fifth that swells in and fades
         "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
-        # Logging in: four wide tones opening upward
-        "login": (lambda: mix((0, pad(220, 3.6, 0.5), 0.5), (0.25, pad(329.63, 3.4, 0.6), 0.4),
-                              (0.5, pad(440, 3.2, 0.7), 0.3), (0.75, pad(554.37, 3.0, 0.8), 0.22)), 0.3),
+        # Unlocking: two low tones, quick and barely there, with a little room
+        "unlock": (lambda: room(mix((0, note(329.63, 0.4, ((1, 1.0),), 8, 0.04), 0.8), (0.07, note(440, 0.45, ((1, 1.0),), 7, 0.04), 0.5)), 1.1, 0.4), 0.12),
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
         # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
