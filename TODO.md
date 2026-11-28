@@ -21,12 +21,6 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
-- **Notifications redone:** the popups and the list (Notifications.qml) in the newer
-  look of the panels and menus.
-- **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an
-  eye break, screenshot, plugged in, volume) instead of the freedesktop theme, with a
-  setting to turn them off. Today: camera-shutter for screenshots; bell at the end of an eye break and when
-  volume or brightness reaches the top.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
