@@ -131,6 +131,10 @@ as_root sh "$appsdir/build.sh"
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 
+# Yunagi's pointers (cursors/, made by cursors/make.py)
+as_root rm -rf /usr/share/icons/Yunagi
+as_root cp -r cursors/Yunagi /usr/share/icons/Yunagi
+
 # Login: SDDM with the Yunagi theme, active from the next boot
 # Files of your own there (theme.conf.user, a video) stay
 as_root install -d /usr/share/sddm/themes/yunagi
@@ -257,5 +261,6 @@ gs="gsettings"
 as_user $gs set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 as_user $gs set org.gnome.desktop.interface color-scheme prefer-dark
 as_user $gs set org.gnome.desktop.interface icon-theme Papirus-Dark
+as_user $gs set org.gnome.desktop.interface cursor-theme Yunagi
 
 [ "$config_only" = yes ] && echo "Done." || echo "Done. Reboot to log in."

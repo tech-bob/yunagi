@@ -163,6 +163,14 @@ if changed yunagi-pkg; then
     [ -n "$had_rust" ] || sudo pacman -Rns --noconfirm rust
 fi
 
+# Yunagi's pointers
+if changed cursors || [ ! -d /usr/share/icons/Yunagi ]; then
+    say "Pointers"
+    sudo rm -rf /usr/share/icons/Yunagi
+    sudo cp -r cursors/Yunagi /usr/share/icons/Yunagi
+    gsettings set org.gnome.desktop.interface cursor-theme Yunagi 2>/dev/null || true
+fi
+
 # Kaku, Kazu and Utsu (tech-bob/yunagi-apps): the version in apps.version, built when it changes
 appsdir=$HOME/.local/share/yunagi-apps
 [ -d "$appsdir/.git" ] || git clone -q https://github.com/tech-bob/yunagi-apps "$appsdir"

@@ -21,15 +21,6 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
-- **Yunagi's own pointer theme** (no third party): drawn as SVG in the repo, rendered to
-  Xcursor files at a few sizes (rsvg-convert + xcursorgen), with links for every pointer
-  name (arrow, hand, text, busy, resize, move, crosshair, not allowed …). Xcursor works in
-  both Hyprland and KDE; set by install.sh and yunagi-plasma-setup. Plan: bob takes 2–3
-  style ideas from Grok as pictures, picks one; the pointers are then drawn as SVG in that
-  style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
-- **Icons for Kaku, Kazu and Utsu** (yunagi-apps), made in the same round as the
-  pointers: style from Grok, drawn as SVG. Until then they borrow accessories-text-editor,
-  accessories-calculator and applets-screenshooter.
 - **Notifications redone:** the popups and the list (Notifications.qml) in the newer
   look of the panels and menus.
 - **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an

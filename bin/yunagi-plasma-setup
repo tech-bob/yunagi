@@ -17,6 +17,7 @@ mkdir -p "$style/translucent/dialogs"
 cp /usr/share/plasma/desktoptheme/default/opaque/dialogs/background.svgz "$style/translucent/dialogs/"
 plasma-apply-colorscheme YunagiKDE >/dev/null
 plasma-apply-desktoptheme yunagi >/dev/null
+plasma-apply-cursortheme Yunagi >/dev/null 2>&1 || kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Yunagi
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme a2n.kuro
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
