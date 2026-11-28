@@ -1,6 +1,0 @@
-#!/bin/sh
-# yunagi-lock: locks the screen with hyprlock, and on unlocking plays a barely-there
-# sound (sounds/unlock.oga). A second call while locked does nothing.
-pgrep -x hyprlock >/dev/null && exit 0
-hyprlock || exit
-pw-play "$HOME/.local/share/yunagi/sounds/unlock.oga" >/dev/null 2>&1 &
