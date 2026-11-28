@@ -115,7 +115,8 @@ def build():
         # Logging in: four wide tones opening upward
         "login": (lambda: mix((0, pad(220, 3.6, 0.5), 0.5), (0.25, pad(329.63, 3.4, 0.6), 0.4),
                               (0.5, pad(440, 3.2, 0.7), 0.3), (0.75, pad(554.37, 3.0, 0.8), 0.22)), 0.3),
-        # Volume or brightness at the top: a short soft tick
+        # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
+        # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
         # A screenshot (Utsu ships it as utsu/shutter.oga): one soft click with a faint tone
         "screenshot": (lambda: mix((0, noise_click(0.06, 80, 0.05, 8), 0.7),

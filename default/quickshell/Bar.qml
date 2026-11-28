@@ -224,7 +224,7 @@ Scope {
         if (maxSoundGap.running)
             return;
         maxSoundGap.start();
-        Quickshell.execDetached(["pw-play", Quickshell.env("HOME") + "/.local/share/yunagi/sounds/top.oga"]);
+        Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/audio-volume-change.oga"]);
     }
     Timer {
         id: maxSoundGap
