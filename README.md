@@ -47,8 +47,6 @@ utsu region | window | screen
 utsu --file IMAGE   # mark up an image
 ```
 
-Icons in a theme's colours: `common/icons.py --colors colors.json --out DIR` (Yunagi does it on a theme change).
-
 Settings: `~/.config/kaku/kaku.conf`. Kaku's unsaved texts: `~/.local/state/kaku/recovery`.
 Screenshots: `~/Pictures/Screenshots`.
 

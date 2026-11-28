@@ -1,16 +1,6 @@
-#!/usr/bin/env python3
-"""The icons of Kaku, Kazu and Utsu.
-
-icons.py                          draws kaku/kaku.svg, kazu/kazu.svg and utsu/utsu.svg
-icons.py --colors FILE --out DIR  draws DIR/yunagi-kaku.svg … in a theme's colours: the
-                                  three of "mark" in Yunagi's colors.json (as the mark has)
-"""
-import json
 import os
-import sys
-
+# Draws kaku/kaku.svg, kazu/kazu.svg and utsu/utsu.svg; run it after a change
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-YUNAGI = ["#4ade80", "#22d3ee", "#e879f9"]
 
 # Seen from the front, each piece with a hard shadow straight below; Yunagi's gradient
 # (green, cyan, magenta) for the accent, dark slate and muted greys for the rest
@@ -81,25 +71,5 @@ utsu = svg(
     + f'<g transform="translate(0 6)"><path d="{corners}" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="20" stroke-linecap="round"/></g>'
     + f'<path d="{corners}" fill="none" stroke="#e879f9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>')
 
-
-def main(args):
-    stops, out = YUNAGI, None
-    if "--colors" in args:
-        try:
-            mark = json.load(open(args[args.index("--colors") + 1])).get("mark")
-            if isinstance(mark, list) and len(mark) == 3:
-                stops = mark
-        except (OSError, ValueError):
-            pass
-    if "--out" in args:
-        out = args[args.index("--out") + 1]
-        os.makedirs(out, exist_ok=True)
-    for n, s in [("kaku", kaku), ("kazu", kazu), ("utsu", utsu)]:
-        for old, new in zip(YUNAGI, stops):
-            s = s.replace(old, new)
-        path = os.path.join(out, "yunagi-" + n + ".svg") if out else os.path.join(here, n, n + ".svg")
-        with open(path, "w") as f:
-            f.write(s)
-
-
-main(sys.argv[1:])
+for n, s in [("kaku", kaku), ("kazu", kazu), ("utsu", utsu)]:
+    open(os.path.join(here, n, n + ".svg"), "w").write(s)
