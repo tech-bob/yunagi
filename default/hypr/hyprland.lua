@@ -580,7 +580,7 @@ hl.window_rule({
 
 hl.window_rule({
     name   = "kazu",
-    match  = { class = "yunagi-calc" },
+    match  = { class = "kazu" },
     float  = true,
     center = true,
     size   = "360 540",

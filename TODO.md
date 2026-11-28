@@ -28,11 +28,12 @@
   both Hyprland and KDE; set by install.sh and yunagi-plasma-setup. Plan: bob takes 2–3
   style ideas from Grok as pictures, picks one; the pointers are then drawn as SVG in that
   style (12–15 shapes, a spinning Yunagi diamond for busy) and tried live.
-- **An icon for Kaku** (the text editor, yunagi-edit), made in the same round as the
+- **An icon for Kaku** (the text editor, in yunagi-apps), made in the same round as the
   pointers: style from Grok, drawn as SVG. Until then it borrows accessories-text-editor.
-- **Our own screenshot tool**, so Yunagi does not build on Omasnap (bin/yunagi-omasnap,
-  bin/yunagi-screenshot): very close to Omasnap in what it does and how it feels
-  (region, window, full screen, annotate, OCR, a notice with Open and Edit), but ours.
+- **Utsu in place of Omasnap:** Utsu (yunagi-apps) is built; once bob has used it a while,
+  Super+S, Print and the rest start utsu instead of Omasnap (bin/yunagi-screenshot,
+  bin/yunagi-omasnap go), a layer rule without animation for the namespaces utsu and
+  utsu-preview, and tesseract with eng and swe data in the packages for OCR.
 - **Notifications redone:** the popups and the list (Notifications.qml) in the newer
   look of the panels and menus.
 - **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an
