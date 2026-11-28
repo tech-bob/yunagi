@@ -1,0 +1,33 @@
+#!/bin/sh
+# build.sh [kaku] [kazu] [utsu]: builds the apps (all without names) and installs them in
+# /usr/local; run as root. CMake and GCC stay only if they were already installed.
+set -eu
+cd "$(dirname "$0")"
+apps=${*:-kaku kazu utsu}
+
+had=$(pacman -Qq cmake gcc 2>/dev/null || true)
+pacman -S --needed --noconfirm cmake gcc qt6-declarative
+case " $apps " in *" utsu "*) pacman -S --needed --noconfirm layer-shell-qt grim wl-clipboard ;; esac
+
+build=$(mktemp -d)
+trap 'rm -rf "$build"' EXIT
+flags=
+for a in kaku kazu utsu; do
+    case " $apps " in *" $a "*) on=ON ;; *) on=OFF ;; esac
+    flags="$flags -DBUILD_$(echo "$a" | tr a-z A-Z)=$on"
+done
+# shellcheck disable=SC2086
+cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release $flags
+cmake --build "$build" -j"$(nproc)"
+for a in $apps; do
+    install -Dm755 "$build/$a/$a" "/usr/local/bin/$a"
+    install -Dm644 "$a/$a.desktop" "/usr/share/applications/$a.desktop"
+done
+
+# The names they had inside Yunagi
+rm -f /usr/local/bin/yunagi-edit /usr/local/bin/yunagi-calc \
+    /usr/share/applications/yunagi-edit.desktop /usr/share/applications/yunagi-calc.desktop
+
+for p in cmake gcc; do
+    echo "$had" | grep -qx "$p" || pacman -Rns --noconfirm "$p" || true
+done
