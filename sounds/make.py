@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes notify, critical, rest, login, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, rest, login, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -106,12 +106,10 @@ SOFT = ((1, 1.0), (2.0, 0.12))                     # almost a pure sine
 def build():
     # The ones bob picked 2026-11-28, out of some forty tries
     sounds = {
-        # A notification: two low tones, the second higher, ringing a little
-        "notify": (lambda: mix((0, note(392, 1.5, ((1, 1.0), (2.0, 0.04)), 2.8, 0.06), 0.8),
-                               (0.18, note(587.33, 1.6, ((1, 1.0),), 2.6, 0.06), 0.55)), 0.3),
-        # A critical one: three soft knocks on wood, the last lower
-        "critical": (lambda: mix((0, note(261.63, 0.6, WOOD, 7, 0.004), 1), (0.18, note(261.63, 0.6, WOOD, 7, 0.004), 1),
-                                 (0.36, note(220, 1.0, WOOD, 5, 0.004), 1)), 0.3),
+        # A critical notification: two low tones, the second higher, ringing a little
+        # (ordinary ones keep freedesktop's dialog-warning, which bob liked best)
+        "critical": (lambda: mix((0, note(392, 1.5, ((1, 1.0), (2.0, 0.04)), 2.8, 0.06), 0.8),
+                                 (0.18, note(587.33, 1.6, ((1, 1.0),), 2.6, 0.06), 0.55)), 0.3),
         # The end of an eye break: a fifth that swells in and fades
         "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
         # Logging in: four wide tones opening upward
