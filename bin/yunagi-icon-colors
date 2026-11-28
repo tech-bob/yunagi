@@ -86,7 +86,7 @@ def folders(colour):
             sections.append(m.group(0).strip())
     (theme / "index.theme").write_text(
         "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
-        "Inherits=Papirus-Dark,breeze-dark,hicolor\n"
+        "Inherits=Papirus-Dark\n"
         f"Directories={','.join(d + '/places' for d in dirs)}\n\n" + "\n\n".join(sections) + "\n")
 
 

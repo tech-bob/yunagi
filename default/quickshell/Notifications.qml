@@ -73,7 +73,7 @@ Scope {
                     required property var modelData
                     readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
                     width: notifCol.width
-                    height: Math.max(nText.implicitHeight, nIcon.implicitSize) + 36
+                    height: Math.max(nText.implicitHeight, nIcon.implicitSize) + 30
                     opacity: 0
                     transform: Translate {
                         id: nSlide
@@ -101,6 +101,10 @@ Scope {
                         }
                     }
 
+                    readonly property var buttons: modelData.actions.filter(x => x.identifier !== "default" && x.text !== "")
+                    // Time left as a share, paused while the pointer is on it
+                    property real timeLeft: 1
+
                     RectangularShadow {
                         anchors.fill: parent
                         offset: Qt.vector2d(0, 6)
@@ -110,22 +114,42 @@ Scope {
                     }
 
                     PanelBackground {
-                        border.color: nBox.critical ? "#f7768e" : Colors.outlineVariant
+                        border.color: nBox.critical ? "#f7768e" : Colors.frame
                     }
 
-                    Timer {
+                    HoverHandler { id: nHover }
+
+                    NumberAnimation {
+                        target: nBox
+                        property: "timeLeft"
+                        from: 1
+                        to: 0
+                        duration: nBox.modelData.expireTimeout > 0 ? nBox.modelData.expireTimeout : 5000
                         running: !nBox.critical
-                        interval: nBox.modelData.expireTimeout > 0 ? nBox.modelData.expireTimeout : 4000
-                        onTriggered: nBox.modelData.expire()
+                        paused: running && nHover.hovered
+                        onFinished: nBox.modelData.expire()
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            const d = nBox.modelData.actions.find(x => x.identifier === "default") ?? nBox.modelData.actions[0];
+                            if (mouse.button === Qt.LeftButton && d)
+                                d.invoke();
+                            else
+                                nBox.modelData.dismiss();
+                        }
                     }
 
                     IconImage {
                         id: nIcon
                         visible: source != ""
-                        // In the middle of the notification, beside the text
+                        // Beside the text, in the middle
                         anchors.left: parent.left
                         anchors.leftMargin: 16
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenter: nText.verticalCenter
                         implicitSize: visible ? 40 : 0
                         source: nBox.modelData.image || (nBox.modelData.appIcon ? Quickshell.iconPath(nBox.modelData.appIcon, true) : "")
                     }
@@ -134,18 +158,59 @@ Scope {
                         id: nText
                         anchors.left: nIcon.visible ? nIcon.right : parent.left
                         anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.top: parent.top
                         anchors.leftMargin: 16
-                        anchors.rightMargin: 18
+                        anchors.rightMargin: 16
+                        anchors.topMargin: 14
                         spacing: 4
+
+                        // As a panel's header: where it is from, in small capitals
+                        Item {
+                            width: parent.width
+                            height: 16
+
+                            Text {
+                                anchors.left: parent.left
+                                anchors.right: nClose.left
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                text: (nBox.modelData.appName || "Notification").toUpperCase()
+                                color: nBox.critical ? "#f7768e" : Colors.primary
+                                font.family: Colors.mono
+                                font.pixelSize: 10
+                                font.weight: Font.Bold
+                                font.letterSpacing: 1.5
+                            }
+
+                            Text {
+                                id: nClose
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "󰅖"
+                                color: closeMouse.containsMouse ? Colors.text : Colors.textDim
+                                opacity: nHover.hovered ? 1 : 0
+                                font.family: Colors.mono
+                                font.pixelSize: 14
+
+                                MouseArea {
+                                    id: closeMouse
+                                    anchors.fill: parent
+                                    anchors.margins: -6
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: nBox.modelData.dismiss()
+                                }
+                            }
+                        }
 
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
                             text: nBox.modelData.summary || nBox.modelData.appName
                             color: Colors.text
-                            font.family: "Noto Serif"
-                            font.pixelSize: 19
+                            font.family: Colors.mono
+                            font.pixelSize: 15
+                            font.weight: Font.Bold
                         }
 
                         Text {
@@ -157,21 +222,60 @@ Scope {
                             textFormat: Text.StyledText
                             text: nBox.modelData.body
                             color: Colors.textDim
-                            font.pixelSize: 16
+                            font.family: Colors.mono
+                            font.pixelSize: 13
+                            lineHeight: 1.15
+                        }
+
+                        // The app's own buttons, as the panels' buttons
+                        Row {
+                            visible: nBox.buttons.length > 0
+                            topPadding: 6
+                            spacing: 6
+
+                            Repeater {
+                                model: nBox.buttons
+                                Rectangle {
+                                    id: nAct
+                                    required property var modelData
+                                    width: actText.implicitWidth + 24
+                                    height: 28
+                                    color: actMouse.containsMouse ? Colors.secondaryContainer : "transparent"
+                                    border.color: actMouse.containsMouse ? Colors.primary : Colors.outlineVariant
+                                    border.width: 1
+
+                                    Text {
+                                        id: actText
+                                        anchors.centerIn: parent
+                                        text: nAct.modelData.text
+                                        color: actMouse.containsMouse ? Colors.text : Colors.textDim
+                                        font.family: Colors.mono
+                                        font.pixelSize: 12
+                                        font.weight: Font.Bold
+                                    }
+
+                                    MouseArea {
+                                        id: actMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: nAct.modelData.invoke()
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: mouse => {
-                            const a = nBox.modelData.actions;
-                            if (mouse.button === Qt.LeftButton && a.length > 0)
-                                a[0].invoke();
-                            else
-                                nBox.modelData.dismiss();
-                        }
+                    // The time left, as a thin line in the accent that shrinks
+                    Rectangle {
+                        visible: !nBox.critical
+                        anchors.left: parent.left
+                        anchors.bottom: parent.bottom
+                        anchors.margins: Colors.frameWidth
+                        width: (parent.width - 2 * Colors.frameWidth) * nBox.timeLeft
+                        height: 2
+                        color: Colors.primary
+                        opacity: 0.8
                     }
                 }
             }
