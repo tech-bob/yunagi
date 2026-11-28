@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Utsu
+GenericName=Screenshot
+Comment=Take a screenshot of an area, a window or the screen, and mark it up
+Exec=utsu
+Icon=applets-screenshooter
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=screenshot;capture;snip;print;ocr;
+StartupWMClass=utsu
