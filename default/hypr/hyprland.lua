@@ -366,6 +366,7 @@ hl.bind(mainMod .. " + S",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-scre
 hl.bind("ALT + SHIFT + S",        hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot shared"), { description = "Screenshot of a region, saved in /home/delat/screenshots, not the clipboard" })
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot window"), { description = "Screenshot of a window you click" })
 hl.bind(mainMod .. " + PRINT",     hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot output"), { description = "Screenshot of the screen" })
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("utsu text"), { description = "Text from the screen: drag over it, copied" })
 
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), { description = "Next workspace" })

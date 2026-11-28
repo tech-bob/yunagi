@@ -102,6 +102,7 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+Ctrl+Tab` | Window map: every workspace and its windows |
 | `Super+A` | Scratchpad (`+Shift` moves the window there) |
 | `Super+S`, `Print` | Screenshot of a region (`Ctrl+Print`: the screen); in Utsu: drag an area, click a window, or beside them for the screen |
+| `Super+Shift+T` | Text from the screen: drag over it, and it is copied (Utsu, tesseract) |
 | `Super+Shift+S`, `Shift+Print` | Screenshot of a window you click |
 | `Alt+Shift+S` | Screenshot of a region into /home/delat/screenshots, for the AI account |
 
