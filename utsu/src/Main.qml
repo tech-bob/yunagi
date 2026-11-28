@@ -1038,49 +1038,37 @@ Window {
             }
         }
 
-        // What to do, at the bottom: keys in the accent, as in the panels
+        // With the guide hidden: how to bring it back
         Item {
-            visible: !win.busy
-            anchors.horizontalCenter: parent.horizontalCenter
+            visible: !settings.guide && !win.busy && !win.dragging
+            x: 22
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 28
-            width: hints.implicitWidth + 32
-            height: 34
+            width: back.implicitWidth + 28
+            height: 30
 
             Panel {}
 
             Row {
-                id: hints
+                id: back
                 anchors.centerIn: parent
-                spacing: 18
+                spacing: 7
 
-                Repeater {
-                    model: win.stage === 1 ? [["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["?", "shortcuts"], ["ESC", "close"]]
-                        : Snap.mode === "window" ? [["CLICK", "a window"], ["ESC", "close"]]
-                        : Snap.mode === "region" ? [["DRAG", "an area"], ["ESC", "close"]]
-                        : [["DRAG", "an area"], ["CLICK", "a window, or beside them for the screen"], ["?", "shortcuts"], ["ESC", "close"]]
-                    Row {
-                        required property var modelData
-                        spacing: 7
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "?"
+                    color: Theme.primary
+                    font.family: Theme.mono
+                    font.pixelSize: 11
+                    font.weight: Font.Bold
+                }
 
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData[0]
-                            color: Theme.primary
-                            font.family: Theme.mono
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.5
-                        }
-
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData[1]
-                            color: Theme.textDim
-                            font.family: Theme.mono
-                            font.pixelSize: 12
-                        }
-                    }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "shortcuts"
+                    color: Theme.textDim
+                    font.family: Theme.mono
+                    font.pixelSize: 12
                 }
             }
         }
