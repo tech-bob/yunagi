@@ -70,15 +70,58 @@ def mix(*parts):
     return out
 
 
-def noise_click(length, decay, tone=0.35, seed=1):
-    """A soft click: low-passed noise that fades fast."""
+
+
+def ring_click(length, freq, q=0.995, seed=1, bright=0.6):
+    """A mechanical click: a short burst of noise through a resonance, like metal parts meeting."""
     rnd = random.Random(seed)
     n = int(RATE * length)
-    out, last = [], 0.0
+    w = 2 * math.pi * freq / RATE
+    a1, a2 = 2 * q * math.cos(w), -q * q
+    y1 = y2 = lo = 0.0
+    out = []
     for i in range(n):
-        last += tone * (rnd.uniform(-1, 1) - last)
-        out.append(last * math.exp(-decay * i / RATE))
+        t = i / RATE
+        x = rnd.uniform(-1, 1) * math.exp(-t * 900)
+        y = x + a1 * y1 + a2 * y2
+        y2, y1 = y1, y
+        lo += bright * (x - lo)
+        out.append((y * 0.04 + lo * 0.8) * math.exp(-t * 60))
     return out
+
+
+
+
+
+
+
+
+def smooth(samples, amount=0.25):
+    """Round off the top: a gentle low-pass, so clicks lose their edge."""
+    out, lo = [], 0.0
+    for v in samples:
+        lo += amount * (v - lo)
+        out.append(lo)
+    return out
+
+
+def room(samples, size=1.0, wet=0.25, tail=0.4):
+    """A small soft room: a few feedback echoes, darkened, mixed under the sound."""
+    delays = [int(RATE * d * size) for d in (0.0297, 0.0371, 0.0411, 0.0437)]
+    out = samples + [0.0] * int(RATE * tail)
+    wetbuf = [0.0] * len(out)
+    for d in delays:
+        buf = [0.0] * len(out)
+        lo = 0.0
+        for i in range(len(out)):
+            x = out[i] if i < len(samples) else 0.0
+            fb = buf[i - d] if i >= d else 0.0
+            lo += 0.35 * (fb - lo)
+            buf[i] = x + 0.72 * lo
+            wetbuf[i] += buf[i] / len(delays)
+    return [(out[i] if i < len(samples) else 0.0) * (1 - wet) + wetbuf[i] * wet for i in range(len(out))]
+
+
 
 
 def write(name, samples, peak=0.4):
@@ -103,7 +146,7 @@ SOFT = ((1, 1.0), (2.0, 0.12))                     # almost a pure sine
 
 
 
-def build():
+def build(only=()):
     # The ones bob picked 2026-11-28, out of some forty tries
     sounds = {
         # A critical notification: two low tones, the second higher, ringing a little
@@ -118,13 +161,17 @@ def build():
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
         # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
-        # A screenshot (Utsu ships it as utsu/shutter.oga): one soft click with a faint tone
-        "screenshot": (lambda: mix((0, noise_click(0.06, 80, 0.05, 8), 0.7),
-                                   (0.01, note(660, 0.3, ((1, 1.0),), 14, 0.02), 0.25)), 0.3),
+        # A screenshot (Utsu ships it as utsu/shutter.oga): two rounded clicks, a faint
+        # high tone, in a small soft room; a camera, but smooth
+        "screenshot": (lambda: room(mix((0.0, smooth(ring_click(0.05, 1400, seed=117, bright=0.3), 0.3), 1.0),
+                                        (0.06, smooth(ring_click(0.05, 1100, seed=118, bright=0.3), 0.3), 0.8),
+                                        (0.07, note(1046.5, 0.5, ((1, 1.0),), 7, 0.01), 0.12)), 1.0, 0.3), 0.27),
     }
     for name, (make, peak) in sounds.items():
-        write(name, make(), peak)
+        if not only or name in only:
+            write(name, make(), peak)
 
 
 if __name__ == "__main__":
-    build()
+    import sys
+    build(sys.argv[1:])
