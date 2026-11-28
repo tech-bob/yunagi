@@ -22,8 +22,8 @@
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
 - **Choice of sounds in the menu:** Yunagi's own or freedesktop's, per kind (notification,
-  critical, eye break, login, volume at the top). sounds/top.oga is made but not used;
-  the bar keeps audio-volume-change for now (bob 2026-11-28).
+  critical, eye break, unlock, volume at the top). Made but not used yet: sounds/top.oga
+  (the bar keeps audio-volume-change) and sounds/unlock-alt.oga (bob 2026-11-28).
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe

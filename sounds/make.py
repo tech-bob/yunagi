@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, rest, unlock, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, rest, unlock, unlock-alt, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -143,6 +143,9 @@ def build(only=()):
         "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
         # Unlocking: two low tones, quick and barely there, with a little room
         "unlock": (lambda: room(mix((0, note(329.63, 0.4, ((1, 1.0),), 8, 0.04), 0.8), (0.07, note(440, 0.45, ((1, 1.0),), 7, 0.04), 0.5)), 1.1, 0.4), 0.12),
+        # Unlocking, the other one bob liked: a semitone higher, a little quieter (not in
+        # use; for the choice of sounds in the menu, see TODO)
+        "unlock-alt": (lambda: room(mix((0, note(349.23, 0.4, ((1, 1.0),), 8, 0.04), 0.8), (0.07, note(523.25, 0.45, ((1, 1.0),), 7, 0.04), 0.45)), 0.9, 0.3), 0.11),
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
         # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
