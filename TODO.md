@@ -35,6 +35,10 @@
 - **Our own screenshot tool**, so Yunagi does not build on Omasnap (bin/yunagi-omasnap,
   bin/yunagi-screenshot): very close to Omasnap in what it does and how it feels
   (region, window, full screen, annotate, OCR, a notice with Open and Edit), but ours.
+- **Eye breaks (20-20-20):** every 20 minutes, a reminder to look at something far away
+  for 20 seconds. Turned on and off in the menu or the bar; a calm notice or overlay that
+  counts down the 20 seconds; the clock pauses while idle or locked, during fullscreen
+  (games, video) and with do not disturb. Could build on yunagi-reminder and hypridle.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
