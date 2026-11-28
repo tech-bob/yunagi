@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128"><defs>
+  <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#4ade80"/>
+    <stop offset="0.5" stop-color="#22d3ee"/>
+    <stop offset="1" stop-color="#e879f9"/>
+  </linearGradient>
+  <linearGradient id="gu" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="108" y2="108">
+    <stop offset="0" stop-color="#4ade80"/>
+    <stop offset="0.5" stop-color="#22d3ee"/>
+    <stop offset="1" stop-color="#e879f9"/>
+  </linearGradient>
+  <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#141c20"/>
+    <stop offset="1" stop-color="#0a1012"/>
+  </linearGradient>
+</defs><rect x="5" y="5" width="118" height="118" rx="26" fill="url(#tile)" stroke="#22d3ee" stroke-opacity="0.45" stroke-width="2"/>
+<path d="M64 18 L110 64 L64 110 L18 64 Z" fill="none" stroke="url(#gu)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M41 41 L87 87 M87 41 L41 87" fill="none" stroke="url(#gu)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 35 V49 M57 42 H71" fill="none" stroke="url(#gu)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M34 64 H48" fill="none" stroke="url(#gu)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M80 60 H93 M80 68 H93" fill="none" stroke="url(#gu)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M59 81 L69 91 M69 81 L59 91" fill="none" stroke="url(#gu)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
