@@ -15,6 +15,11 @@
   space install (alongside existing data) / Choose a different disk, plus **Manual
   partitioning** (make the partitions yourself). Erase any disk from there too, without
   dropping to the shell. More on the colours to come from bob.
+- **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
+  login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
+  (Weston, or KWin with KDE) leaves no Xorg running; xorg-server stays installed (sddm needs
+  it). The login keyboard layout then moves from the Xorg config in install.sh to the
+  compositor's. With the installer work, tried in a VM so the login cannot lock anyone out.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
