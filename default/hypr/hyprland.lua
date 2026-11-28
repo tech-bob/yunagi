@@ -290,7 +290,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal), { description = "Terminal" })
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen" })
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-lock"), { description = "Lock screen" })
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call power toggle"), { description = "Power menu" })
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Files" })
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("firefox"), { description = "Browser" })
