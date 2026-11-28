@@ -16,11 +16,20 @@ Singleton {
         notify: { yunagi: own + "critical.oga", freedesktop: fd + "dialog-warning.oga" },
         critical: { yunagi: own + "critical.oga", freedesktop: fd + "complete.oga" },
         rest: { yunagi: own + "rest.oga", freedesktop: fd + "bell.oga" },
-        top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" }
+        top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" },
+        // Played by Utsu and yunagi-screenshot; here only to hear it in Settings
+        screenshot: { yunagi: own + "screenshot.oga", freedesktop: fd + "camera-shutter.oga" }
     })
 
     function play(kind) {
         const f = files[kind][chosen[kind] || defaults[kind]];
+        if (f)
+            Quickshell.execDetached(["pw-play", f]);
+    }
+
+    // Settings → Sounds plays a choice once when it is picked
+    function preview(kind, choice) {
+        const f = (files[kind] || {})[choice];
         if (f)
             Quickshell.execDetached(["pw-play", f]);
     }

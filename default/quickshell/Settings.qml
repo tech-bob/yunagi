@@ -468,6 +468,9 @@ Scope {
             search.text = "";
         } else if (row.choice !== undefined) {
             request(["set", optionKey, String(row.choice)]);
+            // A sound is heard once as it is picked
+            if (optionKey.startsWith("sound_"))
+                Sounds.preview(optionKey.slice(6), String(row.choice));
             navigate(optionReturn);
         } else {
             open = false;
