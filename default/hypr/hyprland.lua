@@ -579,6 +579,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name   = "kazu",
+    match  = { class = "yunagi-calc" },
+    float  = true,
+    center = true,
+    size   = "360 540",
+})
+
+hl.window_rule({
     name   = "imv",
     match  = { class = "imv" },
     float  = true,

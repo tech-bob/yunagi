@@ -169,6 +169,12 @@ if changed yunagi-edit || [ ! -x /usr/local/bin/yunagi-edit ]; then
     sudo sh yunagi-edit/build.sh
 fi
 
+# Kazu, the calculator
+if changed yunagi-calc || [ ! -x /usr/local/bin/yunagi-calc ]; then
+    say "Calculator"
+    sudo sh yunagi-calc/build.sh
+fi
+
 # Shared media in /home/delat, for you and the AI account
 if [ ! -L "$HOME/Pictures/wallpapers" ] || changed shared-media.sh home/Pictures; then
     say "Shared media in /home/delat"

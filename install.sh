@@ -124,6 +124,8 @@ fi
 as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
 # Kaku, the text editor (yunagi-edit), built from source
 as_root sh yunagi-edit/build.sh
+# Kazu, the calculator (yunagi-calc), built from source
+as_root sh yunagi-calc/build.sh
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 
