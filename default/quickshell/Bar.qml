@@ -211,12 +211,12 @@ Scope {
         }
     }
 
-    // A bell when volume or brightness reaches the top, at most about twice a second
+    // A sound when volume or brightness reaches the top, at most about twice a second
     function maxSound() {
         if (maxSoundGap.running)
             return;
         maxSoundGap.start();
-        Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/bell.oga"]);
+        Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/audio-volume-change.oga"]);
     }
     Timer {
         id: maxSoundGap
