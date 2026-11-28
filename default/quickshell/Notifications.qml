@@ -27,7 +27,7 @@ Scope {
     PanelWindow {
         visible: popupTarget.screen !== null && !root.dnd && notifs.trackedNotifications.values.length > 0
         screen: popupTarget.screen
-        implicitWidth: 360 + 40
+        implicitWidth: 410 + 40
         implicitHeight: notifCol.implicitHeight + 40
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
@@ -58,7 +58,7 @@ Scope {
                     required property var modelData
                     readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
                     width: notifCol.width
-                    height: nText.implicitHeight + 24
+                    height: Math.max(nText.implicitHeight, nIcon.implicitSize) + 36
                     opacity: 0
                     transform: Translate {
                         id: nSlide
@@ -107,10 +107,11 @@ Scope {
                     IconImage {
                         id: nIcon
                         visible: source != ""
+                        // In the middle of the notification, beside the text
                         anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.margins: 12
-                        implicitSize: visible ? 28 : 0
+                        anchors.leftMargin: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        implicitSize: visible ? 40 : 0
                         source: nBox.modelData.image || (nBox.modelData.appIcon ? Quickshell.iconPath(nBox.modelData.appIcon, true) : "")
                     }
 
@@ -118,9 +119,10 @@ Scope {
                         id: nText
                         anchors.left: nIcon.visible ? nIcon.right : parent.left
                         anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: 12
-                        spacing: 2
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.leftMargin: 16
+                        anchors.rightMargin: 18
+                        spacing: 4
 
                         Text {
                             width: parent.width
@@ -128,7 +130,7 @@ Scope {
                             text: nBox.modelData.summary || nBox.modelData.appName
                             color: Colors.text
                             font.family: "Noto Serif"
-                            font.pixelSize: 17
+                            font.pixelSize: 19
                         }
 
                         Text {
@@ -140,7 +142,7 @@ Scope {
                             textFormat: Text.StyledText
                             text: nBox.modelData.body
                             color: Colors.textDim
-                            font.pixelSize: 15
+                            font.pixelSize: 16
                         }
                     }
 
