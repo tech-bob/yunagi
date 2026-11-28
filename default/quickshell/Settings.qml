@@ -65,7 +65,7 @@ Scope {
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
     readonly property string title: ({
-        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", config: "Config",
+        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", sounds: "Sounds", config: "Config",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiapps: "AI apps", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
         choice: optionTitle, input: optionTitle
     })[page] || ""
@@ -103,6 +103,8 @@ Scope {
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
     readonly property real menuSize: Number(menuSizeFile.text().trim()) || 1
+    // For each kind: Yunagi's own, freedesktop's, or none
+    readonly property var soundOptions: [["Yunagi", "yunagi"], ["Freedesktop", "freedesktop"], ["Off", "off"]]
     readonly property var delayOptions: [["Short · 250 ms", 250], ["400 ms", 400], ["Long · 600 ms", 600]]
     // Slider being dragged: its key and value until release
     property string dragKey: ""
@@ -114,7 +116,7 @@ Scope {
             { label: "Packages", detail: "Search, install and remove software", icon: "\uf187", packages: true },
             { label: "AI", detail: "Agents, desktop apps and the shared terminal", icon: "\uee0d", page: "ai" },
             { label: "Appearance", detail: "Theme, style, font and sizes", icon: "\udb80\udfd8", page: "appearance" },
-            { label: "Settings", detail: "Screen, lock screen, input, git and SSH", icon: "\uf1de", page: "prefs" },
+            { label: "Settings", detail: "Screen, lock screen, sounds, input, git and SSH", icon: "\uf1de", page: "prefs" },
             { label: "System", detail: "Devices, this computer and config files", icon: "\uf013", page: "system" }
         ];
         if (page === "appearance") return [
@@ -143,6 +145,7 @@ Scope {
             { head: "Screen" },
             { label: "Screen", detail: "Screensaver and night light", icon: "\uf108", page: "screen" },
             { label: "Lock screen", detail: "Locking, background, blur and greeting", icon: "\uf023", page: "lock" },
+            { label: "Sounds", detail: "Notifications, eye breaks, screenshots and volume", icon: "\uf028", page: "sounds" },
             { head: "Input" },
             { label: "Keyboard", detail: "Layout and key repeat", icon: "\uf11c", page: "keyboard" },
             { label: "Mouse & touchpad", detail: "Speed, scrolling and tapping", icon: "\uf245", page: "mouse" },
@@ -171,6 +174,17 @@ Scope {
             { label: "Night light temperature", key: "night_temperature", kind: "choice", options: tempOptions, value: settings.night_temperature ? settings.night_temperature + " K" : "—" },
             { label: "Preview screensaver", icon: "\uf04b", preview: true }
         ];
+        if (page === "sounds") {
+            const sound = (key, label, detail) => ({ label: label, detail: detail, key: "sound_" + key, kind: "choice",
+                options: soundOptions, value: optionLabel(soundOptions, settings["sound_" + key]) });
+            return [
+                sound("notify", "Notification", "Yunagi: two soft tones · freedesktop: dialog-warning"),
+                sound("critical", "Critical notification", "Yunagi: two soft tones · freedesktop: complete"),
+                sound("rest", "End of an eye break", "Yunagi: a swelling chord · freedesktop: bell"),
+                sound("screenshot", "Screenshot", "Yunagi: Utsu's soft click · freedesktop: camera shutter"),
+                sound("top", "Volume at the top", "Also brightness · Yunagi: a soft tick · freedesktop: audio-volume-change")
+            ];
+        }
         if (page === "lock") return [
             { label: "Lock after", key: "lock_seconds", kind: "choice", options: minuteOptions, value: minutes(settings.lock_seconds) },
             { label: "Turn screens off on lock", key: "screen_off_on_lock", kind: "toggle", value: settings.screen_off_on_lock ? "On" : "Off" },
@@ -474,7 +488,7 @@ Scope {
                       : page === "config" ? "system"
                       : page === "aiusage" || page === "aiapps" ? "ai"
                       : page === "transparency" ? "appearance"
-                      : ["screen", "lock", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
+                      : ["screen", "lock", "sounds", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
 
     FileView {

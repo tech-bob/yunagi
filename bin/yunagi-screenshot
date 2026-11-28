@@ -61,7 +61,11 @@ case "${1:-output}" in
         ;;
 esac
 
-# Utsu's shutter where it is installed, else the freedesktop one
-shutter=/usr/local/share/utsu/shutter.oga
+# The sound chosen in Settings → Sounds: Utsu's click (where installed), the camera, or none
+case $(grep -o '"screenshot": *"[a-z]*"' "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/sounds.json" 2>/dev/null) in
+    *off*) exit 0 ;;
+    *freedesktop*) shutter=/usr/share/sounds/freedesktop/stereo/camera-shutter.oga ;;
+    *) shutter=/usr/local/share/utsu/shutter.oga ;;
+esac
 [ -e "$shutter" ] || shutter=/usr/share/sounds/freedesktop/stereo/camera-shutter.oga
 pw-play "$shutter" >/dev/null 2>&1 &

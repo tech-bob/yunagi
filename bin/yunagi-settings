@@ -252,6 +252,20 @@ def read_font():
         return {"font": FONTS[0]}
 
 
+# Sounds: for each kind Yunagi's own, freedesktop's or none (read by the shell's Sounds.qml,
+# Utsu and yunagi-screenshot)
+SOUNDS = MENU_SIZE.parent / "sounds.json"
+SOUND_DEFAULTS = {"notify": "freedesktop", "critical": "yunagi", "rest": "yunagi", "screenshot": "yunagi", "top": "freedesktop"}
+
+
+def read_sounds():
+    try:
+        saved = json.loads(SOUNDS.read_text())
+    except (OSError, ValueError):
+        saved = {}
+    return {"sound_" + k: saved.get(k, v) for k, v in SOUND_DEFAULTS.items()}
+
+
 def read_menu_size():
     try:
         return {"menu_size": float(MENU_SIZE.read_text())}
@@ -394,6 +408,13 @@ def set_other(key, raw):
             raise ValueError("Menu size is between 50 and 150 %.")
         MENU_SIZE.parent.mkdir(parents=True, exist_ok=True)
         MENU_SIZE.write_text(f"{float(raw):g}\n")
+    elif key.startswith("sound_") and key[6:] in SOUND_DEFAULTS:
+        if raw not in ("yunagi", "freedesktop", "off"):
+            raise ValueError("Yunagi, freedesktop or off.")
+        sounds = {k[6:]: v for k, v in read_sounds().items()}
+        sounds[key[6:]] = raw
+        SOUNDS.parent.mkdir(parents=True, exist_ok=True)
+        SOUNDS.write_text(json.dumps(sounds, indent=2) + "\n")
     elif key in ("git_name", "git_email"):
         if key == "git_email" and raw and "@" not in raw:
             raise ValueError("That does not look like an email address.")
@@ -427,6 +448,7 @@ def get_all(idle_text):
     out.update(read_input())
     out.update(read_git())
     out.update(read_menu_size())
+    out.update(read_sounds())
     out.update(read_font())
     out.update(read_transparency())
     out.update(read_theme())

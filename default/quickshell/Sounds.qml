@@ -1,0 +1,36 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Io
+import QtQuick
+
+// The sound for each kind, as chosen in Settings → Sounds (yunagi-settings writes
+// sounds.json): Yunagi's own (sounds/ in the repo), freedesktop's, or none
+Singleton {
+    readonly property var chosen: {
+        try { return JSON.parse(file.text()); } catch (e) { return {}; }
+    }
+    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", rest: "yunagi", top: "freedesktop" })
+    readonly property string own: Quickshell.env("HOME") + "/.local/share/yunagi/sounds/"
+    readonly property string fd: "/usr/share/sounds/freedesktop/stereo/"
+    readonly property var files: ({
+        notify: { yunagi: own + "critical.oga", freedesktop: fd + "dialog-warning.oga" },
+        critical: { yunagi: own + "critical.oga", freedesktop: fd + "complete.oga" },
+        rest: { yunagi: own + "rest.oga", freedesktop: fd + "bell.oga" },
+        top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" }
+    })
+
+    function play(kind) {
+        const f = files[kind][chosen[kind] || defaults[kind]];
+        if (f)
+            Quickshell.execDetached(["pw-play", f]);
+    }
+
+    FileView {
+        id: file
+        path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/sounds.json"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+}

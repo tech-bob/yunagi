@@ -21,9 +21,6 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
-- **Choice of sounds in the menu:** Yunagi's own or freedesktop's, per kind (notification,
-  critical, eye break, volume at the top). sounds/top.oga is made but not used; the bar
-  keeps audio-volume-change for now (bob 2026-11-28).
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe

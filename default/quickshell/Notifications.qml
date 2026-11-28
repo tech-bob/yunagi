@@ -23,9 +23,7 @@ Scope {
             n.tracked = true;
             // A sound for each kind; none with do not disturb or when the app asks for silence
             if (!root.dnd && !(n.hints && n.hints["suppress-sound"]))
-                soundGap.play(n.urgency === NotificationUrgency.Critical
-                    ? Quickshell.env("HOME") + "/.local/share/yunagi/sounds/critical.oga"
-                    : "/usr/share/sounds/freedesktop/stereo/dialog-warning.oga");
+                soundGap.play(n.urgency === NotificationUrgency.Critical ? "critical" : "notify");
         }
     }
 
@@ -33,12 +31,12 @@ Scope {
     Timer {
         id: soundGap
         interval: 600
-        // sound: the file to play
+        // sound: the kind, as in Sounds.qml
         function play(sound) {
             if (running)
                 return;
             start();
-            Quickshell.execDetached(["pw-play", sound]);
+            Sounds.play(sound);
         }
     }
 
