@@ -162,6 +162,14 @@ Scope {
         }
     }
 
+    // The clock app: qs ipc call clock toggle
+    IpcHandler {
+        target: "clockapp"
+        function toggle(): void {
+            root.togglePanel("reminder");
+        }
+    }
+
     IpcHandler {
         target: "battery"
         function toggle(): void {
@@ -389,7 +397,7 @@ Scope {
                                 { id: "night", icon: "󰖔", tip: "Night light" },
                                 { id: "dnd", icon: "󰂛", tip: "Silence notifications" },
                                 { id: "eyes", icon: "\u{f0208}", tip: "Eye breaks: 20 seconds far away every 20 minutes" },
-                                { id: "remind", icon: "󰀠", tip: "Reminders" },
+                                { id: "remind", icon: "󰀠", tip: "Clock: timer, stopwatch, reminders" },
                                 // Next to the clock
                                 { id: "awake", icon: "󰅶", tip: "Stay awake" }
                             ]
@@ -402,7 +410,7 @@ Scope {
                                     : modelData.id === "night" ? root.night
                                     : modelData.id === "dnd" ? root.dnd
                                     : modelData.id === "eyes" ? eyes.enabled
-                                    : reminders.count > 0 || root.activePanel === "reminder"
+                                    : reminders.barText !== "" || root.activePanel === "reminder"
                                 // Hidden ones are not clickable: shown on hover, or while on
                                 readonly property bool shown: active || togHover.hovered
                                 anchors.verticalCenter: parent.verticalCenter
@@ -410,7 +418,7 @@ Scope {
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
                                 text: modelData.id === "rec" && capture.recording
                                     ? "󰻂 " + Math.floor(capture.recSecs / 60) + ":" + String(capture.recSecs % 60).padStart(2, "0")
-                                    : modelData.id === "remind" && reminders.count > 0 ? "󰀠 " + reminders.count
+                                    : modelData.id === "remind" && reminders.barText !== "" ? "󰀠 " + reminders.barText
                                     : modelData.icon
                                 color: modelData.id === "rec" && capture.recording ? "#f7768e" : (active ? Colors.primary : Colors.textDim)
                                 font.family: Colors.mono
@@ -769,7 +777,7 @@ Scope {
         onCloseRequested: root.closeAll()
     }
 
-    ReminderPanel {
+    ClockPanel {
         id: reminders
         open: root.activePanel === "reminder"
         screen: root.popScreen

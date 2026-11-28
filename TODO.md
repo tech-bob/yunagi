@@ -33,11 +33,6 @@
 - **Our own screenshot tool**, so Yunagi does not build on Omasnap (bin/yunagi-omasnap,
   bin/yunagi-screenshot): very close to Omasnap in what it does and how it feels
   (region, window, full screen, annotate, OCR, a notice with Open and Edit), but ours.
-- **Clock app in the bar:** timer, stopwatch and alarms in a panel from the clock, in the
-  look of the other panels, with the time left shown in the bar while one runs. Could take
-  in the reminders (ReminderPanel, yunagi-reminder) so time things are in one place, and
-  let a reminder be set for a chosen time (in 1 h 30, or at 14:30), not only the presets.
-  Wheels in the reminder panel were tried 2026-11-28 and felt too much there.
 - **Notifications redone:** the popups and the list (Notifications.qml) in the newer
   look of the panels and menus.
 - **Sounds for things:** a small set of Yunagi sounds (notification, reminder, end of an

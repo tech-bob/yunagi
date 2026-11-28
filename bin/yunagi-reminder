@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Reminders: a notification after some minutes, kept by a systemd user timer.
+"""Reminders and timers: a notification at a time, kept by a systemd user timer.
 
-yunagi-reminder MINUTES TEXT   remind in MINUTES
-yunagi-reminder show           the pending ones as JSON: id, text, at (Unix time)
-yunagi-reminder clear [ID]     cancel one, or all
+yunagi-reminder WHEN TEXT          remind; WHEN is 15 (minutes), 90s, 1h30 or 14:30
+                                   (today, or tomorrow if that has passed)
+yunagi-reminder timer WHEN [TEXT]  a timer: "Time's up" when it runs out
+yunagi-reminder show               the pending ones as JSON: id, kind, text, at (Unix time)
+yunagi-reminder clear [ID]         cancel one, or all
 """
 
+import datetime
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -31,16 +35,35 @@ def pending():
     return sorted(out, key=lambda r: r["at"])
 
 
-def add(minutes, text):
-    if not 0 < minutes <= 24 * 60:
-        raise SystemExit("Minutes are between 1 and 1440.")
+def seconds(when):
+    """Seconds until WHEN: 15 (minutes), 90s, 1h30, 2h, or 14:30."""
+    if m := re.fullmatch(r"(\d{1,2}):(\d{2})", when):
+        now = datetime.datetime.now()
+        target = now.replace(hour=int(m[1]), minute=int(m[2]), second=0, microsecond=0)
+        if target <= now:
+            target += datetime.timedelta(days=1)
+        return int((target - now).total_seconds())
+    if m := re.fullmatch(r"(\d+)s", when):
+        return int(m[1])
+    if m := re.fullmatch(r"(?:(\d+)h)?(\d+)?m?", when):
+        if m[1] or m[2]:
+            return int(m[1] or 0) * 3600 + int(m[2] or 0) * 60
+    raise SystemExit(f"Not a time: {when} (15, 90s, 1h30 or 14:30)")
+
+
+def add(secs, text, kind="reminder"):
+    if not 0 < secs <= 24 * 3600:
+        raise SystemExit("It has to be between 1 second and 24 hours away.")
     rid = str(int(time.time() * 1000))
+    app, title, icon = ("Timer", "Time's up", "alarm-symbolic") if kind == "timer" else \
+                       ("Reminder", "Reminder", "alarm-symbolic")
     subprocess.run(["systemd-run", "--user", "--quiet", f"--unit=yunagi-reminder-{rid}",
-                    f"--on-active={minutes}m", "--timer-property=AccuracySec=1s",
-                    "notify-send", "-u", "critical", "-a", "Reminder", "-i", "alarm-symbolic",
-                    "Reminder", text], check=True)
+                    f"--on-active={secs}s", "--timer-property=AccuracySec=1s",
+                    "notify-send", "-u", "critical", "-a", app, "-i", icon,
+                    title, text], check=True)
     DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f"{rid}.json").write_text(json.dumps({"id": rid, "text": text, "at": int(time.time() + minutes * 60)}))
+    (DIR / f"{rid}.json").write_text(json.dumps(
+        {"id": rid, "kind": kind, "text": text, "at": int(time.time() + secs)}))
 
 
 def clear(rid=None):
@@ -56,8 +79,10 @@ def main(args):
         print(json.dumps(pending()))
     elif args[:1] == ["clear"] and len(args) <= 2:
         clear(args[1] if len(args) == 2 else None)
-    elif len(args) >= 2 and args[0].isdigit():
-        add(int(args[0]), " ".join(args[1:]))
+    elif args[:1] == ["timer"] and len(args) >= 2:
+        add(seconds(args[1]), " ".join(args[2:]) or "Timer", "timer")
+    elif len(args) >= 2:
+        add(seconds(args[0]), " ".join(args[1:]))
     else:
         raise SystemExit(__doc__.strip())
 
