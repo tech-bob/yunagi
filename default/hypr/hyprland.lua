@@ -64,6 +64,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("wl-paste --watch cliphist store")
   -- Bluetooth pairing from the panel: headphones and the like have no PIN
   hl.exec_cmd("bt-agent -c NoInputNoOutput")
+  -- A soft sound to say hello, once the sound server is up
+  hl.exec_cmd("sh -c 'sleep 1.5; pw-play $HOME/.local/share/yunagi/sounds/login.oga'")
 end)
 
 

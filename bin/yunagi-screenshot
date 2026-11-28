@@ -61,4 +61,7 @@ case "${1:-output}" in
         ;;
 esac
 
-pw-play /usr/share/sounds/freedesktop/stereo/camera-shutter.oga >/dev/null 2>&1 &
+# Utsu's shutter where it is installed, else the freedesktop one
+shutter=/usr/local/share/utsu/shutter.oga
+[ -e "$shutter" ] || shutter=/usr/share/sounds/freedesktop/stereo/camera-shutter.oga
+pw-play "$shutter" >/dev/null 2>&1 &

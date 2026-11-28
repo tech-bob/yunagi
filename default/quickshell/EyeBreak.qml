@@ -88,7 +88,7 @@ Scope {
             root.left--;
             if (root.left <= 0) {
                 // A soft sound says the break is over; not when it is skipped
-                Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/bell.oga"]);
+                Quickshell.execDetached(["pw-play", Quickshell.env("HOME") + "/.local/share/yunagi/sounds/rest.oga"]);
                 root.finish();
             }
         }

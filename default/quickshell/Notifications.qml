@@ -23,7 +23,7 @@ Scope {
             n.tracked = true;
             // A sound for each kind; none with do not disturb or when the app asks for silence
             if (!root.dnd && !(n.hints && n.hints["suppress-sound"]))
-                soundGap.play(n.urgency === NotificationUrgency.Critical ? "complete" : "dialog-warning");
+                soundGap.play(n.urgency === NotificationUrgency.Critical ? "critical" : "notify");
         }
     }
 
@@ -35,7 +35,8 @@ Scope {
             if (running)
                 return;
             start();
-            Quickshell.execDetached(["pw-play", "/usr/share/sounds/freedesktop/stereo/" + sound + ".oga"]);
+            // Yunagi's own, from sounds/ in the repo
+            Quickshell.execDetached(["pw-play", Quickshell.env("HOME") + "/.local/share/yunagi/sounds/" + sound + ".oga"]);
         }
     }
 
