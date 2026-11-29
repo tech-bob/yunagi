@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 here = os.path.dirname(os.path.abspath(__file__))
-sizes = [24, 32, 48, 64]
+sizes = [24, 28, 32, 36, 42, 48, 64]
 accent = "#22d3ee"
 
 LINE = 'stroke="#000" stroke-width="1.25" stroke-linejoin="round"'

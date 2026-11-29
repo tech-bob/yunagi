@@ -273,6 +273,6 @@ as_user $gs set org.gnome.desktop.interface color-scheme prefer-dark
 as_user "$share/bin/yunagi-icon-colors" || true
 as_user $gs set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark
 as_user $gs set org.gnome.desktop.interface cursor-theme Yunagi
-as_user $gs set org.gnome.desktop.interface cursor-size 32
+as_user $gs set org.gnome.desktop.interface cursor-size "$(cat "$home/.local/state/yunagi/pointer-size" 2>/dev/null || echo 32)"
 
 [ "$config_only" = yes ] && echo "Done." || echo "Done. Reboot to log in."

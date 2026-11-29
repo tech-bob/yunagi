@@ -250,12 +250,32 @@ POINTER = MENU_SIZE.parent / "pointer"
 POINTERS = ("Yunagi", "Yunagi-Black", "Yunagi-Soft", "Yunagi-Rainbow", "Yunagi-Outline", "Yunagi-Pixel")
 
 
+POINTER_SIZE = MENU_SIZE.parent / "pointer-size"
+POINTER_SIZES = (24, 28, 32, 36, 42)
+
+
 def read_pointer():
     try:
         name = POINTER.read_text().strip()
     except OSError:
         name = ""
-    return {"pointer": name if name in POINTERS else POINTERS[0]}
+    try:
+        size = int(POINTER_SIZE.read_text())
+    except (OSError, ValueError):
+        size = 32
+    return {"pointer": name if name in POINTERS else POINTERS[0], "pointer_size": size}
+
+
+def apply_pointer(name, size):
+    """Apps draw their own pointer from XCURSOR_* as they start: a reload gives Hyprland's
+    environment the new values (hyprland.lua reads the files), and systemd and D-Bus get them
+    too. Windows already open keep theirs until they are started again."""
+    subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
+    subprocess.run(["hyprctl", "setcursor", name, str(size)], stdout=subprocess.DEVNULL, check=False)
+    subprocess.run(["dbus-update-activation-environment", "--systemd", f"XCURSOR_THEME={name}",
+                    f"HYPRCURSOR_THEME={name}", f"XCURSOR_SIZE={size}", f"HYPRCURSOR_SIZE={size}"], check=False)
+    subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", name], check=False)
+    subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", str(size)], check=False)
 
 
 def read_font():
@@ -421,14 +441,13 @@ def set_other(key, raw):
             raise ValueError("Unknown pointer.")
         POINTER.parent.mkdir(parents=True, exist_ok=True)
         POINTER.write_text(raw + "\n")
-        # Apps draw their own pointer from XCURSOR_THEME as they start: a reload gives Hyprland's
-        # environment the new one (hyprland.lua reads the file), and systemd and D-Bus get it too.
-        # Windows already open keep theirs until they are started again.
-        subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
-        subprocess.run(["hyprctl", "setcursor", raw, "32"], stdout=subprocess.DEVNULL, check=False)
-        subprocess.run(["dbus-update-activation-environment", "--systemd", f"XCURSOR_THEME={raw}",
-                        f"HYPRCURSOR_THEME={raw}"], check=False)
-        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", raw], check=False)
+        apply_pointer(raw, read_pointer()["pointer_size"])
+    elif key == "pointer_size":
+        if int(raw) not in POINTER_SIZES:
+            raise ValueError("Pointer size is 24, 28, 32, 36 or 42.")
+        POINTER_SIZE.parent.mkdir(parents=True, exist_ok=True)
+        POINTER_SIZE.write_text(f"{int(raw)}\n")
+        apply_pointer(read_pointer()["pointer"], int(raw))
     elif key == "menu_size":
         if not 0.5 <= float(raw) <= 1.5:
             raise ValueError("Menu size is between 50 and 150 %.")

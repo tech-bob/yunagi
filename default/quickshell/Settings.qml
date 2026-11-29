@@ -101,6 +101,7 @@ Scope {
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
     readonly property var pointerOptions: [["White", "Yunagi"], ["Black", "Yunagi-Black"], ["Soft cyan", "Yunagi-Soft"],
                                            ["Rainbow", "Yunagi-Rainbow"], ["Outline", "Yunagi-Outline"], ["Pixel", "Yunagi-Pixel"]]
+    readonly property var pointerSizeOptions: [["24 px", 24], ["28 px", 28], ["32 px", 32], ["36 px", 36], ["42 px", 42]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
@@ -135,6 +136,8 @@ Scope {
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
             { label: "Pointer", detail: "Windows already open, and the bar, change at the next login", icon: "\uf245",
               key: "pointer", kind: "choice", options: pointerOptions, value: optionLabel(pointerOptions, settings.pointer) },
+            { label: "Pointer size", detail: "From 24 to 42 px; open windows change when started again", icon: "\uf0b2",
+              key: "pointer_size", kind: "choice", options: pointerSizeOptions, value: optionLabel(pointerSizeOptions, settings.pointer_size) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
             { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" }
