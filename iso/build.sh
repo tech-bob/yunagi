@@ -49,8 +49,10 @@ if [ "$offline" = yes ]; then
            networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs snapper snap-pac
            e2fsprogs dosfstools pipewire pipewire-alsa pipewire-jack pipewire-pulse
            gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware)
-    pacman -Sy --dbpath "$work/pkgdb" --noconfirm
-    pacman -Sw --dbpath "$work/pkgdb" --cachedir "$pkgrepo" --noconfirm "${pkgs[@]}"
+    # pacman downloads as the alpm user, which cannot reach a checkout in a private home
+    sed '/^DownloadUser/d' /etc/pacman.conf >"$work/pacman.conf"
+    pacman -Sy --config "$work/pacman.conf" --dbpath "$work/pkgdb" --noconfirm
+    pacman -Sw --config "$work/pacman.conf" --dbpath "$work/pkgdb" --cachedir "$pkgrepo" --noconfirm "${pkgs[@]}"
     repo-add -q "$pkgrepo/yunagi.db.tar.zst" "$pkgrepo"/*.pkg.tar.zst
     # The installer points core and extra at this one repository
     for r in core extra; do ln -sf yunagi.db.tar.zst "$pkgrepo/$r.db"; done
