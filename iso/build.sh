@@ -34,8 +34,13 @@ cp -r airootfs/. "$prof/airootfs/"
 mkdir -p "$prof/airootfs/usr/share/yunagi"
 git -c safe.directory='*' -C "$repo" archive HEAD | tar -x -C "$prof/airootfs/usr/share/yunagi"
 
-# Kaku, Kazu and Utsu at the version in apps.version, so installing needs no GitHub
-git clone -q --branch "$(cat "$repo/apps.version")" https://github.com/tech-bob/yunagi-apps "$prof/airootfs/usr/share/yunagi-apps"
+# Kaku, Kazu and Utsu at the version in apps.version, so installing needs no GitHub.
+# From the builder's own clone when there is one (the GitHub repo may be private)
+apps_url=https://github.com/tech-bob/yunagi-apps
+apps_src=$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/.local/share/yunagi-apps
+[ -d "$apps_src/.git" ] || apps_src=$apps_url
+GIT_TERMINAL_PROMPT=0 git -c safe.directory='*' clone -q --branch "$(cat "$repo/apps.version")" "$apps_src" "$prof/airootfs/usr/share/yunagi-apps"
+git -C "$prof/airootfs/usr/share/yunagi-apps" remote set-url origin "$apps_url"
 
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}
