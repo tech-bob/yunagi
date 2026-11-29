@@ -247,7 +247,7 @@ def read_transparency():
 
 # Pointer: Yunagi's white or black (cursors/); Hyprland reads the file at start
 POINTER = MENU_SIZE.parent / "pointer"
-POINTERS = ("Yunagi", "Yunagi-Black", "Yunagi-Soft", "Yunagi-Rainbow", "Yunagi-Outline", "Yunagi-Pixel")
+POINTERS = ("Yunagi", "Yunagi-Black", "Yunagi-Outline", "Yunagi-Pixel")
 
 
 POINTER_SIZE = MENU_SIZE.parent / "pointer-size"

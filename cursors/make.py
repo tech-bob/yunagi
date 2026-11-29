@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Yunagi's pointers: plain ones in the Windows way, drawn here as SVG on a 32 px grid,
 rendered with rsvg-convert and packed as Xcursor themes, chosen in Appearance → Pointer:
-Yunagi/ (white, black edge), Yunagi-Black/, Yunagi-Soft/ (cyan), Yunagi-Rainbow/,
-Yunagi-Outline/ and Yunagi-Pixel/. Run it after a change
+Yunagi/ (white, black edge), Yunagi-Black/, Yunagi-Outline/ and Yunagi-Pixel/. Run it after a change
 and commit the result: install copies Yunagi/ as it is, without building."""
 import math
 import os
@@ -142,8 +141,6 @@ def invert(body):
 
 # --- More styles, chosen in Appearance → Pointer -----------------------------------------
 
-RAINBOW = ["#f87171", "#fb923c", "#facc15", "#4ade80", "#22d3ee", "#60a5fa", "#c084fc", "#f472b6"]
-NAVY = "#0f1226"
 DOUBLE = "M3 16 L9 10 V14 H23 V10 L29 16 L23 22 V18 H9 V22 Z"
 MOVE = ("M16 2 L21 7 H18 V14 H25 V11 L30 16 L25 21 V18 H18 V25 H21 L16 30 L11 25 H14 V18 "
         "H7 V21 L2 16 L7 11 V14 H14 V7 H11 Z")
@@ -153,9 +150,9 @@ FINGERS = "M15 12.5 V17 M19 13.5 V17 M23 15 V17.5"
 CIRCLE = "M26 16 A10 10 0 1 1 6 16 A10 10 0 1 1 26 16 M9.2 9.2 L22.8 22.8"
 
 
-class Soft:
-    """Filled in Yunagi's cyan with a dark rounded edge."""
-    body, edge, defs = "#22d3ee", NAVY, ""
+class Vector:
+    """A style drawn as paths: solid shapes, lines with an edge, a spinner ring."""
+    body, edge, defs = "#fff", "#000", ""
 
     def solid(self, d):
         return f'<path d="{d}" fill="{self.body}" stroke="{self.edge}" stroke-width="1.7" stroke-linejoin="round"/>'
@@ -174,27 +171,7 @@ class Soft:
                 f'fill="none" stroke="{self.body}" stroke-width="{w}" stroke-linecap="round"/></g>')
 
 
-class Rainbow(Soft):
-    """The rainbow of the YUNAGI wordmark, across the pointer, with a black edge."""
-    body, edge = "url(#rb)", "#000"
-    defs = ('<defs><linearGradient id="rb" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="30" y2="30">'
-            + "".join(f'<stop offset="{i / 7:.3f}" stop-color="{c}"/>' for i, c in enumerate(RAINBOW))
-            + "</linearGradient></defs>")
-
-    def solid(self, d):
-        return f'<path d="{d}" fill="{self.body}" stroke="{self.edge}" stroke-width="1.25" stroke-linejoin="round"/>'
-
-    def ring(self, cx, cy, r, w, turn):
-        parts = []
-        for i, c in enumerate(RAINBOW):
-            a0 = 2 * math.pi * (i / 8 + turn) - math.pi / 2
-            a1 = 2 * math.pi * ((i + 1) / 8 + turn) - math.pi / 2 + 0.03
-            parts.append(f'<path d="M{cx + r * math.cos(a0):.2f} {cy + r * math.sin(a0):.2f} A{r} {r} 0 0 1 '
-                         f'{cx + r * math.cos(a1):.2f} {cy + r * math.sin(a1):.2f}" fill="none" stroke="{c}" stroke-width="{w}"/>')
-        return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#000" stroke-width="{w + 2.4}"/>' + "".join(parts)
-
-
-class Outline(Soft):
+class Outline(Vector):
     """Only a white line with a black edge, almost clear inside."""
     body, edge = "#fff", "#000"
 
@@ -433,8 +410,6 @@ def build(name, comment, shapes, animated, paint=lambda b: b):
 def main():
     build("Yunagi", "Yunagi's pointers", shapes, animated)
     build("Yunagi-Black", "Yunagi's pointers, black", shapes, animated, invert)
-    build("Yunagi-Soft", "Yunagi's pointers, soft cyan", *vector(Soft()))
-    build("Yunagi-Rainbow", "Yunagi's pointers, rainbow", *vector(Rainbow()))
     build("Yunagi-Outline", "Yunagi's pointers, outline", *vector(Outline()))
     build("Yunagi-Pixel", "Yunagi's pointers, pixel", *pixel())
 
