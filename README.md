@@ -86,7 +86,7 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+E` | File manager |
 | `Super+W` | Firefox |
 | `Super+H` | Hermes (when installed from the AI page) |
-| `Super+Shift+F` | Float or tile the window |
+| `Super+F` | Fullscreen, then floating, then tiled again |
 | `Super`+left drag | Move a floating window |
 | `Super`+right drag, `Super+Alt`+left drag | Resize a window (the second for touchpads) |
 | `Super+V` | Clipboard history |
@@ -95,7 +95,6 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+M` | Power menu |
 | `Super+L` | Lock |
 | `Super+T` | Night light |
-| `Super+F` | Fullscreen |
 | `Super+J` | Toggle half/full column width |
 | `Super+C` | Close window |
 | `Super+1–0` | Workspace (`+Shift` moves the window) |

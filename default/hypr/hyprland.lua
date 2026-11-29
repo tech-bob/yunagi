@@ -297,9 +297,19 @@ hl.bind(mainMod .. " + H", hl.dsp.exec_cmd([[hyprctl clients | grep -q 'class: c
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call info toggle"), { description = "System information" })
 -- Packages: open, or close it if it is already open
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd([[hyprctl clients | grep -q 'class: yunagi-pkg$' && hyprctl dispatch "hl.dsp.window.close({window='class:yunagi-pkg'})" || kitty --class yunagi-pkg -o confirm_os_window_close=0 -o window_padding_width=0 -e yunagi-pkg]]), { description = "Packages" })
--- Fullscreen (covers the bar), same key toggles back
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen(), { description = "Fullscreen" })
-hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }), { description = "Float or tile window" })
+-- Steps the window: tiled → fullscreen (covers the bar) → floating → tiled
+hl.bind(mainMod .. " + F", function ()
+    local w = hl.get_active_window()
+    if not w then return end
+    if (w.fullscreen or 0) == 2 then
+        hl.dispatch(hl.dsp.window.fullscreen())
+        if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "toggle" })) end
+    elseif w.floating then
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    else
+        hl.dispatch(hl.dsp.window.fullscreen())
+    end
+end, { description = "Fullscreen, floating, tiled" })
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "Clipboard history" })
 
 -- Maximize (bar visible), toggle
