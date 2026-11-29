@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Snapshots on btrfs: snapper with snap-pac takes one before every pacman run, and the
+snapshots before updates can be started from Limine's menu (Snapshots). Each keeps the
+kernel and initramfs it was taken with, in /boot/yunagi-snapshots.
+
+Layout (made by the installer): @ on /, @home, @log, @pkg, @snapshots on /.snapshots;
+the kernel gets rootflags=subvol=@.
+
+  yunagi-snapshots setup         config, pacman hooks, initcpio hook (install.sh)
+  yunagi-snapshots first         the first snapshot, "Installed" (installer)
+  yunagi-snapshots list          the snapshots
+  yunagi-snapshots kernel        keep the kernel for the newest snapshot (pacman hook)
+  yunagi-snapshots boot          write the Snapshots entries in limine.conf (pacman hook)
+  yunagi-snapshots rollback [N]  make snapshot N the system; N is the one started, if any
+"""
+import datetime
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+HERE = Path(__file__).resolve().parent
+SNAPS = Path("/.snapshots")
+KEEP = Path("/boot/yunagi-snapshots")
+KERNEL = Path("/boot/vmlinuz-linux")
+INITRD = Path("/boot/initramfs-linux.img")
+LIMINE = (Path("/boot/limine.conf"), Path("/boot/limine/limine.conf"), Path("/boot/EFI/BOOT/limine.conf"),
+          Path("/boot/EFI/arch-limine/limine.conf"))
+BEGIN = "# yunagi-snapshots begin: written by yunagi-snapshots, changes here are lost"
+END = "# yunagi-snapshots end"
+# Entries in the boot menu, newest first
+SHOWN = 8
+
+SNAPPER = """# Yunagi: snapshots before and after pacman runs (snap-pac), no timeline
+SUBVOLUME="/"
+FSTYPE="btrfs"
+QGROUP=""
+SPACE_LIMIT="0.5"
+FREE_LIMIT="0.2"
+ALLOW_USERS=""
+ALLOW_GROUPS="wheel"
+SYNC_ACL="no"
+BACKGROUND_COMPARISON="yes"
+NUMBER_CLEANUP="yes"
+NUMBER_MIN_AGE="1800"
+NUMBER_LIMIT="20"
+NUMBER_LIMIT_IMPORTANT="5"
+TIMELINE_CREATE="no"
+TIMELINE_CLEANUP="yes"
+EMPTY_PRE_POST_CLEANUP="yes"
+EMPTY_PRE_POST_MIN_AGE="1800"
+"""
+
+HOOK_KERNEL = """[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Keeping the kernel for the snapshot...
+When = PreTransaction
+Exec = /usr/local/bin/yunagi-snapshots kernel
+"""
+
+HOOK_BOOT = """[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Snapshots in the boot menu...
+When = PostTransaction
+Exec = /usr/local/bin/yunagi-snapshots boot
+"""
+
+
+def fail(msg):
+    print(f"yunagi-snapshots: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def snapshots():
+    """[(num, type, date, description, important)], oldest first."""
+    out = []
+    for info in SNAPS.glob("*/info.xml"):
+        try:
+            x = ET.parse(info).getroot()
+        except ET.ParseError:
+            continue
+        num = int(x.findtext("num", "0"))
+        if num == 0 or not (info.parent / "snapshot").is_dir():
+            continue
+        date = datetime.datetime.strptime(x.findtext("date", ""), "%Y-%m-%d %H:%M:%S")
+        date = date.replace(tzinfo=datetime.timezone.utc).astimezone()
+        important = any(d.findtext("key") == "important" and d.findtext("value") == "yes"
+                        for d in x.findall("userdata"))
+        out.append((num, x.findtext("type", ""), date, x.findtext("description", ""), important))
+    return sorted(out)
+
+
+def bootable():
+    """Snapshots that can be started: before an update or single, with a kept kernel."""
+    return [s for s in snapshots() if s[1] in ("pre", "single") and (SNAPS / str(s[0]) / "yunagi-kernel").is_file()]
+
+
+def kernel():
+    """Copy the kernel and initramfs now in /boot for the newest snapshot without one."""
+    if not SNAPS.is_dir() or not KERNEL.is_file() or not INITRD.is_file():
+        return
+    todo = [s for s in snapshots() if s[1] in ("pre", "single")]
+    if not todo or (SNAPS / str(todo[-1][0]) / "yunagi-kernel").exists():
+        return
+    h = hashlib.sha256()
+    for f in (KERNEL, INITRD):
+        with open(f, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+    key = h.hexdigest()[:12]
+    d = KEEP / key
+    if not d.is_dir():
+        d.mkdir(parents=True)
+        shutil.copyfile(KERNEL, d / KERNEL.name)
+        shutil.copyfile(INITRD, d / INITRD.name)
+    (SNAPS / str(todo[-1][0]) / "yunagi-kernel").write_text(key + "\n")
+
+
+def limine_conf():
+    return next((p for p in LIMINE if p.is_file()), None)
+
+
+def boot():
+    """Write the Snapshots entries and drop kept kernels no snapshot uses."""
+    conf = limine_conf()
+    if conf is None or not SNAPS.is_dir():
+        return
+    text = conf.read_text()
+    text = re.sub(rf"\n*^{re.escape(BEGIN)}$.*?^{re.escape(END)}$\n?", "\n", text, flags=re.M | re.S)
+    # The kernel line of the first Linux entry, with the root moved to the snapshot
+    m = re.search(r"(?im)^[ \t]*(?:kernel_)?cmdline:[ \t]*([^\n]*rootflags=subvol=/?@(?=[ \t]|$)[^\n]*)$", text)
+    shown = bootable()[-SHOWN:][::-1]
+    if m and shown:
+        base = m.group(1).strip()
+        lines = [BEGIN, "/Snapshots"]
+        for num, _, date, desc, _ in shown:
+            key = (SNAPS / str(num) / "yunagi-kernel").read_text().strip()
+            cmd = re.sub(r"rootflags=subvol=/?@(?=\s|$)", f"rootflags=subvol=@snapshots/{num}/snapshot", base)
+            title = f"{date:%Y-%m-%d %H:%M}  {desc or 'snapshot'}"[:60].replace("/", " ")
+            lines += [f"//{num}  {title}", "    protocol: linux",
+                      f"    path: boot():/yunagi-snapshots/{key}/{KERNEL.name}",
+                      f"    cmdline: {cmd} yunagi_snapshot={num}",
+                      f"    module_path: boot():/yunagi-snapshots/{key}/{INITRD.name}", ""]
+        lines.append(END)
+        text = text.rstrip("\n") + "\n\n" + "\n".join(lines) + "\n"
+    if text != conf.read_text():
+        conf.write_text(text)
+    used = {(SNAPS / str(s[0]) / "yunagi-kernel").read_text().strip() for s in bootable()}
+    if KEEP.is_dir():
+        for d in KEEP.iterdir():
+            if d.name not in used:
+                shutil.rmtree(d)
+
+
+def started():
+    """The snapshot this boot runs from, if any."""
+    m = re.search(r"\byunagi_snapshot=(\d+)", Path("/proc/cmdline").read_text())
+    return int(m.group(1)) if m else None
+
+
+def show():
+    now = started()
+    for num, kind, date, desc, important in snapshots():
+        if kind == "post":
+            continue
+        mark = " ← started" if num == now else ""
+        boots = "boot" if (SNAPS / str(num) / "yunagi-kernel").is_file() else "    "
+        print(f"{num:>4}  {date:%Y-%m-%d %H:%M}  {boots}  {desc}{mark}")
+
+
+def first():
+    subprocess.run(["snapper", "--no-dbus", "-c", "root", "create", "-d", "Installed",
+                    "--userdata", "important=yes"], check=True)
+    kernel()
+    boot()
+
+
+def setup():
+    """Snapper and the hooks; only on the btrfs layout the installer makes."""
+    opts = subprocess.run(["findmnt", "-no", "FSTYPE,OPTIONS", "/"], capture_output=True, text=True).stdout
+    if not opts.startswith("btrfs") or not re.search(r"subvol=/@(,|\s|$)", opts) or not SNAPS.is_dir():
+        print("Snapshots: the root is not Yunagi's btrfs layout, skipped.")
+        return
+    write = lambda p, s, mode=0o644: (Path(p).parent.mkdir(parents=True, exist_ok=True),
+                                      Path(p).write_text(s), os.chmod(p, mode))
+    write("/etc/snapper/configs/root", SNAPPER, 0o640)
+    write("/etc/conf.d/snapper", 'SNAPPER_CONFIGS="root"\n')
+    shutil.copyfile(Path(__file__).resolve(), "/usr/local/bin/yunagi-snapshots")
+    os.chmod("/usr/local/bin/yunagi-snapshots", 0o755)
+    # After snap-pac's pre snapshot (05-) and its post snapshot (zy-)
+    write("/etc/pacman.d/hooks/06-yunagi-snapshot-kernel.hook", HOOK_KERNEL)
+    write("/etc/pacman.d/hooks/zz-yunagi-snapshot-boot.hook", HOOK_BOOT)
+    # Cleaned-up snapshots leave the boot menu too
+    write("/etc/systemd/system/snapper-cleanup.service.d/yunagi.conf",
+          "[Service]\nExecStartPost=/usr/local/bin/yunagi-snapshots boot\n")
+    # A started snapshot is read-only; the initramfs lays a writable layer in RAM on top
+    boot_dir = HERE.parent / "boot/snapshots"
+    write("/etc/initcpio/install/yunagi-snapshot", (boot_dir / "install").read_text())
+    write("/etc/initcpio/hooks/yunagi-snapshot", (boot_dir / "hook").read_text())
+    write("/etc/mkinitcpio.conf.d/yunagi-snapshot.conf", (boot_dir / "mkinitcpio.conf").read_text())
+    subprocess.run(["systemctl", "enable", "snapper-cleanup.timer"], check=True)
+    print("Snapshots: snapper and the boot menu entries are set up.")
+    if not os.environ.get("YUNAGI_DEFER_INITRAMFS"):
+        subprocess.run(["mkinitcpio", "-P"], check=True)
+        if not bootable():
+            first()
+
+
+def rollback(num):
+    if num is None:
+        num = started()
+        if num is None:
+            fail("give the number of the snapshot (yunagi-snapshots list), or start it from the boot menu first")
+    key_file = SNAPS / str(num) / "yunagi-kernel"
+    if not (SNAPS / str(num) / "snapshot").is_dir():
+        fail(f"there is no snapshot {num}")
+    if not key_file.is_file():
+        fail(f"snapshot {num} has no kept kernel")
+    keep = KEEP / key_file.read_text().strip()
+    dev = subprocess.run(["findmnt", "-nvo", "SOURCE", str(SNAPS)], capture_output=True, text=True).stdout.strip()
+    if not dev:
+        fail("cannot find the btrfs device")
+    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    with tempfile.TemporaryDirectory() as top:
+        subprocess.run(["mount", "-o", "subvolid=5", dev, top], check=True)
+        try:
+            t = Path(top)
+            if not (t / "@").is_dir():
+                fail("no @ subvolume on the device")
+            # The old system is kept as @old-DATE until the next rollback
+            for old in t.glob("@old-*"):
+                subprocess.run(["btrfs", "subvolume", "delete", "-R", str(old)], check=False,
+                               stdout=subprocess.DEVNULL)
+            (t / "@").rename(t / f"@old-{stamp}")
+            subprocess.run(["btrfs", "subvolume", "snapshot", str(t / "@snapshots" / str(num) / "snapshot"), str(t / "@")],
+                           check=True, stdout=subprocess.DEVNULL)
+        finally:
+            subprocess.run(["umount", top], check=False)
+    # The snapshot's own kernel; its initramfs also stands in for the fallback until the next build
+    shutil.copyfile(keep / KERNEL.name, KERNEL)
+    for name in (INITRD.name, "initramfs-linux-fallback.img"):
+        if name == INITRD.name or (Path("/boot") / name).exists():
+            shutil.copyfile(keep / INITRD.name, Path("/boot") / name)
+    print(f"Snapshot {num} is now the system; the one before is kept as @old-{stamp}. Restart to use it.")
+
+
+def main():
+    args = sys.argv[1:]
+    cmd = args[0] if args else "list"
+    if cmd == "list":
+        show()
+        return
+    if os.geteuid() != 0:
+        fail("run it with sudo")
+    if cmd == "setup":
+        setup()
+    elif cmd == "first":
+        first()
+    elif cmd == "kernel":
+        kernel()
+    elif cmd == "boot":
+        boot()
+    elif cmd == "rollback":
+        rollback(int(args[1]) if len(args) > 1 else None)
+    else:
+        print(__doc__.strip())
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

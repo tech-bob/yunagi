@@ -161,6 +161,12 @@ if [ -n "$keyboard" ]; then
         as_root install -Dm644 /dev/stdin /etc/X11/xorg.conf.d/00-keyboard.conf
 fi
 
+# Snapshots before every pacman run, startable from Limine; only on the installer's btrfs layout
+if [ "$(findmnt -no FSTYPE /)" = btrfs ] && [ -d /.snapshots ]; then
+    as_root pacman -S --needed --noconfirm snapper snap-pac
+    as_root python3 bin/yunagi-snapshots setup
+fi
+
 fi # config_only
 
 # fish as the shell; config-only too when run as root (the AI account)

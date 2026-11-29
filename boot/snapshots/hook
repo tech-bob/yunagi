@@ -1,0 +1,13 @@
+#!/usr/bin/ash
+# Yunagi: a snapshot started from the boot menu is read-only; lay a writable layer in RAM
+# on top, so the desktop starts as usual. Changes are gone at the next start.
+
+run_latehook() {
+    [ -n "$yunagi_snapshot" ] || return 0
+    mkdir -p /yunagi_lower /yunagi_ram
+    mount --move /new_root /yunagi_lower
+    mount -t tmpfs yunagi_ram /yunagi_ram
+    mkdir -p /yunagi_ram/upper /yunagi_ram/work
+    mount -t overlay -o lowerdir=/yunagi_lower,upperdir=/yunagi_ram/upper,workdir=/yunagi_ram/work \
+        yunagi_snapshot /new_root
+}

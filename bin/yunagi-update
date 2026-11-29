@@ -135,6 +135,10 @@ if changed bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage; then
     say "AI scripts"
     sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 fi
+if changed bin/yunagi-snapshots boot/snapshots && [ -x /usr/local/bin/yunagi-snapshots ]; then
+    say "Snapshots"
+    sudo python3 bin/yunagi-snapshots setup
+fi
 if changed default/chromium-policy.json; then
     say "Chromium policy"
     sudo install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json

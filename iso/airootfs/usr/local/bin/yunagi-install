@@ -363,7 +363,9 @@ while :; do
     fi
 
     header
-    fs=$(printf 'ext4\nbtrfs\n' | gum choose --header "File system")
+    fs=$(printf '%s\n' "btrfs   snapshots before every update, start an older one from the boot menu" \
+        "ext4    plain, no snapshots" | gum choose --header "File system") || fs=btrfs
+    fs=${fs%% *}
     if [[ $mode == Change* ]]; then
         action="Keep $efi (FAT32)"
         [ "$efi_format" = yes ] && action="Format $efi as FAT32"
@@ -541,7 +543,23 @@ cmds="$mkfs '$root'"
 run_step 0 4 "$cmds" ||
     fail "Formatting failed, see $log"
 { echo "root=$root efi=$efi home=$home"; lsblk -f "$disk"; } >>"$log" 2>&1
-mount "$root" "$mnt" >>"$log" 2>&1 || fail "Could not mount $root, see $log"
+if [ "$fs" = btrfs ]; then
+    # Subvolumes: the system in @ (what a snapshot holds), home, logs and the package cache
+    # beside it, and the snapshots in their own, so a rollback keeps them all
+    btrfs_opts=noatime,compress=zstd:1
+    {
+        mount "$root" "$mnt"
+        for sv in @ @home @log @pkg @snapshots; do btrfs subvolume create "$mnt/$sv"; done
+        umount "$mnt"
+        mount -o "$btrfs_opts,subvol=@" "$root" "$mnt"
+        [ -n "$home" ] || mount --mkdir -o "$btrfs_opts,subvol=@home" "$root" "$mnt/home"
+        mount --mkdir -o "$btrfs_opts,subvol=@log" "$root" "$mnt/var/log"
+        mount --mkdir -o "$btrfs_opts,subvol=@pkg" "$root" "$mnt/var/cache/pacman/pkg"
+        mount --mkdir -o "$btrfs_opts,subvol=@snapshots" "$root" "$mnt/.snapshots"
+    } >>"$log" 2>&1 || fail "Could not make the btrfs subvolumes on $root, see $log"
+else
+    mount "$root" "$mnt" >>"$log" 2>&1 || fail "Could not mount $root, see $log"
+fi
 mount --mkdir -t vfat -o umask=0077 "$efi" "$mnt/boot" >>"$log" 2>&1 || fail "Could not mount $efi, see $log"
 if [ -n "$home" ]; then
     mount --mkdir "$home" "$mnt/home" >>"$log" 2>&1 || fail "Could not mount $home, see $log"
@@ -591,6 +609,8 @@ fi
 run_step 4 70 "archinstall --config '$cfg/config.json' --creds '$cfg/creds.json' --silent --skip-boot $ai_flags" ||
     fail "The base system failed to install, see $log"
 rm -rf "$cfg"
+# A rollback makes a new @ with another id: fstab finds the subvolumes by name only
+[ "$fs" = btrfs ] && sed -i 's/,subvolid=[0-9]*//' "$mnt/etc/fstab"
 
 # The installed system sees the local repository too, until Yunagi is in place
 if [ -d "$offline_repo" ]; then
@@ -608,10 +628,13 @@ else
     boot_args="root=UUID=$(blkid -s UUID -o value "$root")"
 fi
 boot_args+=" rw rootfstype=$fs zswap.enabled=0"
+[ "$fs" = btrfs ] && boot_args+=" rootflags=subvol=@"
 # The initramfs is built once at the end: until then pacman's mkinitcpio hook is off
 mkdir -p "$mnt/etc/pacman.d/hooks"
 ln -sf /dev/null "$mnt/etc/pacman.d/hooks/90-mkinitcpio-install.hook"
-run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed limine efibootmgr" ||
+boot_pkgs="limine efibootmgr"
+[ "$fs" = btrfs ] && boot_pkgs+=" btrfs-progs"
+run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed $boot_pkgs" ||
     fail "Could not install the boot loader, see $log"
 {
     if [ -d /sys/firmware/efi ]; then
@@ -652,6 +675,11 @@ country=$(awk -v tz="$timezone" '$3 == tz { print $1 }' /usr/share/zoneinfo/zone
 # One initramfs build with everything in place (Plymouth, unlocking)
 rm -f "$mnt/etc/pacman.d/hooks/90-mkinitcpio-install.hook"
 run_step 96 100 "arch-chroot '$mnt' mkinitcpio -P" || fail "Could not build the initramfs, see $log"
+# The first snapshot, the system as installed (also in the boot menu)
+if [ -x "$mnt/usr/local/bin/yunagi-snapshots" ]; then
+    arch-chroot "$mnt" /usr/local/bin/yunagi-snapshots first >>"$log" 2>&1 ||
+        echo "The first snapshot failed; the system works without it" >>"$log"
+fi
 # Back to the normal mirrors and signature checks on the installed system
 if [ -d "$offline_repo" ]; then
     printf '%s\n' "$mirrors" >"$mnt/etc/pacman.d/mirrorlist"

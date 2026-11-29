@@ -46,7 +46,7 @@ if [ "$offline" = yes ]; then
     mkdir -p "$pkgrepo" "$work/pkgdb"
     mapfile -t pkgs < <(grep -hv -e '^#' -e '^$' "$repo"/packages*.txt "$repo"/apps.txt)
     pkgs+=(base sudo linux linux-firmware mkinitcpio intel-ucode amd-ucode zram-generator
-           networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs
+           networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs snapper snap-pac
            e2fsprogs dosfstools pipewire pipewire-alsa pipewire-jack pipewire-pulse
            gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware)
     pacman -Sy --dbpath "$work/pkgdb" --noconfirm

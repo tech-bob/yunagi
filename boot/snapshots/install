@@ -1,0 +1,11 @@
+#!/bin/bash
+# Yunagi: a started snapshot gets a writable layer in RAM (hooks/yunagi-snapshot)
+
+build() {
+    add_module overlay
+    add_runscript
+}
+
+help() {
+    echo "With yunagi_snapshot=N on the kernel line, the read-only root gets a tmpfs overlay."
+}

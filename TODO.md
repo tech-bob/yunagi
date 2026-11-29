@@ -1,9 +1,11 @@
 # Next
 
-- **btrfs and snapshots:** btrfs by default with subvolumes (`@`, `@home`, `@log`,
-  `@pkg`), snapper and snap-pac for a snapshot before and after every pacman run,
-  and snapshots as Limine boot entries (our own, since `limine-snapper-sync` is
-  only in the AUR).
+- **btrfs and snapshots, test in a VM:** written 2026-11-29, not run yet. Installer: btrfs
+  first in the list, subvolumes `@`, `@home`, `@log`, `@pkg`, `@snapshots`; snapper and
+  snap-pac; `bin/yunagi-snapshots` keeps each snapshot's kernel in /boot/yunagi-snapshots,
+  writes Limine's Snapshots entries and does `rollback`; a started snapshot gets a tmpfs
+  overlay (boot/snapshots, udev-based initramfs only). Check: fstab after archinstall,
+  starting a snapshot, rollback, encrypted root, BIOS. Later a Snapshots page in Settings.
 - **Image install:** build a zstd-compressed btrfs image of Arch and Yunagi with
   the ISO and write it to disk, instead of installing packages one by one
   (Omarchy installs in under a minute this way). This also makes every ISO
