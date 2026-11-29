@@ -245,6 +245,19 @@ def read_transparency():
             "window_transparency": read(WINDOW_LEVEL, "medium")}
 
 
+# Pointer: Yunagi's white or black (cursors/); Hyprland reads the file at start
+POINTER = MENU_SIZE.parent / "pointer"
+POINTERS = ("Yunagi", "Yunagi-Black")
+
+
+def read_pointer():
+    try:
+        name = POINTER.read_text().strip()
+    except OSError:
+        name = ""
+    return {"pointer": name if name in POINTERS else POINTERS[0]}
+
+
 def read_font():
     try:
         return {"font": FONT.read_text().strip() or FONTS[0]}
@@ -403,6 +416,13 @@ def set_other(key, raw):
         KITTY_FONT.parent.mkdir(parents=True, exist_ok=True)
         KITTY_FONT.write_text(f"font_family {raw}\n")
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
+    elif key == "pointer":
+        if raw not in POINTERS:
+            raise ValueError("Unknown pointer.")
+        POINTER.parent.mkdir(parents=True, exist_ok=True)
+        POINTER.write_text(raw + "\n")
+        subprocess.run(["hyprctl", "setcursor", raw, "32"], stdout=subprocess.DEVNULL, check=False)
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", raw], check=False)
     elif key == "menu_size":
         if not 0.5 <= float(raw) <= 1.5:
             raise ValueError("Menu size is between 50 and 150 %.")
@@ -452,6 +472,7 @@ def get_all(idle_text):
     out.update(read_menu_size())
     out.update(read_sounds())
     out.update(read_font())
+    out.update(read_pointer())
     out.update(read_transparency())
     out.update(read_theme())
     out.update(read_display_name())

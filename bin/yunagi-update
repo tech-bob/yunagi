@@ -168,11 +168,15 @@ if changed yunagi-pkg; then
 fi
 
 # Yunagi's pointers
-if changed cursors || [ ! -d /usr/share/icons/Yunagi ]; then
+if changed cursors || [ ! -d /usr/share/icons/Yunagi-Black ]; then
     say "Pointers"
-    sudo rm -rf /usr/share/icons/Yunagi
-    sudo cp -r cursors/Yunagi /usr/share/icons/Yunagi
-    gsettings set org.gnome.desktop.interface cursor-theme Yunagi 2>/dev/null || true
+    for t in Yunagi Yunagi-Black; do
+        sudo rm -rf "/usr/share/icons/$t"
+        sudo cp -r "cursors/$t" "/usr/share/icons/$t"
+    done
+    # The one chosen in Appearance → Pointer
+    pointer=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer" 2>/dev/null || echo Yunagi)
+    gsettings set org.gnome.desktop.interface cursor-theme "$pointer" 2>/dev/null || true
     gsettings set org.gnome.desktop.interface cursor-size 32 2>/dev/null || true
 fi
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Yunagi's pointers: plain ones in the Windows way, drawn here as SVG on a 32 px grid,
-rendered with rsvg-convert and packed as an Xcursor theme in Yunagi/. Run it after a change
+rendered with rsvg-convert and packed as Xcursor themes: Yunagi/ (white with a black edge)
+and Yunagi-Black/ (black with a white edge), chosen in Appearance → Pointer. Run it after a change
 and commit the result: install copies Yunagi/ as it is, without building."""
 import os
 import shutil
@@ -9,7 +10,8 @@ import subprocess
 import tempfile
 
 here = os.path.dirname(os.path.abspath(__file__))
-theme = os.path.join(here, "Yunagi")
+# Theme name → swap white and black
+themes = {"Yunagi": False, "Yunagi-Black": True}
 sizes = [24, 32, 48, 64]
 accent = "#22d3ee"
 
@@ -134,11 +136,18 @@ def xcursor(images):
     return head + toc + chunks
 
 
-def main():
+def invert(body):
+    return body.replace("#fff", "#TMP").replace("#000", "#fff").replace("#TMP", "#000")
+
+
+def build(name, black):
+    theme = os.path.join(here, name)
     shutil.rmtree(theme, ignore_errors=True)
     os.makedirs(os.path.join(theme, "cursors"))
+    comment = "Yunagi's pointers, black" if black else "Yunagi's pointers"
     open(os.path.join(theme, "index.theme"), "w").write(
-        "[Icon Theme]\nName=Yunagi\nComment=Yunagi's pointers\nInherits=Adwaita\n")
+        f"[Icon Theme]\nName={name}\nComment={comment}\nInherits=Adwaita\n")
+    paint = invert if black else (lambda b: b)
     with tempfile.TemporaryDirectory() as tmp:
         def hot(spot, size):
             return (round(spot[0] * size / 32), round(spot[1] * size / 32))
@@ -146,19 +155,24 @@ def main():
         for name, (spot, body) in shapes.items():
             images = []
             for s in sizes:
-                wh, argb = pixels(render(body, s, tmp))
+                wh, argb = pixels(render(paint(body), s, tmp))
                 images.append((s, wh, hot(spot, s), 0, argb))
             open(os.path.join(theme, "cursors", name), "wb").write(xcursor(images))
         for name, (spot, frame) in animated.items():
             images = []
             for s in sizes:
                 for i in range(FRAMES):
-                    wh, argb = pixels(render(frame(i / FRAMES), s, tmp))
+                    wh, argb = pixels(render(paint(frame(i / FRAMES)), s, tmp))
                     images.append((s, wh, hot(spot, s), DELAY, argb))
             open(os.path.join(theme, "cursors", name), "wb").write(xcursor(images))
     for target, names in aliases.items():
         for n in names:
             os.symlink(target, os.path.join(theme, "cursors", n))
+
+
+def main():
+    for name, black in themes.items():
+        build(name, black)
 
 
 if __name__ == "__main__":

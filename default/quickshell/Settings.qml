@@ -99,6 +99,7 @@ Scope {
     readonly property var themeChoiceOptions: themeOptions.concat([["New theme with AI…", "__ai"]])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
+    readonly property var pointerOptions: [["White", "Yunagi"], ["Black", "Yunagi-Black"]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
     readonly property var menuSizeOptions: [["Small · 80 %", 0.8], ["90 %", 0.9], ["Normal · 100 %", 1]]
     // Menu size from yunagi-settings; the launcher reads the same file
@@ -131,6 +132,8 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
+            { label: "Pointer", detail: "White with a black edge, or black with a white edge", icon: "\uf245",
+              key: "pointer", kind: "choice", options: pointerOptions, value: optionLabel(pointerOptions, settings.pointer) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
             { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" }

@@ -73,9 +73,16 @@ end)
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
-hl.env("XCURSOR_THEME", "Yunagi")
+-- The pointer chosen in Appearance → Pointer (white Yunagi or Yunagi-Black)
+local pointer_theme = "Yunagi"
+local pointer_file = io.open((os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/yunagi/pointer")
+if pointer_file then
+    pointer_theme = pointer_file:read("l") or pointer_theme
+    pointer_file:close()
+end
+hl.env("XCURSOR_THEME", pointer_theme)
 hl.env("XCURSOR_SIZE", "32")
-hl.env("HYPRCURSOR_THEME", "Yunagi")
+hl.env("HYPRCURSOR_THEME", pointer_theme)
 hl.env("HYPRCURSOR_SIZE", "32")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "xdgdesktopportal")
