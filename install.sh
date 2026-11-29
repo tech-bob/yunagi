@@ -129,7 +129,19 @@ appsdir="$home/.local/share/yunagi-apps"
 apps_ver=$(cat apps.version)
 as_user git -C "$appsdir" checkout -q "$apps_ver" 2>/dev/null ||
     { as_user git -C "$appsdir" fetch -q --tags && as_user git -C "$appsdir" checkout -q "$apps_ver"; }
-as_root sh "$appsdir/build.sh"
+if [ -x "$appsdir/dist/kaku" ]; then
+    # Built when the ISO was made: copied in, no compiler needed
+    for a in kaku kazu utsu; do
+        as_root install -Dm755 "$appsdir/dist/$a" "/usr/local/bin/$a"
+        as_root install -Dm644 "$appsdir/$a/$a.desktop" "/usr/share/applications/$a.desktop"
+        as_root install -Dm644 "$appsdir/$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"
+    done
+    as_root gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+    # Only for this install: a later version is built from source by yunagi-update
+    as_user rm -rf "$appsdir/dist"
+else
+    as_root sh "$appsdir/build.sh"
+fi
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 

@@ -11,6 +11,8 @@ here=$PWD
 repo=$(dirname "$here")
 
 [ "$EUID" -eq 0 ] || exec sudo "$0" "$@"
+# Kaku, Kazu and Utsu are built here, so installing needs no compiler
+command -v cmake >/dev/null || { echo "Building the ISO needs cmake: sudo pacman -S cmake" >&2; exit 1; }
 
 offline=no
 [ "${1:-}" = --offline ] && offline=yes
@@ -44,6 +46,12 @@ for d in "$(dirname "$repo")/yunagi-apps" "$(getent passwd "${SUDO_USER:-root}" 
 done
 GIT_TERMINAL_PROMPT=0 git -c safe.directory='*' -c advice.detachedHead=false clone -q --branch "$(cat "$repo/apps.version")" "$apps_src" "$prof/airootfs/usr/share/yunagi-apps"
 git -C "$prof/airootfs/usr/share/yunagi-apps" remote set-url origin "$apps_url"
+# Built here; install.sh copies dist/ in and needs no cmake or gcc on the installed system
+apps_dir=$prof/airootfs/usr/share/yunagi-apps
+cmake -S "$apps_dir" -B "$work/apps-build" -DCMAKE_BUILD_TYPE=Release >/dev/null
+cmake --build "$work/apps-build" -j"$(nproc)"
+for a in kaku kazu utsu; do install -Dm755 "$work/apps-build/$a/$a" "$apps_dir/dist/$a"; done
+echo dist/ >>"$apps_dir/.git/info/exclude"
 
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}
@@ -60,7 +68,7 @@ if [ "$offline" = yes ]; then
            networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs snapper snap-pac
            e2fsprogs dosfstools pipewire pipewire-alsa pipewire-jack pipewire-pulse
            gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware
-           cmake gcc make qt6-declarative layer-shell-qt grim wl-clipboard)  # building Kaku, Kazu and Utsu
+           qt6-declarative layer-shell-qt grim wl-clipboard)  # Kaku, Kazu and Utsu
     # pacman downloads as the alpm user, which cannot reach a checkout in a private home
     sed '/^DownloadUser/d' /etc/pacman.conf >"$work/pacman.conf"
     pacman -Sy --config "$work/pacman.conf" --dbpath "$work/pkgdb" --noconfirm
