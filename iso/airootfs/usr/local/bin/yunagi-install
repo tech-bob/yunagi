@@ -695,6 +695,7 @@ run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed $boot_pkgs" ||
 
 mkdir -p "$mnt/home/$user/.local/share"
 cp -r "$src" "$mnt/home/$user/.local/share/yunagi"
+[ -d /usr/share/yunagi-apps ] && cp -r /usr/share/yunagi-apps "$mnt/home/$user/.local/share/yunagi-apps"
 arch-chroot "$mnt" chown -R "$user:$user" "/home/$user/.local"
 run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' $desktop_args $apps --keyboard '$kb_xkb'" ||
     fail "The $desktop_name install failed, see $log"

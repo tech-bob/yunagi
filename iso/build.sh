@@ -34,6 +34,9 @@ cp -r airootfs/. "$prof/airootfs/"
 mkdir -p "$prof/airootfs/usr/share/yunagi"
 git -c safe.directory='*' -C "$repo" archive HEAD | tar -x -C "$prof/airootfs/usr/share/yunagi"
 
+# Kaku, Kazu and Utsu at the version in apps.version, so installing needs no GitHub
+git clone -q --branch "$(cat "$repo/apps.version")" https://github.com/tech-bob/yunagi-apps "$prof/airootfs/usr/share/yunagi-apps"
+
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}
 sudo -u "$cargo_user" -H cargo build --release --manifest-path "$repo/yunagi-pkg/Cargo.toml" --target-dir "$repo/yunagi-pkg/target"
@@ -48,7 +51,8 @@ if [ "$offline" = yes ]; then
     pkgs+=(base sudo linux linux-firmware mkinitcpio intel-ucode amd-ucode zram-generator
            networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs snapper snap-pac
            e2fsprogs dosfstools pipewire pipewire-alsa pipewire-jack pipewire-pulse
-           gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware)
+           gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware
+           cmake gcc qt6-declarative layer-shell-qt grim wl-clipboard)  # building Kaku, Kazu and Utsu
     # pacman downloads as the alpm user, which cannot reach a checkout in a private home
     sed '/^DownloadUser/d' /etc/pacman.conf >"$work/pacman.conf"
     pacman -Sy --config "$work/pacman.conf" --dbpath "$work/pkgdb" --noconfirm

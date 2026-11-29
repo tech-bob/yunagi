@@ -124,9 +124,11 @@ fi
 as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
 # Kaku, Kazu and Utsu (tech-bob/yunagi-apps) at the version in apps.version, built from source
 appsdir="$home/.local/share/yunagi-apps"
+# (the ISO brings a clone, so an offline install needs no network)
 [ -d "$appsdir/.git" ] || as_user git clone -q https://github.com/tech-bob/yunagi-apps "$appsdir"
-as_user git -C "$appsdir" fetch -q --tags
-as_user git -C "$appsdir" checkout -q "$(cat apps.version)"
+apps_ver=$(cat apps.version)
+as_user git -C "$appsdir" checkout -q "$apps_ver" 2>/dev/null ||
+    { as_user git -C "$appsdir" fetch -q --tags && as_user git -C "$appsdir" checkout -q "$apps_ver"; }
 as_root sh "$appsdir/build.sh"
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
