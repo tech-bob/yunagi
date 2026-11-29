@@ -209,7 +209,10 @@ welcome
 
 # The offline ISO carries every package; then the network is optional
 offline_repo=/opt/yunagi/repo
-choices=("Connect to Wi-Fi" "Try again")
+choices=()
+# Wi-Fi only offered when there is a Wi-Fi device (none in a virtual machine)
+iwctl device list 2>/dev/null | grep -q station && choices+=("Connect to Wi-Fi")
+choices+=("Try again")
 [ -d "$offline_repo" ] && choices+=("Install without network")
 choices+=("Quit")
 while ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; do
@@ -218,7 +221,7 @@ while ! ping -c1 -W3 archlinux.org >/dev/null 2>&1; do
         "Install without network") break ;;
         "Connect to Wi-Fi")
             dev=$(iwctl device list | awk '/station/ { print $2; exit }')
-            [ -n "$dev" ] || fail "No Wi-Fi device found."
+            [ -n "$dev" ] || continue
             iwctl station "$dev" scan; sleep 3
             ssid=$(iwctl station "$dev" get-networks | sed 's/\x1b\[[0-9;]*m//g' | awk 'NR > 4 && NF { sub(/^ *> */, ""); sub(/  +(psk|open|8021x).*/, ""); print }' |
                 gum filter --header "Network" --placeholder "Type to search")
