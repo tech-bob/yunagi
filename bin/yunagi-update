@@ -168,9 +168,9 @@ if changed yunagi-pkg; then
 fi
 
 # Yunagi's pointers
-if changed cursors || [ ! -d /usr/share/icons/Yunagi-Black ]; then
+if changed cursors || [ ! -d /usr/share/icons/Yunagi-Pixel ]; then
     say "Pointers"
-    for t in Yunagi Yunagi-Black; do
+    for t in $(cd cursors && ls -d Yunagi*); do
         sudo rm -rf "/usr/share/icons/$t"
         sudo cp -r "cursors/$t" "/usr/share/icons/$t"
     done

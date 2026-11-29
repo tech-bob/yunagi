@@ -131,8 +131,8 @@ as_root sh "$appsdir/build.sh"
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 
-# Yunagi's pointers, white and black (cursors/, made by cursors/make.py)
-for t in Yunagi Yunagi-Black; do
+# Yunagi's pointer themes (cursors/, made by cursors/make.py)
+for t in $(cd cursors && ls -d Yunagi*); do
     as_root rm -rf "/usr/share/icons/$t"
     as_root cp -r "cursors/$t" "/usr/share/icons/$t"
 done
