@@ -26,6 +26,10 @@
   are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
   `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
   KDE without Hyprland is not offered.
+- **Icons in four colours** (bob 2026-11-30): our own icons, drawn the way the pointers are
+  (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
+  between. Show examples in an artifact first, as with the pointers. bob is happy with the
+  pointers and likes the pixel style a lot.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
