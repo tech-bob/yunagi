@@ -131,12 +131,6 @@ as_root sh "$appsdir/build.sh"
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
 
-# Yunagi's pointer themes (cursors/, made by cursors/make.py)
-for t in $(cd cursors && ls -d Yunagi*); do
-    as_root rm -rf "/usr/share/icons/$t"
-    as_root cp -r "cursors/$t" "/usr/share/icons/$t"
-done
-
 # Login: SDDM with the Yunagi theme, active from the next boot
 # Files of your own there (theme.conf.user, a video) stay
 as_root install -d /usr/share/sddm/themes/yunagi
@@ -191,6 +185,14 @@ if [ "$repo" != "$share" ]; then
         cp -a "$repo" "$share"
     fi
 fi
+
+# Yunagi's pointer themes (cursors/, made by cursors/make.py) in ~/.local/share/icons:
+# Hyprland starts without XDG_DATA_DIRS and finds pointers only there, not in /usr/share/icons
+as_user mkdir -p "$home/.local/share/icons"
+for t in $(cd "$share/cursors" && ls -d Yunagi*); do
+    as_user rm -rf "$home/.local/share/icons/$t"
+    as_user cp -r "$share/cursors/$t" "$home/.local/share/icons/$t"
+done
 
 # Shared media in /home/delat; ~/Pictures/wallpapers becomes a link there (needs root,
 # so not for --config-only as the user)

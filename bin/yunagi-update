@@ -168,11 +168,13 @@ if changed yunagi-pkg; then
 fi
 
 # Yunagi's pointers
-if changed cursors || [ ! -d /usr/share/icons/Yunagi-Pixel ]; then
+# In ~/.local/share/icons: Hyprland finds pointers only there (see install.sh)
+if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
     say "Pointers"
+    mkdir -p "$HOME/.local/share/icons"
     for t in $(cd cursors && ls -d Yunagi*); do
-        sudo rm -rf "/usr/share/icons/$t"
-        sudo cp -r "cursors/$t" "/usr/share/icons/$t"
+        rm -rf "$HOME/.local/share/icons/$t"
+        cp -r "cursors/$t" "$HOME/.local/share/icons/$t"
     done
     # The one chosen in Appearance → Pointer
     pointer=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer" 2>/dev/null || echo Yunagi)
