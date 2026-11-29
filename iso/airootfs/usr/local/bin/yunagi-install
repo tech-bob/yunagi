@@ -23,10 +23,14 @@ export GUM_TABLE_BORDER_FOREGROUND=8 GUM_TABLE_HEADER_FOREGROUND=7
 # The Linux console has 16 colours; set them to Yunagi's. Slot 6 is the pale green of the sweep.
 setpal() {
     if [ "$TERM" = linux ]; then printf '\e]P%X%s' "$1" "$2"; else printf '\e]4;%d;#%s\a' "$1" "$2"; fi
+    # In a terminal (trying it out) the background is its own colour
+    [ "$TERM" = linux ] || [ "$1" != 0 ] || printf '\e]11;#%s\a' "$2"
 }
+# The background of every screen, and the maze walls a step lighter
+BG=0f1226 WALL=232a4d
 # Rainbow for the logo: 1 red, 9 orange, 3 yellow, 2 green, 14 cyan, 4 blue, 5 violet, 13 pink
-for p in 0:08080a 1:f87171 2:4ade80 3:facc15 4:60a5fa 5:c084fc 6:b9f5d0 7:f4f4f2 \
-         8:8a8a96 9:fb923c 10:4ade80 11:fde68a 12:93c5fd 13:f472b6 14:22d3ee 15:f4f4f2; do
+for p in 0:$BG 1:f87171 2:4ade80 3:facc15 4:60a5fa 5:c084fc 6:b9f5d0 7:f4f4f2 \
+         8:8a8a96 9:fb923c 10:$WALL 11:fde68a 12:93c5fd 13:f472b6 14:22d3ee 15:f4f4f2; do
     setpal "${p%%:*}" "${p#*:}"
 done
 
@@ -63,7 +67,9 @@ export GUM_CONFIRM_PADDING="0 0 0 $(( pad - 1 ))"
 
 # Draws the logo with its top at row $1; a light sweeps across at column $2 (-99: none).
 # A pixel shows once REVEAL reaches its APPEAR time, and flashes white just after.
-RAINBOW=(1 9 3 2 14 4 5 13) GREEN=0 SHIFT=0 REVEAL=9999 APPEAR=()
+RAINBOW=(1 9 3 2 14 4 5 13) GREEN=0
+# Accents for the questions, the rainbow without red (red is for errors)
+ACCENTS=(14 4 5 13 9 3 2) ACC=-1 SHIFT=0 REVEAL=9999 APPEAR=()
 fgc() { (( $1 < 8 )) && REPLY="3$1" || REPLY="9$(( $1 - 8 ))"; }
 draw_logo() {
     local top=$1 sweep=$2 r x t b d s out base i
@@ -92,12 +98,27 @@ draw_logo() {
     done
 }
 
-# Question screens: the green logo stays at the top, the question below it
+# gum's colours for the next question
+accent() {
+    export GUM_CHOOSE_CURSOR_FOREGROUND=$1 GUM_CHOOSE_SELECTED_FOREGROUND=$1
+    export GUM_FILTER_INDICATOR_FOREGROUND=$1 GUM_FILTER_MATCH_FOREGROUND=$1 GUM_FILTER_PROMPT_FOREGROUND=$1
+    export GUM_INPUT_CURSOR_FOREGROUND=$1 GUM_INPUT_PROMPT_FOREGROUND=$1
+    export GUM_CONFIRM_SELECTED_BACKGROUND=$1 GUM_SPIN_SPINNER_FOREGROUND=$1
+}
+
+# Question screens: the rainbow logo stays at the top, the question below it
 TOP=2
 header() {
+    ACC=$(( (ACC + 1) % ${#ACCENTS[@]} ))
+    accent ${ACCENTS[ACC]}
     printf '\e[%d;1H\e[J' $(( TOP + LH ))
     if [ -n "${1:-}" ]; then
-        printf '\e[%d;%dH\e[37m%s\e[0m\e[%d;1H' $(( TOP + LH + 2 )) "$CX" "$1" $(( TOP + LH + 4 ))
+        # One line or several, each at the logo's left edge; the question goes below
+        local y=$(( TOP + LH + 2 )) line
+        while IFS= read -r line; do
+            printf '\e[%d;%dH\e[37m%s\e[0m' "$y" "$CX" "$line"; y=$(( y + 1 ))
+        done <<<"$1"
+        printf '\e[%d;1H' $(( y + 1 ))
     else
         printf '\e[%d;1H' $(( TOP + LH + 2 ))
     fi
@@ -169,16 +190,14 @@ welcome() {
             fi
         fi
     done
-    # Clear all but the logo, glide it up to the top and let it turn green
+    # Clear all but the logo, glide it up to the top, one sweep of light
     printf '\e[%d;1H\e[J' $(( top + LH ))
     for ((y = top; y >= TOP; y--)); do
         draw_logo "$y" -99
         printf '\e[%d;1H\e[2K' $(( y + LH ))
         sleep 0.012
     done
-    GREEN=2
     for ((sweep = -12; sweep <= LW + 12; sweep += 3)); do draw_logo "$TOP" "$sweep"; sleep 0.01; done
-    GREEN=1
     draw_logo "$TOP" -99
     stty echo
     printf '\e[?25h'
@@ -272,8 +291,10 @@ while :; do
 
     header
     stars=$(printf '%*s' ${#pass1} ''); stars=${stars// /•}
+    i=0
     for row in "Language|$lang_name" "Keyboard|$kb_xkb" "Timezone|$timezone" "Username|$user" "Password|$stars" "Encryption|$encrypt_name" "Hostname|$hostname" "Desktop|$desktop_name"; do
-        printf '%*s\e[32m•\e[0m \e[90m%-11s\e[97m%s\e[0m\n' "$pad" "" "${row%%|*}" "${row#*|}"
+        fgc "${RAINBOW[i++ % ${#RAINBOW[@]}]}"
+        printf '%*s\e[%sm•\e[0m \e[90m%-11s\e[97m%s\e[0m\n' "$pad" "" "$REPLY" "${row%%|*}" "${row#*|}"
     done
     echo
     [ "$(printf 'Yes\nNo, change it\n' | gum choose --header "Does this look right?")" = Yes ] && break
@@ -320,23 +341,29 @@ while :; do
     read -r free_start free_sectors < <(sfdisk -F "$disk" 2>/dev/null |
         awk '$1 ~ /^[0-9]+$/ && $3 > n { n = $3; s = $1 } END { print s + 0, n + 0 }')
     free_bytes=$(( free_sectors * $(blockdev --getss "$disk") ))
-    modes="Erase the whole disk"
-    (( free_bytes >= 20 * 1024 ** 3 )) && modes+=$'\n'"Use free space ($(gib "$free_bytes"))"
-    [ -n "$(partition_options root)" ] && [ -n "$(partition_options efi)" ] && modes+=$'\n'"Use existing partitions"
-    modes+=$'\n'"Edit partitions (cfdisk)"$'\n'"Choose a different disk"
+    modes="Full disk install       erase everything on the disk"
+    (( free_bytes >= 20 * 1024 ** 3 )) && modes+=$'\n'"Free space install      $(gib "$free_bytes") free, existing data is kept"
+    modes+=$'\n'"Manual partitioning    make or pick the partitions yourself"$'\n'"Choose a different disk"
     # What is on the disk now, so the choice is an informed one
     table=$(lsblk -lno NAME,SIZE,FSTYPE,LABEL "$disk" | tail -n +2 | sed 's/^/  /')
     [ -n "$table" ] || table="  (no partitions)"
     header
-    mode=$(gum choose --header "Install on $disk"$'\n\n'"$table"$'\n' <<<"$modes")
+    mode=$(gum choose --header "Select installation mode on $disk"$'\n\n'"$table"$'\n' <<<"$modes") || continue
+    mode=${mode%%  *}
     [[ $mode == Choose* ]] && continue
 
-    if [[ $mode == Edit* ]]; then
-        cfdisk --color=never "$disk" || continue
+    if [[ $mode == Full* ]]; then
+        header "Everything on $disk is erased:"$'\n\n'"$table"
+        gum confirm "Erase $disk and install Yunagi?" --default=false || continue
+        mode=Erase
+    elif [[ $mode == Free* ]]; then
+        mode=Free
+    else
+        # cfdisk to make partitions; quit it unchanged to pick existing ones
+        header "cfdisk opens: make root (20 GiB+) and EFI System (512 MiB+), or quit to pick existing ones."
+        sleep 2
+        cfdisk --color=never "$disk" || true
         udevadm settle
-        mode=Change
-    fi
-    if [[ $mode == "Use existing partitions" ]]; then
         mode=Change
     fi
     if [[ $mode == Change* ]]; then
@@ -430,10 +457,10 @@ maze() {
     awk -v p="$1" -v cols="$cols" -v rows="$rows" 'function fg(c) { return c < 8 ? "3" c : "9" (c - 8) }
         function cls(x, y) {
             if (y >= GH) return 0
-            if ((x, y) in P) { i = P[x, y]; return i == k - 1 ? 6 : (k - 1 - i < 8 ? 2 : 3) }
-            return substr(R[y], x + 1, 1) == "#" ? 4 : 0
+            if ((x, y) in P) { i = P[x, y]; return i >= k - 2 ? 7 : RB[int(i * 8 / n) % 8 + 1] }
+            return substr(R[y], x + 1, 1) == "#" ? 10 : 0
         }
-        NR == 1 { GW = $1; GH = $2; n = $3; next }
+        NR == 1 { GW = $1; GH = $2; n = $3; split("1 9 3 2 14 4 5 13", RB); next }
         NR <= GH + 1 { R[NR - 2] = $0; next }
         { WX[NR - GH - 2] = $1; WY[NR - GH - 2] = $2 }
         END {
@@ -447,7 +474,7 @@ maze() {
                     else if (t == b) s = "\033[0;" fg(t) "m█"
                     else if (b == 0) s = "\033[0;" fg(t) "m▀"
                     else if (t == 0) s = "\033[0;" fg(b) "m▄"
-                    else s = "\033[" fg(t) ";4" b "m▀"
+                    else s = "\033[" fg(t) ";" (b < 8 ? "4" b : "10" (b - 8)) "m▀"
                     line = line s
                 }
                 printf "%s\033[0m", line
@@ -459,7 +486,6 @@ maze() {
 
 PCT=0
 progress_start() {
-    setpal 4 26262c; setpal 3 1f6b41
     printf '\e[2J\e[?25l'
     maze_new
     maze 0
@@ -698,8 +724,6 @@ done_screen() {
     local t="Installed $desktop_name in $(( SECONDS / 60 ))m $(( SECONDS % 60 ))s"
     local m="You can now remove the install medium"
     local b="  Reboot Now  "
-    # The progress maze borrowed slots 3 and 4; give the rainbow its yellow and blue back
-    setpal 3 facc15; setpal 4 60a5fa
     GREEN=0
     stty -echo
     printf '\e[2J\e[?25l'

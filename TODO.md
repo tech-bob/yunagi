@@ -10,13 +10,11 @@
   the ISO and write it to disk, instead of installing packages one by one
   (Omarchy installs in under a minute this way). This also makes every ISO
   offline.
-- **Installer, look and disk step** (bob 2026-11-27, from Omarchy's installer): the whole
-  installer in Yunagi's rainbow colours, a big pixel-style YUNAGI wordmark on top as
-  Omarchy's, and not a plain black background (Omarchy's has a coloured one). Disk step
-  as Omarchy's: "Select installation mode on /dev/nvme0n1" → Full disk install / Free
-  space install (alongside existing data) / Choose a different disk, plus **Manual
-  partitioning** (make the partitions yourself). Erase any disk from there too, without
-  dropping to the shell. More on the colours to come from bob.
+- **Installer, look and disk step, test in a VM:** written 2026-11-29. Background `BG` at the
+  top of yunagi-install (navy #0f1226 to try; grey as Omarchy's if it does not fit), the logo
+  stays in the rainbow, each question takes the next rainbow colour, the maze way is drawn in
+  the rainbow. Disk step: Full disk install (with a confirm) / Free space install / Manual
+  partitioning (cfdisk, then pick root and EFI) / Choose a different disk.
 - **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
   login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
   (Weston, or KWin with KDE) leaves no Xorg running; xorg-server stays installed (sddm needs
