@@ -133,7 +133,7 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
-            { label: "Pointer", detail: "White, black, soft cyan, rainbow, outline or pixel", icon: "\uf245",
+            { label: "Pointer", detail: "Windows already open, and the bar, change at the next login", icon: "\uf245",
               key: "pointer", kind: "choice", options: pointerOptions, value: optionLabel(pointerOptions, settings.pointer) },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
