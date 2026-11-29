@@ -318,12 +318,45 @@ ApplicationWindow {
         }
     }
 
+    // A button in the unsaved dialog: takes Tab focus, filled while focused; Enter or Space presses it
+    component AskButton: Button {
+        id: ask
+        flat: true
+        focusPolicy: Qt.StrongFocus
+        font.family: Theme.mono
+        font.pixelSize: 14
+        padding: 0
+        leftPadding: 18
+        rightPadding: 18
+        implicitHeight: 38
+        Keys.onReturnPressed: clicked()
+        Keys.onEnterPressed: clicked()
+        contentItem: Text {
+            text: ask.text
+            font: ask.font
+            color: ask.activeFocus ? Theme.surface : Theme.text
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+        background: Rectangle {
+            radius: Theme.square ? 0 : height / 2
+            color: ask.activeFocus ? Theme.primary
+                 : ask.hovered ? Theme.surfaceContainerHighest
+                 : Theme.surfaceContainer
+            border.width: ask.activeFocus ? 0 : 1
+            border.color: Theme.outlineVariant
+            Behavior on color { ColorAnimation { duration: 120 } }
+        }
+    }
+
     Popup {
         id: unsaved
         anchors.centerIn: parent
         modal: true
-        padding: 22
+        focus: true
+        padding: 28
         closePolicy: Popup.CloseOnEscape
+        onOpened: saveButton.forceActiveFocus()
         onClosed: { win.asking = -1; if (win.current) win.current.takeFocus(); }
         background: Rectangle {
             color: Theme.surfaceContainerHigh
@@ -331,18 +364,18 @@ ApplicationWindow {
             border.width: Theme.square ? 2 : 1
             border.color: Theme.square ? Theme.primary : Theme.outlineVariant
         }
-        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.45) }
+        Overlay.modal: Rectangle { color: Qt.rgba(0, 0, 0, 0.55) }
         enter: Transition {
             NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 }
             NumberAnimation { property: "scale"; from: 0.94; to: 1; duration: 160; easing.type: Easing.OutCubic }
         }
         contentItem: ColumnLayout {
-            spacing: 6
+            spacing: 8
             Text {
                 text: "Unsaved changes"
                 color: Theme.primary
                 font.family: Theme.mono
-                font.pixelSize: 12
+                font.pixelSize: 13
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 1.5
             }
@@ -350,23 +383,44 @@ ApplicationWindow {
                 text: "Save " + (win.asking >= 0 ? tabs.get(win.asking).name : "") + " before closing?"
                 color: Theme.text
                 font.family: "Noto Sans"
-                font.pixelSize: 17
-                Layout.bottomMargin: 14
+                font.pixelSize: 22
+                font.weight: Font.Medium
+                wrapMode: Text.Wrap
+                Layout.maximumWidth: 460
+            }
+            Text {
+                text: "Your changes are lost if you don't save."
+                color: Theme.textDim
+                font.family: "Noto Sans"
+                font.pixelSize: 15
+                Layout.bottomMargin: 18
             }
             RowLayout {
-                spacing: 6
+                spacing: 10
                 Layout.alignment: Qt.AlignRight
-                Chip {
+                AskButton {
+                    id: dontSaveButton
                     text: "Don't save"
+                    KeyNavigation.tab: cancelButton
+                    KeyNavigation.backtab: saveButton
+                    KeyNavigation.right: cancelButton
                     onClicked: { const i = win.asking; unsaved.close(); win.dropTab(i); }
                 }
-                Chip {
+                AskButton {
+                    id: cancelButton
                     text: "Cancel"
+                    KeyNavigation.tab: saveButton
+                    KeyNavigation.backtab: dontSaveButton
+                    KeyNavigation.left: dontSaveButton
+                    KeyNavigation.right: saveButton
                     onClicked: { win.quitting = false; unsaved.close(); }
                 }
-                Chip {
+                AskButton {
+                    id: saveButton
                     text: "Save"
-                    highlighted: true
+                    KeyNavigation.tab: dontSaveButton
+                    KeyNavigation.backtab: cancelButton
+                    KeyNavigation.left: cancelButton
                     onClicked: { const i = win.asking; unsaved.close(); win.save(i, () => win.dropTab(i)); }
                 }
             }
