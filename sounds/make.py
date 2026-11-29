@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, notify-low, notify-wood, notify-piano, rest, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -159,6 +159,8 @@ def build(only=()):
                                    (0.2, note(523.25, 1.7, ((1, 1.0),), 2.4, 0.06), 0.55)), 0.3),
         "notify-wood": (lambda: mix((0, note(392, 1.5, WOOD, 3.2, 0.02), 0.8), (0.18, note(587.33, 1.6, WOOD, 2.8, 0.02), 0.55)), 0.3),
         "notify-piano": (lambda: mix((0, rhodes(440, 1.4, 2.6, 0.9), 0.8), (0.16, rhodes(659.25, 1.5, 2.4, 0.8), 0.55)), 0.3),
+        # The start of an eye break: two soft notes, a fifth apart, rising gently
+        "eyes": (lambda: mix((0, swell(493.88, 1.8, 0.12), 0.6), (0.3, swell(739.99, 1.8, 0.15), 0.4)), 0.25),
         # The end of an eye break: a fifth that swells in and fades
         "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps

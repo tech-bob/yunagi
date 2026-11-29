@@ -185,6 +185,7 @@ Scope {
             return [
                 sound("notify", "Notification", "Four of Yunagi's · freedesktop: dialog-warning"),
                 sound("critical", "Critical notification", "Four of Yunagi's · freedesktop: complete"),
+                sound("eyes", "Start of an eye break", "Yunagi: two soft rising notes · freedesktop: dialog-information"),
                 sound("rest", "End of an eye break", "Yunagi: a swelling chord · freedesktop: bell"),
                 sound("screenshot", "Screenshot", "Yunagi: Utsu's soft click · freedesktop: camera shutter"),
                 sound("top", "Volume at the top", "Also brightness · Yunagi: a soft tick · freedesktop: audio-volume-change")

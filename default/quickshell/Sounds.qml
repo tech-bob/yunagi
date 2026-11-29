@@ -9,7 +9,7 @@ Singleton {
     readonly property var chosen: {
         try { return JSON.parse(file.text()); } catch (e) { return {}; }
     }
-    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", rest: "yunagi", top: "freedesktop" })
+    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", eyes: "yunagi", rest: "yunagi", top: "freedesktop" })
     readonly property string own: Quickshell.env("HOME") + "/.local/share/yunagi/sounds/"
     readonly property string fd: "/usr/share/sounds/freedesktop/stereo/"
     readonly property var files: ({
@@ -17,6 +17,7 @@ Singleton {
                   piano: own + "notify-piano.oga", freedesktop: fd + "dialog-warning.oga" },
         critical: { yunagi: own + "critical.oga", low: own + "notify-low.oga", wood: own + "notify-wood.oga",
                     piano: own + "notify-piano.oga", freedesktop: fd + "complete.oga" },
+        eyes: { yunagi: own + "eyes.oga", freedesktop: fd + "dialog-information.oga" },
         rest: { yunagi: own + "rest.oga", freedesktop: fd + "bell.oga" },
         top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" },
         // Played by Utsu and yunagi-screenshot; here only to hear it in Settings

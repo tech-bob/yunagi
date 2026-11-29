@@ -34,6 +34,7 @@ Scope {
         target.select();
         left = breakLength;
         showing = true;
+        Sounds.play("eyes");
     }
 
     function finish() {
