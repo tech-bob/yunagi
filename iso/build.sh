@@ -60,7 +60,7 @@ if [ "$offline" = yes ]; then
            networkmanager network-manager-applet limine efibootmgr cryptsetup btrfs-progs snapper snap-pac
            e2fsprogs dosfstools pipewire pipewire-alsa pipewire-jack pipewire-pulse
            gst-plugin-pipewire libpulse wireplumber sof-firmware alsa-firmware
-           cmake gcc qt6-declarative layer-shell-qt grim wl-clipboard)  # building Kaku, Kazu and Utsu
+           cmake gcc make qt6-declarative layer-shell-qt grim wl-clipboard)  # building Kaku, Kazu and Utsu
     # pacman downloads as the alpm user, which cannot reach a checkout in a private home
     sed '/^DownloadUser/d' /etc/pacman.conf >"$work/pacman.conf"
     pacman -Sy --config "$work/pacman.conf" --dbpath "$work/pkgdb" --noconfirm
