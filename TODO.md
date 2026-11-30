@@ -1,6 +1,6 @@
 # Next
 
-- **Snapshots, left:** encrypted root untested; a Snapshots page in Settings.
+- **Snapshots page in Settings:** list, start and roll back snapshots without the terminal.
 - **Image install:** build a zstd-compressed btrfs image of Arch and Yunagi with
   the ISO and write it to disk, instead of installing packages one by one
   (Omarchy installs in under a minute this way). This also makes every ISO
