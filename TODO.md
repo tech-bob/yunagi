@@ -1,10 +1,10 @@
 # Next
 
 - **Snapshots page in Settings:** list, start and roll back snapshots without the terminal.
-- **Image install:** build a zstd-compressed btrfs image of Arch and Yunagi with
-  the ISO and write it to disk, instead of installing packages one by one
-  (Omarchy installs in under a minute this way). This also makes every ISO
-  offline.
+- **Image install** (next, bob 2026-11-30): build.sh pacstraps Arch and Yunagi into a
+  folder and packs it as `system.tar.zst` on the ISO; the installer partitions, unpacks it
+  and then sets only user, password, hostname, timezone, keyboard, fstab, Limine and the
+  initramfs. One ISO, always offline; the offline repo and `--offline` go.
 - **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
   login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
   (Weston, or KWin with KDE) leaves no Xorg running; xorg-server stays installed (sddm needs
