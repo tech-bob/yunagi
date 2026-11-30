@@ -129,7 +129,7 @@ appsdir="$home/.local/share/yunagi-apps"
 apps_ver=$(cat apps.version)
 as_user git -C "$appsdir" checkout -q "$apps_ver" 2>/dev/null ||
     { as_user git -C "$appsdir" fetch -q --tags && as_user git -C "$appsdir" checkout -q "$apps_ver"; }
-if [ -x "$appsdir/dist/kaku" ]; then
+if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644
     # Built when the ISO was made: copied in, no compiler needed
     for a in kaku kazu utsu; do
         as_root install -Dm755 "$appsdir/dist/$a" "/usr/local/bin/$a"
