@@ -261,9 +261,36 @@ Item {
                         font.pointSize: area.font.pointSize
                         font.bold: true
                     }
-                    cursorDelegate: Rectangle {
-                        width: 2
-                        color: Theme.primary
+                    // TextEdit moves the delegate only when the cursor moves, so the caret
+                    // follows the layout itself (mode switch, padding, font)
+                    cursorDelegate: Item {
+                        id: holder
+                        Rectangle {
+                            id: caret
+                            width: 2
+                            color: Theme.primary
+                            property rect r: (area.leftPadding, area.rightPadding, area.topPadding, area.font, area.wrapMode,
+                                              area.width, area.length, area.contentHeight, area.positionToRectangle(area.cursorPosition))
+                            x: r.x - holder.x
+                            y: r.y - holder.y
+                            height: r.height
+                            property bool on: true
+                            opacity: on ? 1 : 0
+                            // Solid while typing or moving, then blinks
+                            Connections {
+                                target: area
+                                function onCursorPositionChanged() { caret.on = true; blink.restart(); }
+                                function onTextChanged() { caret.on = true; blink.restart(); }
+                            }
+                            Timer {
+                                id: blink
+                                interval: 530
+                                repeat: true
+                                running: area.activeFocus
+                                onTriggered: caret.on = !caret.on
+                                onRunningChanged: caret.on = true
+                            }
+                        }
                     }
 
                     Behavior on leftPadding { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
