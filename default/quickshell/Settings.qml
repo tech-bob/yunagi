@@ -65,7 +65,7 @@ Scope {
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
     readonly property string title: ({
-        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", screen: "Screen", lock: "Lock screen", sounds: "Sounds", config: "Config",
+        root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", pointer: "Pointer", screen: "Screen", lock: "Lock screen", sounds: "Sounds", config: "Config",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiapps: "AI apps", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
         choice: optionTitle, input: optionTitle
     })[page] || ""
@@ -133,13 +133,16 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
-            { label: "Pointer", detail: "Windows already open, and the bar, change at the next login", icon: "\uf245",
-              key: "pointer", kind: "choice", options: pointerOptions, value: optionLabel(pointerOptions, settings.pointer) },
-            { label: "Pointer size", detail: "From 24 to 42 px; open windows change when started again", icon: "\uf0b2",
-              key: "pointer_size", kind: "choice", options: pointerSizeOptions, value: optionLabel(pointerSizeOptions, settings.pointer_size) },
+            { label: "Pointer", detail: "Look and size of the mouse pointer", icon: "\uf245", page: "pointer" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
             { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" }
+        ];
+        if (page === "pointer") return [
+            { label: "Look", detail: "Windows already open, and the bar, change at the next login", icon: "\uf245",
+              key: "pointer", kind: "choice", options: pointerOptions, value: optionLabel(pointerOptions, settings.pointer) },
+            { label: "Size", detail: "From 24 to 42 px; open windows change when started again", icon: "\uf0b2",
+              key: "pointer_size", kind: "choice", options: pointerSizeOptions, value: optionLabel(pointerSizeOptions, settings.pointer_size) }
         ];
         if (page === "transparency") return [
             { label: "Bar", detail: "How much of the desktop shows through the bar", icon: "\uf2d1",
@@ -502,7 +505,7 @@ Scope {
         else navigate(page === "choice" || page === "input" ? optionReturn
                       : page === "config" ? "system"
                       : page === "aiusage" || page === "aiapps" ? "ai"
-                      : page === "transparency" ? "appearance"
+                      : page === "transparency" || page === "pointer" ? "appearance"
                       : ["screen", "lock", "sounds", "keyboard", "mouse", "git", "keybinds", "ssh"].includes(page) ? "prefs" : "root");
     }
 
