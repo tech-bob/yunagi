@@ -36,22 +36,12 @@ cp -r airootfs/. "$prof/airootfs/"
 mkdir -p "$prof/airootfs/usr/share/yunagi"
 git -c safe.directory='*' -C "$repo" archive HEAD | tar -x -C "$prof/airootfs/usr/share/yunagi"
 
-# Kaku, Kazu and Utsu at the version in apps.version, so installing needs no GitHub.
-# From the repo beside this one (yunagi-apps next to yunagi), else the builder's installed
-# clone, else GitHub
-apps_url=https://github.com/tech-bob/yunagi-apps
-apps_src=$apps_url
-for d in "$(dirname "$repo")/yunagi-apps" "$(getent passwd "${SUDO_USER:-root}" | cut -d: -f6)/.local/share/yunagi-apps"; do
-    if [ -d "$d/.git" ]; then apps_src=$d; break; fi
-done
-GIT_TERMINAL_PROMPT=0 git -c safe.directory='*' -c advice.detachedHead=false clone -q --branch "$(cat "$repo/apps.version")" "$apps_src" "$prof/airootfs/usr/share/yunagi-apps"
-git -C "$prof/airootfs/usr/share/yunagi-apps" remote set-url origin "$apps_url"
-# Built here; install.sh copies dist/ in and needs no cmake or gcc on the installed system
-apps_dir=$prof/airootfs/usr/share/yunagi-apps
+# Kaku, Kazu and Utsu built here; install.sh copies apps/dist in and needs no cmake or gcc
+# on the installed system
+apps_dir=$prof/airootfs/usr/share/yunagi/apps
 cmake -S "$apps_dir" -B "$work/apps-build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$work/apps-build" -j"$(nproc)"
 for a in kaku kazu utsu; do install -Dm755 "$work/apps-build/$a/$a" "$apps_dir/dist/$a"; done
-echo dist/ >>"$apps_dir/.git/info/exclude"
 
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}

@@ -1,6 +1,6 @@
 # yunagi-apps
 
-The apps made for [Yunagi](https://github.com/tech-bob/yunagi). Each also runs on its own.
+The apps made for Yunagi, in its repo. Each also runs on its own.
 
 | App | | What |
 |---|---|---|

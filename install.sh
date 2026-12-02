@@ -122,13 +122,8 @@ else
     [ -n "$had_rust" ] || as_root pacman -Rns --noconfirm rust
 fi
 as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
-# Kaku, Kazu and Utsu (tech-bob/yunagi-apps) at the version in apps.version, built from source
-appsdir="$home/.local/share/yunagi-apps"
-# (the ISO brings a clone, so an offline install needs no network)
-[ -d "$appsdir/.git" ] || as_user git clone -q https://github.com/tech-bob/yunagi-apps "$appsdir"
-apps_ver=$(cat apps.version)
-as_user git -C "$appsdir" checkout -q "$apps_ver" 2>/dev/null ||
-    { as_user git -C "$appsdir" fetch -q --tags && as_user git -C "$appsdir" checkout -q "$apps_ver"; }
+# Kaku, Kazu and Utsu (apps/)
+appsdir="$repo/apps"
 if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644
     # Built when the ISO was made: copied in, no compiler needed
     for a in kaku kazu utsu; do

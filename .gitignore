@@ -2,6 +2,9 @@
 iso/work/
 iso/out/
 
+# Kaku, Kazu and Utsu built by the ISO build
+apps/dist/
+
 # Rust build output
 yunagi-pkg/target/
 

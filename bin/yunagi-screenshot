@@ -2,7 +2,7 @@
 # yunagi-screenshot [output|region|window|shared]
 #   output  the focused screen      region  an area        window  a window you click
 #   shared  an area, saved in /home/delat/screenshots for the AI account
-# All but shared go to the clipboard. With Utsu (yunagi-apps), region is its smart mode
+# All but shared go to the clipboard. With Utsu (apps/utsu), region is its smart mode
 # (drag an area, click a window or beside them for the screen), and window and output
 # its own; shared stays here. In Plasma, Spectacle: KWin lets only it capture the screen.
 set -e

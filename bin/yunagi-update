@@ -102,7 +102,8 @@ fi
 
 cd "$share"
 say "Fetching"
-git fetch -q --tags --force origin
+# Fails instead of asking for a GitHub sign-in
+GIT_TERMINAL_PROMPT=0 git fetch -q --tags --force origin
 release=$(latest)
 # A release older than what is here (e.g. a checkout of main) is not a step back
 if ! git merge-base --is-ancestor "$release" HEAD; then
@@ -182,16 +183,13 @@ if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
     gsettings set org.gnome.desktop.interface cursor-size "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer-size" 2>/dev/null || echo 32)" 2>/dev/null || true
 fi
 
-# Kaku, Kazu and Utsu (tech-bob/yunagi-apps): the version in apps.version, built when it changes
-appsdir=$HOME/.local/share/yunagi-apps
-[ -d "$appsdir/.git" ] || git clone -q https://github.com/tech-bob/yunagi-apps "$appsdir"
-git -C "$appsdir" fetch -q --tags
-if [ "$(git -C "$appsdir" rev-parse HEAD)" != "$(git -C "$appsdir" rev-parse "$(cat apps.version)^{commit}")" ] \
-    || [ ! -x /usr/local/bin/kaku ]; then
+# Kaku, Kazu and Utsu (apps/): built when they change
+if changed apps || [ ! -x /usr/local/bin/kaku ]; then
     say "Apps: Kaku, Kazu and Utsu"
-    git -C "$appsdir" checkout -q "$(cat apps.version)"
-    sudo sh "$appsdir/build.sh"
+    sudo sh apps/build.sh
 fi
+# Their own clone from before they were in this repo
+rm -rf "$HOME/.local/share/yunagi-apps"
 
 # Shared media in /home/delat, for you and the AI account
 if [ ! -L "$HOME/Pictures/wallpapers" ] || changed shared-media.sh home/Pictures; then

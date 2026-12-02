@@ -24,12 +24,6 @@
   initramfs. One ISO, always offline. On hold: the ISO would be about 3.5–4 GB, and a GitHub
   release file may be at most 2 GB.
 
-- **yunagi-apps: own repo or into Yunagi?** (bob 2026-11-30) Kaku, Kazu and Utsu are in
-  their own repo so they can be used without Yunagi, but it is only local (no GitHub, tag
-  v0.1 set on e11b96f 2026-11-30). Either push it with its tags, or move the apps into this
-  repo (`apps/`) and drop apps.version and the clone in install.sh, yunagi-update and the ISO.
-  bob doubts anyone wants them standalone.
-
 - **UEFI boot menu** of the ISO in Yunagi's look; probably not our own.
 - **Network tool:** our own, in Yunagi's look, for what the network panel does not
   do (VLAN, bridges, saved connections). Until then the panel has IPv4 and DNS of
