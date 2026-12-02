@@ -57,6 +57,7 @@ case $wallpaper in "~/"*) wallpaper=$HOME/${wallpaper#\~/} ;; esac
 [ -f "$wallpaper" ] && plasma-apply-wallpaperimage "$wallpaper" >/dev/null
 plasma-apply-desktoptheme yunagi >/dev/null
 plasma-apply-cursortheme Yunagi >/dev/null 2>&1 || kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Yunagi
+# The splash shows before this runs, so install.sh also copies kde/.config/ksplashrc
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme a2n.kuro
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
