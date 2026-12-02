@@ -361,14 +361,12 @@ do_item() {
 
 # The AI page as a terminal menu (gum): the same rows as in Yunagi's menu
 menu() {
-    local rows choice key name accent rgb
-    # The theme's accent, as in yunagi-present
-    accent=$(python3 -I -c 'import json, os
-print(json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"])' 2>/dev/null || echo "#52d5ff")
-    rgb=$(printf '%d;%d;%d' "0x${accent:1:2}" "0x${accent:3:2}" "0x${accent:5:2}")
-    export GUM_CHOOSE_CURSOR_FOREGROUND=$accent GUM_CHOOSE_SELECTED_FOREGROUND=$accent \
-        GUM_CHOOSE_HEADER_FOREGROUND=$accent GUM_INPUT_CURSOR_FOREGROUND=$accent \
-        GUM_INPUT_HEADER_FOREGROUND=$accent GUM_INPUT_PROMPT_FOREGROUND=$accent
+    local rows choice key name hex
+    # The theme's accent for gum (say's $accent is the same colour as r;g;b)
+    hex=$(printf '#%02x%02x%02x' ${accent//;/ })
+    export GUM_CHOOSE_CURSOR_FOREGROUND=$hex GUM_CHOOSE_SELECTED_FOREGROUND=$hex \
+        GUM_CHOOSE_HEADER_FOREGROUND=$hex GUM_INPUT_CURSOR_FOREGROUND=$hex \
+        GUM_INPUT_HEADER_FOREGROUND=$hex GUM_INPUT_PROMPT_FOREGROUND=$hex
     while true; do
         clear
         "$HOME/.local/bin/yunagi-logo" 2>/dev/null || true
@@ -389,7 +387,7 @@ else:
 if not s["self"] or s.get("own"):
     row("grokbot", "Grok Bot"); row("hermes", "Hermes")
 ')
-        printf '  \e[1;38;2;%smAI\e[0m  \e[2m%s\e[0m\n\n' "$rgb" \
+        printf '  \e[1;38;2;%smAI\e[0m  \e[2m%s\e[0m\n\n' "$accent" \
             "$(status | python3 -I -c 'import json,sys; s=json.load(sys.stdin); print(s["account"] or "no account yet")')"
         choice=$(cut -f2 <<<"$rows" | gum choose --cursor "  › " --header "") || return 0
         key=$(grep -F "$(printf '\t%s' "$choice")" <<<"$rows" | head -1 | cut -f1)
@@ -397,7 +395,7 @@ if not s["self"] or s.get("own"):
         if [ "$key" = account ]; then
             name=$(gum input --header "Name of the AI account" --value ai) || continue
         fi
-        if ( set -e; do_item "$key" $name ); then printf '\n  \e[1;38;2;%sm✓ Done\e[0m' "$rgb"
+        if ( set -e; do_item "$key" $name ); then printf '\n  \e[1;38;2;%sm✓ Done\e[0m' "$accent"
         else printf '\n  \e[1;38;2;247;118;142m✗ Failed\e[0m'; fi
         printf '  \e[2m· Enter to return\e[0m'
         read -r _
