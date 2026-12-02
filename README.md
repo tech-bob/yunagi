@@ -145,7 +145,8 @@ and Grok CLI install, sign in (open the page, type the code) and start there, in
 as the AI account, with each plan's usage under them. The robot turns yellow from
 70 % and red from 90 % of the most used limit; Menu → AI → Usage shows every window
 with its pace. A timer reads the numbers every 5 minutes; only the percentages leave
-the AI account.
+the AI account. In KDE the same robot sits in Plasma's panel (the widget AI usage), with
+the usage and a button for the AI menu.
 
 The agents get a Yunagi skill (`default/agents/skills/yunagi`, linked into
 `~/.claude/skills` and `~/.codex/skills`): the account, `/home/delat`, the shared

@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "se.techbob.yunagi.aiusage",
+        "Name": "AI usage",
+        "Description": "Usage limits of the AI agents, as the robot in Yunagi's bar",
+        "Icon": "applications-science",
+        "Authors": [{ "Name": "techBob" }],
+        "License": "MIT",
+        "Version": "1.0",
+        "Category": "System Information"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
