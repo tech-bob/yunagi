@@ -122,6 +122,7 @@ else
     [ -n "$had_rust" ] || as_root pacman -Rns --noconfirm rust
 fi
 as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
+as_root install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalable/apps/yunagi-pkg.svg
 # Kaku, Kazu and Utsu (apps/)
 appsdir="$repo/apps"
 if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644

@@ -171,6 +171,9 @@ if changed yunagi-pkg; then
     sudo install -Dm755 "$build/target/release/yunagi-pkg" /usr/local/bin/yunagi-pkg
     rm -rf "$build"
     [ -n "$had_rust" ] || sudo pacman -Rns --noconfirm rust
+    sudo install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
+    sudo install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalable/apps/yunagi-pkg.svg
+    sudo gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 fi
 
 # Yunagi's pointers
