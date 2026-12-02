@@ -173,7 +173,7 @@ welcome() {
     # No echo: keys pressed while the logo is drawn would show up on screen
     stty -echo
     printf '\e[?25l'
-    center $(( top + LH + 1 )) 7 $'\e[97mtech\e[92mBob'
+    center $(( top + LH + 1 )) 7 $'\e[97mtech\e[32mBob'
     center $(( top + LH + 2 )) 26 $'\e[90mA lean Arch-based desktop.'
     center $(( top + LH + 5 )) 29 $'\e[97mPress Return to start install'
     center $(( top + LH + 6 )) 39 $'\e[90mEsc  shell · archinstall for plain Arch\e[0m'
