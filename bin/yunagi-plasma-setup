@@ -18,10 +18,11 @@ done
 mkdir -p "$state"
 
 # The robot left of the tray in each panel without one, Meta+U on the first screen's
-# (the old Meta+U for the AI Usage terminal goes)
+# (the AI Usage terminal and its Meta+U go)
 if [ ! -e "$ai" ] && [ -e "$done" ]; then
     qdbus6 org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.unregister \
         yunagi-ai-usage.desktop _launch >/dev/null 2>&1 || true
+    rm -f "$HOME/.local/share/applications/yunagi-ai-usage.desktop"
     qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
         for (const p of panels()) {
             if (p.widgets("se.techbob.yunagi.aiusage").length) continue;
