@@ -1,10 +1,6 @@
 # Next
 
 - **Snapshots page in Settings:** list, start and roll back snapshots without the terminal.
-- **Image install** (next, bob 2026-11-30): build.sh pacstraps Arch and Yunagi into a
-  folder and packs it as `system.tar.zst` on the ISO; the installer partitions, unpacks it
-  and then sets only user, password, hostname, timezone, keyboard, fstab, Limine and the
-  initramfs. One ISO, always offline; the offline repo and `--offline` go.
 - **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
   login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
   (Weston, or KWin with KDE) leaves no Xorg running; xorg-server stays installed (sddm needs
@@ -13,9 +9,7 @@
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
-  are gone). Left: AI and AI Usage in Plasma are plain (`yunagi-ai menu`,
-  `yunagi-ai-usage show`), maybe a Plasma panel widget for usage like the bar's robot.
-  KDE without Hyprland is not offered.
+  are gone). KDE without Hyprland is not offered.
 - **Icons in four colours** (bob 2026-11-30): our own icons, drawn the way the pointers are
   (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
   between. Show examples in an artifact first, as with the pointers. bob is happy with the
@@ -23,6 +17,12 @@
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
+
+- **Image install** (bob 2026-11-30, on hold 2026-12-02): build.sh pacstraps Arch and Yunagi
+  into a folder and packs it as `system.tar.zst` on the ISO; the installer partitions, unpacks
+  it and then sets only user, password, hostname, timezone, keyboard, fstab, Limine and the
+  initramfs. One ISO, always offline. On hold: the ISO would be about 3.5–4 GB, and a GitHub
+  release file may be at most 2 GB.
 
 - **yunagi-apps: own repo or into Yunagi?** (bob 2026-11-30) Kaku, Kazu and Utsu are in
   their own repo so they can be used without Yunagi, but it is only local (no GitHub, tag
