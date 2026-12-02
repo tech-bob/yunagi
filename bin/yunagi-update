@@ -177,10 +177,12 @@ if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
         rm -rf "$HOME/.local/share/icons/$t"
         cp -r "cursors/$t" "$HOME/.local/share/icons/$t"
     done
-    # The one chosen in Appearance → Pointer
-    pointer=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer" 2>/dev/null || echo Yunagi)
-    gsettings set org.gnome.desktop.interface cursor-theme "$pointer" 2>/dev/null || true
-    gsettings set org.gnome.desktop.interface cursor-size "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer-size" 2>/dev/null || echo 32)" 2>/dev/null || true
+    # The one chosen in Appearance → Pointer, unless GTK has another pointer (chosen in KDE)
+    if [[ $(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null) == "'Yunagi"* ]]; then
+        pointer=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer" 2>/dev/null || echo Yunagi)
+        gsettings set org.gnome.desktop.interface cursor-theme "$pointer" 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface cursor-size "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/pointer-size" 2>/dev/null || echo 32)" 2>/dev/null || true
+    fi
 fi
 
 # Kaku, Kazu and Utsu (apps/): built when they change
