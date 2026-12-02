@@ -22,7 +22,9 @@
   into a folder and packs it as `system.tar.zst` on the ISO; the installer partitions, unpacks
   it and then sets only user, password, hostname, timezone, keyboard, fstab, Limine and the
   initramfs. One ISO, always offline. On hold: the ISO would be about 3.5–4 GB, and a GitHub
-  release file may be at most 2 GB.
+  release file may be at most 2 GB. Idea (bob 2026-12-02): it replaces the offline ISO, so two
+  ISOs: the online one on GitHub and the image one on techbob.se (only the latest version),
+  linked from the release with its sha256. Check the VPS's disk and traffic first.
 
 - **UEFI boot menu** of the ISO in Yunagi's look; probably not our own.
 - **Network tool:** our own, in Yunagi's look, for what the network panel does not
