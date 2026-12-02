@@ -1,7 +1,7 @@
 #!/bin/sh
 # yunagi-plasma-setup [--once]: Yunagi's look in Plasma. The panel (kde/panel/yunagi.js) on
-# every screen, the colour scheme Yunagi KDE, the Plasma style Yunagi (Breeze with opaque
-# popups, so the app launcher is as dark as the scheme) and the Kuro splash.
+# every screen, Hyprland's wallpaper, the colour scheme Yunagi KDE, the Plasma style Yunagi
+# (Breeze with opaque popups, so the app launcher is as dark as the scheme) and the Kuro splash.
 # --once: only the first time (Plasma's autostart after an install with --kde); later logins
 # keep what you have chosen since.
 # Every login: the AI usage robot is put into panels from before it existed, once.
@@ -51,6 +51,10 @@ style=$HOME/.local/share/plasma/desktoptheme/yunagi
 mkdir -p "$style/translucent/dialogs"
 cp /usr/share/plasma/desktoptheme/default/opaque/dialogs/background.svgz "$style/translucent/dialogs/"
 plasma-apply-colorscheme YunagiKDE >/dev/null
+# The same picture as Hyprland's (hyprpaper.conf)
+wallpaper=$(sed -n 's/^[[:space:]]*preload[[:space:]]*=[[:space:]]*//p' "$HOME/.config/hypr/hyprpaper.conf" 2>/dev/null | head -1)
+case $wallpaper in "~/"*) wallpaper=$HOME/${wallpaper#\~/} ;; esac
+[ -f "$wallpaper" ] && plasma-apply-wallpaperimage "$wallpaper" >/dev/null
 plasma-apply-desktoptheme yunagi >/dev/null
 plasma-apply-cursortheme Yunagi >/dev/null 2>&1 || kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme Yunagi
 kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
