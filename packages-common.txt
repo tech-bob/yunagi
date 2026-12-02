@@ -9,7 +9,7 @@ noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 
-# Terminal
+# Terminal (gum: the AI menu in a terminal)
 kitty
 fish
 fastfetch
@@ -17,6 +17,7 @@ htop
 ncdu
 vim
 nano
+gum
 
 # System
 python
