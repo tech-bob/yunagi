@@ -24,7 +24,8 @@
   initramfs. One ISO, always offline. On hold: the ISO would be about 3.5–4 GB, and a GitHub
   release file may be at most 2 GB. Idea (bob 2026-12-02): it replaces the offline ISO, so two
   ISOs: the online one on GitHub and the image one on techbob.se (only the latest version),
-  linked from the release with its sha256. Check the VPS's disk and traffic first.
+  linked from the release with its sha256. Traffic is fine (20 TB a month, about 5000
+  downloads); check the VPS's disk. Released as Yunagi 2.0.
 
 - **UEFI boot menu** of the ISO in Yunagi's look; probably not our own.
 - **Network tool:** our own, in Yunagi's look, for what the network panel does not
