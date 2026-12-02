@@ -216,8 +216,8 @@ choices+=("Try again")
 [ -d "$offline_repo" ] && choices+=("Install without network")
 choices+=("Quit")
 # A few seconds at most (without a network the name lookup alone can take half a minute);
-# three pings, one answer is enough
-online() { timeout 6 ping -c3 -i0.5 -W2 archlinux.org >/dev/null 2>&1; }
+# three pings, one answer is enough; -n: no reverse lookups, which can hang a long time
+online() { timeout 6 ping -n -c3 -i0.5 -W2 archlinux.org >/dev/null 2>&1; }
 header "Checking the connection…"
 stty -echo
 while ! online; do
