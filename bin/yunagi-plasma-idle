@@ -1,0 +1,30 @@
+#!/bin/sh
+# yunagi-plasma-idle: hypridle in Plasma (autostart) with ~/.config/hypr/hypridle-plasma.conf.
+# The screensaver closes when KDE turns the screens off, or locks first when that comes sooner:
+# both read from KDE's settings at login, so a changed timer counts from the next login.
+set -eu
+conf=$HOME/.config/hypr/hypridle-plasma.conf
+off=$(kreadconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayIdleTimeoutSec --default 600)
+[ "$off" -gt 0 ] 2>/dev/null || off=0
+if [ "$(kreadconfig6 --file kscreenlockerrc --group Daemon --key Autolock --default true)" = true ]; then
+    lock=$(( $(kreadconfig6 --file kscreenlockerrc --group Daemon --key Timeout --default 5) * 60 ))
+    [ "$off" -eq 0 ] || [ "$lock" -lt "$off" ] && off=$lock
+fi
+run=${XDG_RUNTIME_DIR:-/tmp}/yunagi-hypridle-plasma.conf
+# The listener that closes the screensaver gets that time; with screens never off it goes
+awk -v off="$off" '
+    /listener *\{/ { inblock = 1; n = 0 }
+    !inblock { print; next }
+    { lines[++n] = $0 }
+    /^\}/ {
+        kill = 0
+        for (i = 1; i <= n; i++) if (lines[i] ~ /pkill .*yunagi-screensave/) kill = 1
+        if (kill && off == 0) { inblock = 0; next }
+        for (i = 1; i <= n; i++) {
+            if (kill && lines[i] ~ /^[ \t]*timeout *=/) sub(/=.*/, "= " off, lines[i])
+            print lines[i]
+        }
+        inblock = 0
+    }
+' "$conf" >"$run"
+exec hypridle -c "$run"

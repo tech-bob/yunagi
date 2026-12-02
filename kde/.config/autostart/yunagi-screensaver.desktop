@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=Yunagi screensaver
-Exec=sh -c "exec hypridle -c ~/.config/hypr/hypridle-plasma.conf"
+Exec=sh -c "exec ~/.local/bin/yunagi-plasma-idle"
 OnlyShowIn=KDE;
 X-KDE-autostart-phase=2
