@@ -1,7 +1,7 @@
 // Yunagi's Plasma panel on every screen: on top, floating, opaque (the Plasma style's dark
 // ground), 36 px. Tasks on the left, the menu (Yunagi mark) and the clock in the middle, the
-// AI usage robot and the tray on the right; the clock without date or bold. Replaces the
-// panels there are. Run by yunagi-plasma-setup.
+// AI usage robot and the tray on the right; the clock without date or bold, week numbers
+// in its calendar. Replaces the panels there are. Run by yunagi-plasma-setup.
 for (const p of panels()) p.remove();
 for (let s = 0; s < screenCount; s++) {
     const p = new Panel();
@@ -22,6 +22,7 @@ for (let s = 0; s < screenCount; s++) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", false);
     clock.writeConfig("fontWeight", 400);
+    clock.writeConfig("showWeekNumbers", true);
     p.addWidget("org.kde.plasma.panelspacer");
     p.addWidget("org.kde.plasma.marginsseparator");
     // Meta+U opens it, as the robot in Hyprland (one shortcut: the first screen's)
