@@ -15,6 +15,9 @@ state = "normal";
 unlocked = 0;
 since = 0;
 progress = 0;
+mode = Plymouth.GetMode();
+if (mode == "shutdown" || mode == "reboot") { speed = 0.0628; phase = 3.14; }
+else speed = 0.0209;
 
 fun centre_text(sprite, text, y, r, g, b) {
     image = Image.Text(text, r, g, b);
@@ -49,8 +52,9 @@ fun layout() {
 
 fun refresh() {
     if (width != Window.GetWidth() || height != Window.GetHeight()) layout();
-    # One breath in six seconds, as SDDM's wordmark (refresh runs at 50 Hz); start-up and shutdown alike
-    global.phase += 0.0209;
+    # One breath in six seconds, as SDDM's wordmark (refresh runs at 50 Hz); in two at
+    # shutdown and reboot, which are over before a slow breath shows
+    global.phase += speed;
     glow.SetOpacity(0.3 + 0.5 * (0.5 - 0.5 * Math.Cos(phase)));
     # The bar follows Plymouth's estimate, and creeps on by itself if that stalls
     if (unlocked && state == "normal") {
