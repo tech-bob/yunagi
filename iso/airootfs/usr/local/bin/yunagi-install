@@ -6,6 +6,8 @@ set -euo pipefail
 src=/usr/share/yunagi
 mnt=/mnt
 log=/var/log/yunagi-install.log
+# A terminal left raw by an earlier run that was stopped would break the layout
+stty sane 2>/dev/null || true
 
 # Yunagi colours use the palette slots below, so the Linux console keeps green green.
 unset NO_COLOR
