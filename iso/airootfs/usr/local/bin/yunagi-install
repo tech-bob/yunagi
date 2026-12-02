@@ -215,8 +215,9 @@ iwctl device list 2>/dev/null | grep -q station && choices+=("Connect to Wi-Fi")
 choices+=("Try again")
 [ -d "$offline_repo" ] && choices+=("Install without network")
 choices+=("Quit")
-# A few seconds at most: without a network the name lookup alone can take half a minute
-online() { timeout 5 ping -c1 -W3 archlinux.org >/dev/null 2>&1; }
+# A few seconds at most (without a network the name lookup alone can take half a minute);
+# three pings, one answer is enough
+online() { timeout 6 ping -c3 -i0.5 -W2 archlinux.org >/dev/null 2>&1; }
 header "Checking the connection…"
 stty -echo
 while ! online; do
