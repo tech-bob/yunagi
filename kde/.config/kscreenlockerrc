@@ -2,8 +2,8 @@
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image[$e]=file://$HOME/Pictures/wallpapers/aurora.jpg
-PreviewImage[$e]=file://$HOME/Pictures/wallpapers/aurora.jpg
+Image[$e]=file://$HOME/Pictures/wallpapers/stars.jpg
+PreviewImage[$e]=file://$HOME/Pictures/wallpapers/stars.jpg
 
 [Daemon]
 Timeout=10
