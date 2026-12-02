@@ -234,6 +234,15 @@ The login screen shows `/usr/share/sddm/faces/<user>.face.icon`:
 sudo cp picture.png /usr/share/sddm/faces/$USER.face.icon
 ```
 
+The login screen's background can be another picture, or a video (mp4, webm, mkv or mov,
+played as is; it needs qt6-multimedia). Back to the default: remove `theme.conf.user`.
+
+```
+sudo pacman -S qt6-multimedia
+sudo cp video.mp4 /usr/share/sddm/themes/yunagi/
+echo 'background=video.mp4' | sudo tee /usr/share/sddm/themes/yunagi/theme.conf.user
+```
+
 ## Building the ISO
 
 On Arch with `archiso` installed (needs root, about 10 GB free):
