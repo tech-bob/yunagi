@@ -3,13 +3,14 @@
 Ion (C3.1) is selected for Limine: a plain dark ground with Yunagi in cyan at
 the top and light menu text. Plymouth shows the rainbow yunagi wordmark in the
 middle of a plain dark screen, breathing a soft glow at start-up, shutdown and
-reboot, one breath in six seconds as SDDM's wordmark.
+reboot, one breath in six seconds as SDDM's wordmark (in two at shutdown and reboot,
+which are over sooner).
 
 Preview Plymouth without rebooting: `sudo boot/preview.sh [seconds] [boot|shutdown]`. It shows
 the splash on tty5 and restores the previous theme; the boot setup is untouched.
 
 `install.sh` installs it when an existing Limine configuration
-is found. Other bootloaders are left unchanged. The ISO installer's
+is found, and `yunagi-update` again when it changes. Other bootloaders are left unchanged. The ISO installer's
 branding is unchanged; the theme appears when booting the installed system.
 
 - `ion/limine.conf` supplies the menu colours;

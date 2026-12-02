@@ -140,6 +140,11 @@ if changed bin/yunagi-snapshots boot/snapshots && [ -x /usr/local/bin/yunagi-sna
     say "Snapshots"
     sudo python3 bin/yunagi-snapshots setup
 fi
+# Limine's look and the Plymouth splash (left as-is without Limine)
+if changed boot/ion boot/plymouth.conf boot/configure.py; then
+    say "Boot theme"
+    sudo python3 boot/configure.py
+fi
 if changed default/chromium-policy.json; then
     say "Chromium policy"
     sudo install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json
