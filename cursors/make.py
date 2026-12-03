@@ -31,9 +31,11 @@ def ring(cx, cy, r, w, turn):
             f'stroke-width="{w}" stroke-linecap="round"/></g>')
 
 
-def double(rotate):
-    body = ('<path d="M3 16 L9 10 V14 H23 V10 L29 16 L23 22 V18 H9 V22 Z" '
-            f'fill="#fff" {LINE}/>')
+WIDE = "M5 16 L11 9.5 V14.75 H21 V9.5 L27 16 L21 22.5 V17.25 H11 V22.5 Z"
+
+
+def double(rotate, d="M3 16 L9 10 V14 H23 V10 L29 16 L23 22 V18 H9 V22 Z"):
+    body = f'<path d="{d}" fill="#fff" {LINE}/>'
     return f'<g transform="rotate({rotate} 16 16)">{body}</g>'
 
 
@@ -58,7 +60,7 @@ shapes = {
                             '</g>'),
     "move": ((16, 16), f'<path d="{FIST}" fill="#fff" {LINE}/>'
                        f'<path d="{KNUCKLES}" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round"/>'),
-    "ew-resize": ((16, 16), double(0)),
+    "ew-resize": ((16, 16), double(0, WIDE)),
     "ns-resize": ((16, 16), double(90)),
     "nwse-resize": ((16, 16), double(45)),
     "nesw-resize": ((16, 16), double(-45)),
@@ -205,7 +207,7 @@ def vector(st):
         "text": ((16, 16), d + st.line(IBEAM)),
         "crosshair": ((16, 16), d + st.line(CROSS, 1.6, "square")),
         "move": ((16, 16), d + st.solid(FIST) + st.inner(KNUCKLES)),
-        "ew-resize": ((16, 16), d + turned(0)),
+        "ew-resize": ((16, 16), d + st.solid(WIDE)),
         "ns-resize": ((16, 16), d + turned(90)),
         "nwse-resize": ((16, 16), d + turned(45)),
         "nesw-resize": ((16, 16), d + turned(-45)),
@@ -312,9 +314,9 @@ def centred(grid, p):
     return draw(grid, 16 - w * p / 2, 16 - h * p / 2, p)
 
 
-def two_way(n=15, half=3):
+def two_way(n=19, half=5, shaft=1):
     """A double arrow along x: shaft and two heads."""
-    fill = {(x, half): "W" for x in range(n)}
+    fill = {(x, y): "W" for x in range(n) for y in range(half - shaft, half + shaft + 1)}
     for x in range(half + 1):
         for y in range(half - x, half + x + 1):
             fill[(x, y)] = fill[(n - 1 - x, y)] = "W"
@@ -377,8 +379,8 @@ def pixel():
         "text": ((16, 16), centred(edged(cells(PIX_IBEAM)), 2)),
         "crosshair": ((16, 16), centred(edged(plus), 1.75)),
         "move": ((16, 16), centred(edged(cells(PIX_FIST)), 1.75)),
-        "ew-resize": ((16, 16), centred(edged(two_way()), 1.75)),
-        "ns-resize": ((16, 16), centred(turn(edged(two_way())), 1.75)),
+        "ew-resize": ((16, 16), centred(edged(two_way()), 1.4)),
+        "ns-resize": ((16, 16), centred(turn(edged(two_way(15, 3, 0))), 1.75)),
         "nwse-resize": ((16, 16), centred(edged(diagonal()), 1.75)),
         "nesw-resize": ((16, 16), centred(mirror(edged(diagonal())), 1.75)),
         "not-allowed": ((16, 16), centred(edged(not_allowed()), 1.75)),
