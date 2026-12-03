@@ -288,7 +288,7 @@ def read_font():
 # Sounds: for each kind Yunagi's own, freedesktop's or none (read by the shell's Sounds.qml,
 # Utsu and yunagi-screenshot)
 SOUNDS = MENU_SIZE.parent / "sounds.json"
-SOUND_DEFAULTS = {"notify": "freedesktop", "critical": "yunagi", "eyes": "yunagi", "rest": "yunagi", "screenshot": "yunagi", "top": "freedesktop", "plug": "yunagi"}
+SOUND_DEFAULTS = {"notify": "freedesktop", "critical": "yunagi", "eyes": "yunagi", "rest": "yunagi", "screenshot": "yunagi", "top": "freedesktop", "plug": "yunagi", "reminder": "yunagi", "update": "yunagi"}
 
 
 def read_sounds():

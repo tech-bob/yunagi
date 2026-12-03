@@ -21,9 +21,10 @@ Scope {
             if (notifs.trackedNotifications.values.length === 0)
                 popupTarget.select(Quickshell.screens.find(sc => sc.name === root.mainScreen) ?? null);
             n.tracked = true;
-            // A sound for each kind; none with do not disturb or when the app asks for silence
+            // A sound for each kind (yunagi-reminder's own); none with do not disturb or when the app asks for silence
             if (!root.dnd && !(n.hints && n.hints["suppress-sound"]))
-                soundGap.play(n.urgency === NotificationUrgency.Critical ? "critical" : "notify");
+                soundGap.play(n.appName === "Reminder" || n.appName === "Timer" ? "reminder"
+                              : n.urgency === NotificationUrgency.Critical ? "critical" : "notify");
         }
     }
 

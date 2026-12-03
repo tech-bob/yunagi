@@ -10,7 +10,7 @@ Singleton {
     readonly property var chosen: {
         try { return JSON.parse(file.text()); } catch (e) { return {}; }
     }
-    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", eyes: "yunagi", rest: "yunagi", top: "freedesktop", plug: "yunagi" })
+    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", eyes: "yunagi", rest: "yunagi", top: "freedesktop", plug: "yunagi", reminder: "yunagi" })
     readonly property string own: Quickshell.env("HOME") + "/.local/share/yunagi/sounds/"
     readonly property string fd: "/usr/share/sounds/freedesktop/stereo/"
     readonly property var files: ({
@@ -22,6 +22,9 @@ Singleton {
         rest: { yunagi: own + "rest.oga", pad: own + "rest-pad.oga", wood: own + "rest-wood.oga", freedesktop: fd + "bell.oga" },
         top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" },
         plug: { yunagi: own + "plug.oga", freedesktop: fd + "power-plug.oga" },
+        reminder: { yunagi: own + "reminder.oga", freedesktop: fd + "alarm-clock-elapsed.oga" },
+        // Played by yunagi-update; here only to hear it in Settings
+        update: { yunagi: own + "update.oga", freedesktop: fd + "complete.oga" },
         // Played by Utsu and yunagi-screenshot; here only to hear it in Settings
         screenshot: { yunagi: own + "screenshot.oga", freedesktop: fd + "camera-shutter.oga" }
     })

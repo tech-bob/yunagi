@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest (-pad, -wood), top, plug, chime-piano, chime-arpeggio and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest (-pad, -wood), top, plug, reminder, update and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -177,13 +177,12 @@ def build(only=()):
         "rest": (lambda: glide(330, 660, 0.9, 4.0), 0.28),
         "rest-pad": (lambda: mix((0, swell(392, 1.4, 0.15), 0.7), (0.0, swell(587.33, 1.4, 0.2), 0.45)), 0.25),
         "rest-wood": (lambda: mix((0, note(523.25, 0.9, WOOD, 4.5, 0.02), 0.8), (0.1, note(783.99, 1.0, WOOD, 4, 0.02), 0.6)), 0.3),
-        # Kept for later, not in use yet: two notes on electric piano a third apart, and
-        # three quick soft notes up (C E G)
-        "chime-piano": (lambda: mix((0, rhodes(440, 1.2, 3.0, 0.9), 0.8), (0.11, rhodes(554.37, 1.3, 2.8, 0.8), 0.6)), 0.3),
-        "chime-arpeggio": (lambda: mix((0, note(523.25, 0.7, SOFT, 6, 0.004), 0.6), (0.07, note(659.25, 0.7, SOFT, 6, 0.004), 0.55),
+        # A reminder or timer: two notes on electric piano a third apart
+        "reminder": (lambda: mix((0, rhodes(440, 1.2, 3.0, 0.9), 0.8), (0.11, rhodes(554.37, 1.3, 2.8, 0.8), 0.6)), 0.3),
+        # yunagi-update finished: three quick soft notes up (C E G)
+        "update": (lambda: mix((0, note(523.25, 0.7, SOFT, 6, 0.004), 0.6), (0.07, note(659.25, 0.7, SOFT, 6, 0.004), 0.55),
                                        (0.14, note(783.99, 0.9, SOFT, 5, 0.004), 0.55)), 0.28),
-        # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
-        # freedesktop's audio-volume-change until a choice in the menu, see TODO)
+        # Volume or brightness at the top: a short soft tick (freedesktop's by default)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
         # The charger plugged in: two quick soft notes rising a fifth, like power coming on
         "plug": (lambda: mix((0, note(523.25, 0.6, SOFT, 6, 0.004), 0.7), (0.09, note(783.99, 0.8, SOFT, 5, 0.004), 0.6)), 0.3),

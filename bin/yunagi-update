@@ -254,3 +254,9 @@ done
 done_at
 restart_bar
 say "Updated to $(cat VERSION)"
+# The sound chosen in Settings → Sounds
+case $(grep -o '"update": *"[a-z]*"' "${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/sounds.json" 2>/dev/null || true) in
+    *off*) ;;
+    *freedesktop*) pw-play /usr/share/sounds/freedesktop/stereo/complete.oga 2>/dev/null || true ;;
+    *) pw-play "$share/sounds/update.oga" 2>/dev/null || true ;;
+esac

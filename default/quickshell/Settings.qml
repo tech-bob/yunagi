@@ -158,7 +158,7 @@ Scope {
             { head: "Screen" },
             { label: "Screen", detail: "Screensaver and night light", icon: "\uf108", page: "screen" },
             { label: "Lock screen", detail: "Locking, background, blur and greeting", icon: "\uf023", page: "lock" },
-            { label: "Sounds", detail: "Notifications, eye breaks, charger, screenshots and volume", icon: "\uf028", page: "sounds" },
+            { label: "Sounds", detail: "Notifications, reminders, eye breaks, updates, charger, screenshots and volume", icon: "\uf028", page: "sounds" },
             { head: "Input" },
             { label: "Keyboard", detail: "Layout and key repeat", icon: "\uf11c", page: "keyboard" },
             { label: "Mouse & touchpad", detail: "Speed, scrolling and tapping", icon: "\uf245", page: "mouse" },
@@ -199,6 +199,8 @@ Scope {
                 sound("critical", "Critical notification", "Four of Yunagi's · freedesktop: complete"),
                 sound("eyes", "Start of an eye break", "Yunagi: two soft rising notes · freedesktop: dialog-information"),
                 sound("rest", "End of an eye break", "Three of Yunagi's · freedesktop: bell"),
+                sound("reminder", "Reminder and timer", "Yunagi: two notes on electric piano · freedesktop: alarm-clock-elapsed"),
+                sound("update", "Update finished", "Yunagi: three quick rising notes · freedesktop: complete"),
                 sound("plug", "Charger plugged in", "Yunagi: two quick rising notes · freedesktop: power-plug"),
                 sound("screenshot", "Screenshot", "Yunagi: Utsu's soft click · freedesktop: camera shutter"),
                 sound("top", "Volume at the top", "Also brightness · Yunagi: a soft tick · freedesktop: audio-volume-change")
