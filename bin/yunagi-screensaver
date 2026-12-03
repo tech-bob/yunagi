@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Yunagi screensaver. Each round is either one of Yunagi's own scenes on the name
 # (matrix, rainbow rain, prism, ember, glacier, mono) or a TerminalTextEffects effect
-# on the name or the diamond (default/screensaver/*.txt) in rainbow
-# colours. Without arguments: opens a fullscreen kitty per monitor running it. --run:
+# on the name or the diamond (default/screensaver/*.txt) in a rainbow or
+# a theme's colours. Without arguments: opens a fullscreen kitty per monitor running it. --run:
 # the scenes themselves. YUNAGI_SS_STYLE=<scene> or YUNAGI_SS_EFFECT=<tte effect>, with
 # YUNAGI_SS_ART=<yunagi|diamant>, picks one; YUNAGI_SS_LOG=<file> logs why it
 # exits. Any key or mouse movement ends it.
-import colorsys, json, math, os, random, select, shutil, signal, subprocess, sys, termios, time, tty
+import colorsys, json, math, os, random, select, shutil, signal, subprocess, sys, termios, time, tomllib, tty
 from pathlib import Path
 
 KWIN_JS = """
@@ -364,8 +364,26 @@ EFFECTS = ["beams", "binarypath", "blackhole", "bouncyballs", "bubbles", "burn",
 SPEED = float(os.environ.get("YUNAGI_SS_SPEED") or 1.4)
 HOLD = 4 / SPEED
 
-# TTE's final colours: a rainbow, not the theme
+# TTE's final colours: a rainbow, the current theme's or another theme's mark, picked per round
 RAINBOW = ["ff4d4d", "ff9f1c", "ffe14d", "4ade80", "22d3ee", "6c7bff", "e879f9"]
+THEMES = [Path(__file__).resolve().parents[1] / "default/themes", Path("/home/delat/yunagi/themes")]
+
+
+def palettes():
+    out = [RAINBOW]
+    try:
+        state = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
+        c = json.loads((state / "yunagi/colors.json").read_text())
+        out.append([c["tertiary"].lstrip("#"), c["primary"].lstrip("#")])
+    except (OSError, ValueError, KeyError):
+        pass
+    for d in THEMES:
+        for f in sorted(d.glob("*.toml")):
+            try:
+                out.append([m.lstrip("#") for m in tomllib.loads(f.read_text())["mark"]])
+            except (OSError, ValueError, KeyError):
+                pass
+    return out
 
 
 def waited(seconds, start):
@@ -491,7 +509,7 @@ def tte(effect, art, size, start):
             "--canvas-width", str(size.columns), "--canvas-height", str(size.lines - 1),
             "--anchor-canvas", "c", "--anchor-text", "c", "--no-eol", effect]
     if effect != "synthgrid":
-        args += ["--final-gradient-stops", *RAINBOW]
+        args += ["--final-gradient-stops", *random.choice(palettes())]
     out.write("\x1b[0m\x1b[2J\x1b[H")
     out.flush()
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
