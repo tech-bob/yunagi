@@ -1,6 +1,6 @@
 ---
 name: yunagi
-description: How the Yunagi desktop this agent runs on works — the AI account and what it may reach, the shared folders in /home/delat, the shared tmux terminal with the admin, the AI browser (Chromium the admin sees, driven through the MCP server browser), making a new theme, and Yunagi's config, scripts and commands (themes, bar, menu, reminders, screenshots). Use it before opening or using web pages, making a theme, or working with the admin's terminal, shared files or the desktop's own setup.
+description: How the Yunagi desktop this agent runs on works — the AI account and what it may reach, the shared folders in /home/delat (including the agents' notes vault /home/delat/robot), the shared tmux terminal with the admin, the AI browser (Chromium the admin sees, driven through the MCP server browser), making a new theme, and Yunagi's config, scripts and commands (themes, bar, menu, reminders, screenshots). Use it before opening or using web pages, making a theme, or working with the admin's terminal, shared files or the desktop's own setup.
 ---
 
 # Yunagi
@@ -23,6 +23,9 @@ account in the group `wheel`).
     (`~/Pictures/wallpapers` links to `backgrounds`).
   - `/home/delat/terminal/delad`: the shared terminal's socket (below).
   - `/home/delat/ai-usage.json`: your agents' usage, written every 5 minutes for the bar.
+  - `/home/delat/robot`, if it exists: the agents' shared notes vault (Obsidian, a git
+    repo). Read its `AGENTS.md` before work on hosts, services or projects, and keep notes
+    there as it says.
 - The admin starts you from the agents panel (the robot in the bar) or the menu; they can
   run commands as you without a password, never the other way.
 
