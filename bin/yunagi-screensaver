@@ -544,7 +544,7 @@ def main():
             if classic(what, W, H, glyph, start):
                 return
         else:
-            art = random.choice(arts)
+            art = random.choices(arts, [2 if a.stem == "yunagi" else 1 for a in arts])[0]
             log(f"tte {what} {art.stem}")
             if tte(what, art, size, start):
                 return
