@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest, top and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest, top, plug and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -166,6 +166,8 @@ def build(only=()):
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
         # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
+        # The charger plugged in: two quick soft notes rising a fifth, like power coming on
+        "plug": (lambda: mix((0, note(523.25, 0.6, SOFT, 6, 0.004), 0.7), (0.09, note(783.99, 0.8, SOFT, 5, 0.004), 0.6)), 0.3),
         # A screenshot (Utsu ships it as utsu/shutter.oga): two rounded clicks, a faint
         # high tone, in a small soft room; a camera, but smooth
         "screenshot": (lambda: room(mix((0.0, smooth(ring_click(0.05, 1400, seed=117, bright=0.3), 0.3), 1.0),
