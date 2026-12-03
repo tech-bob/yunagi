@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Yunagi screensaver. Each round is either one of Yunagi's own scenes on the name
 # (matrix, rainbow rain, prism, ember, glacier, mono) or a TerminalTextEffects effect
-# on the name or the diamond (default/screensaver/*.txt) in the theme's
+# on the name or the diamond (default/screensaver/*.txt) in rainbow
 # colours. Without arguments: opens a fullscreen kitty per monitor running it. --run:
 # the scenes themselves. YUNAGI_SS_STYLE=<scene> or YUNAGI_SS_EFFECT=<tte effect>, with
 # YUNAGI_SS_ART=<yunagi|diamant>, picks one; YUNAGI_SS_LOG=<file> logs why it
@@ -364,14 +364,8 @@ EFFECTS = ["beams", "binarypath", "blackhole", "bouncyballs", "bubbles", "burn",
 SPEED = float(os.environ.get("YUNAGI_SS_SPEED") or 1.4)
 HOLD = 4 / SPEED
 
-def theme_stops():
-    """The theme's tertiary and primary colours, as TTE gradient stops."""
-    try:
-        state = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
-        c = json.loads((state / "yunagi/colors.json").read_text())
-        return [c["tertiary"].lstrip("#"), c["primary"].lstrip("#")]
-    except (OSError, ValueError, KeyError):
-        return ["4ade80", "22d3ee", "e879f9"]
+# TTE's final colours: a rainbow, not the theme
+RAINBOW = ["ff4d4d", "ff9f1c", "ffe14d", "4ade80", "22d3ee", "6c7bff", "e879f9"]
 
 
 def waited(seconds, start):
@@ -497,7 +491,7 @@ def tte(effect, art, size, start):
             "--canvas-width", str(size.columns), "--canvas-height", str(size.lines - 1),
             "--anchor-canvas", "c", "--anchor-text", "c", "--no-eol", effect]
     if effect != "synthgrid":
-        args += ["--final-gradient-stops", *theme_stops()]
+        args += ["--final-gradient-stops", *RAINBOW]
     out.write("\x1b[0m\x1b[2J\x1b[H")
     out.flush()
     proc = subprocess.Popen(args, stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
