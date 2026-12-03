@@ -110,6 +110,7 @@ Scope {
     readonly property var notifySoundOptions: [["Yunagi · two soft tones", "yunagi"], ["Yunagi · lower", "low"],
         ["Yunagi · wood", "wood"], ["Yunagi · electric piano", "piano"], ["Freedesktop", "freedesktop"], ["Off", "off"]]
     readonly property var restSoundOptions: [["Yunagi · glide", "yunagi"], ["Yunagi · pad", "pad"], ["Yunagi · wood", "wood"],
+        ["Yunagi · arpeggio", "arpeggio"],
         ["Freedesktop", "freedesktop"], ["Off", "off"]]
     readonly property var delayOptions: [["Short · 250 ms", 250], ["400 ms", 400], ["Long · 600 ms", 600]]
     // Slider being dragged: its key and value until release
@@ -198,7 +199,7 @@ Scope {
                 sound("notify", "Notification", "Four of Yunagi's · freedesktop: dialog-warning"),
                 sound("critical", "Critical notification", "Four of Yunagi's · freedesktop: complete"),
                 sound("eyes", "Start of an eye break", "Yunagi: two soft rising notes · freedesktop: dialog-information"),
-                sound("rest", "End of an eye break", "Three of Yunagi's · freedesktop: bell"),
+                sound("rest", "End of an eye break", "Four of Yunagi's · freedesktop: bell"),
                 sound("reminder", "Reminder and timer", "Yunagi: two notes on electric piano · freedesktop: alarm-clock-elapsed"),
                 sound("update", "Update finished", "Yunagi: three quick rising notes · freedesktop: complete"),
                 sound("plug", "Charger plugged in", "Yunagi: two quick rising notes · freedesktop: power-plug"),

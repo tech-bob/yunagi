@@ -19,7 +19,7 @@ Singleton {
         critical: { yunagi: own + "critical.oga", low: own + "notify-low.oga", wood: own + "notify-wood.oga",
                     piano: own + "notify-piano.oga", freedesktop: fd + "complete.oga" },
         eyes: { yunagi: own + "eyes.oga", freedesktop: fd + "dialog-information.oga" },
-        rest: { yunagi: own + "rest.oga", pad: own + "rest-pad.oga", wood: own + "rest-wood.oga", freedesktop: fd + "bell.oga" },
+        rest: { yunagi: own + "rest.oga", pad: own + "rest-pad.oga", wood: own + "rest-wood.oga", arpeggio: own + "update.oga", freedesktop: fd + "bell.oga" },
         top: { yunagi: own + "top.oga", freedesktop: fd + "audio-volume-change.oga" },
         plug: { yunagi: own + "plug.oga", freedesktop: fd + "power-plug.oga" },
         reminder: { yunagi: own + "reminder.oga", freedesktop: fd + "alarm-clock-elapsed.oga" },

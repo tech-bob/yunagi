@@ -456,7 +456,7 @@ def set_other(key, raw):
     elif key.startswith("sound_") and key[6:] in SOUND_DEFAULTS:
         # Notifications and the end of an eye break have a few of Yunagi's to choose from
         extra = {"sound_notify": ("low", "wood", "piano"), "sound_critical": ("low", "wood", "piano"),
-                 "sound_rest": ("pad", "wood")}.get(key, ())
+                 "sound_rest": ("pad", "wood", "arpeggio")}.get(key, ())
         if raw not in ("yunagi", "freedesktop", "off") + extra:
             raise ValueError("Unknown sound.")
         sounds = {k[6:]: v for k, v in read_sounds().items()}
