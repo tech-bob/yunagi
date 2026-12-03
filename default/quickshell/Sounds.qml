@@ -11,7 +11,7 @@ Singleton {
     readonly property var chosen: {
         try { return JSON.parse(file.text()); } catch (e) { return {}; }
     }
-    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", eyes: "yunagi", rest: "yunagi", top: "freedesktop", plug: "freedesktop" })
+    readonly property var defaults: ({ notify: "freedesktop", critical: "yunagi", eyes: "yunagi", rest: "yunagi", top: "freedesktop", plug: "yunagi" })
     readonly property string own: Quickshell.env("HOME") + "/.local/share/yunagi/sounds/"
     readonly property string fd: "/usr/share/sounds/freedesktop/stereo/"
     readonly property var files: ({
