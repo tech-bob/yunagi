@@ -40,6 +40,9 @@ def double(rotate):
 HAND = ("M11 4 a2 2 0 0 1 4 0 V12.5 a2 2 0 0 1 4 0 V13.5 a2 2 0 0 1 4 0 V15 a2 2 0 0 1 4 0 "
         "V21.5 c0 4.2 -3 7.5 -7.2 7.5 H17 c-2.6 0 -4.2 -1.2 -5.6 -3.2 L5.6 18.6 "
         "c-1.1 -1.5 0.6 -3.4 2.3 -2.4 L11 18.4 Z")
+FIST = ("M8 15 V12 a2 2 0 0 1 4 0 a2 2 0 0 1 4 0 a2 2 0 0 1 4 0 a2 2 0 0 1 4 0 V20.5 c0 4 -3 7 -7 7 "
+        "H15.5 c-2.8 0 -4.6 -1.6 -6 -3.8 L5.6 18.4 c-0.9 -1.5 0.7 -3.1 2.2 -2.2 Z")
+KNUCKLES = "M12 12 V15.5 M16 12 V15.5 M20 12 V15.5 M8 16.2 Q10.5 18.6 13 17.6"
 
 shapes = {
     "default": ((3, 2), arrow()),
@@ -53,8 +56,8 @@ shapes = {
                             '<path d="M16 4 V13 M16 19 V28 M4 16 H13 M19 16 H28" stroke="#fff" stroke-width="3.5"/>'
                             '<path d="M16 4 V13 M16 19 V28 M4 16 H13 M19 16 H28" stroke="#000" stroke-width="1.5"/>'
                             '</g>'),
-    "move": ((16, 16), '<path d="M16 2 L21 7 H18 V14 H25 V11 L30 16 L25 21 V18 H18 V25 H21 L16 30 L11 25 H14 V18 '
-                       f'H7 V21 L2 16 L7 11 V14 H14 V7 H11 Z" fill="#fff" {LINE}/>'),
+    "move": ((16, 16), f'<path d="{FIST}" fill="#fff" {LINE}/>'
+                       f'<path d="{KNUCKLES}" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round"/>'),
     "ew-resize": ((16, 16), double(0)),
     "ns-resize": ((16, 16), double(90)),
     "nwse-resize": ((16, 16), double(45)),
@@ -142,8 +145,6 @@ def invert(body):
 # --- More styles, chosen in Appearance → Pointer -----------------------------------------
 
 DOUBLE = "M3 16 L9 10 V14 H23 V10 L29 16 L23 22 V18 H9 V22 Z"
-MOVE = ("M16 2 L21 7 H18 V14 H25 V11 L30 16 L25 21 V18 H18 V25 H21 L16 30 L11 25 H14 V18 "
-        "H7 V21 L2 16 L7 11 V14 H14 V7 H11 Z")
 IBEAM = "M12 5 H14.5 Q16 5 16 7 Q16 5 17.5 5 H20 M16 7 V25 M12 27 H14.5 Q16 27 16 25 Q16 27 17.5 27 H20"
 CROSS = "M16 4 V13 M16 19 V28 M4 16 H13 M19 16 H28"
 FINGERS = "M15 12.5 V17 M19 13.5 V17 M23 15 V17.5"
@@ -203,7 +204,7 @@ def vector(st):
         "pointer": ((13, 2), d + st.solid(HAND) + st.inner(FINGERS)),
         "text": ((16, 16), d + st.line(IBEAM)),
         "crosshair": ((16, 16), d + st.line(CROSS, 1.6, "square")),
-        "move": ((16, 16), d + st.solid(MOVE)),
+        "move": ((16, 16), d + st.solid(FIST) + st.inner(KNUCKLES)),
         "ew-resize": ((16, 16), d + turned(0)),
         "ns-resize": ((16, 16), d + turned(90)),
         "nwse-resize": ((16, 16), d + turned(45)),
@@ -249,6 +250,17 @@ WWWWWWWWWWWW
 ..WWWWWWWWW
 ...WWWWWWWW
 ...WWWWWWWW"""
+PIX_FIST = """..WW.WW.WW.WW
+..WW.WW.WW.WW
+.WWWWWWWWWWWW
+.WWWWWWWWWWWW
+WWWWWWWWWWWWW
+WWWWWWWWWWWWW
+.WWWWWWWWWWWW
+..WWWWWWWWWWW
+...WWWWWWWWW
+....WWWWWWW
+....WWWWWWW"""
 PIX_IBEAM = """WW.WW
 ..W
 ..W
@@ -358,15 +370,13 @@ def pixel():
     mirror = lambda g: {(-x, y): c for (x, y), c in g.items()}
     plus = {(x, 7): "W" for x in range(15) if abs(x - 7) > 1}
     plus.update({(7, y): "W" for y in range(15) if abs(y - 7) > 1})
-    move = two_way(19, 2)
-    move.update({(y + 7, x - 7): c for (x, y), c in two_way(19, 2).items()})
     small = lambda t: {(x + 11, y + 10): c for (x, y), c in hourglass(t).items()}
     return ({
         "default": ((3, 2), draw(arrow, 1.5, 0.5, 1.5)),
         "pointer": ((11, 2), draw(edged(cells(PIX_HAND)), 6.5, 0.5, 1.75)),
         "text": ((16, 16), centred(edged(cells(PIX_IBEAM)), 2)),
         "crosshair": ((16, 16), centred(edged(plus), 1.75)),
-        "move": ((16, 16), centred(edged(move), 1.5)),
+        "move": ((16, 16), centred(edged(cells(PIX_FIST)), 1.75)),
         "ew-resize": ((16, 16), centred(edged(two_way()), 1.75)),
         "ns-resize": ((16, 16), centred(turn(edged(two_way())), 1.75)),
         "nwse-resize": ((16, 16), centred(edged(diagonal()), 1.75)),
