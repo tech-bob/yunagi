@@ -109,6 +109,8 @@ Scope {
     readonly property var soundOptions: [["Yunagi", "yunagi"], ["Freedesktop", "freedesktop"], ["Off", "off"]]
     readonly property var notifySoundOptions: [["Yunagi · two soft tones", "yunagi"], ["Yunagi · lower", "low"],
         ["Yunagi · wood", "wood"], ["Yunagi · electric piano", "piano"], ["Freedesktop", "freedesktop"], ["Off", "off"]]
+    readonly property var restSoundOptions: [["Yunagi · glide", "yunagi"], ["Yunagi · pad", "pad"], ["Yunagi · wood", "wood"],
+        ["Freedesktop", "freedesktop"], ["Off", "off"]]
     readonly property var delayOptions: [["Short · 250 ms", 250], ["400 ms", 400], ["Long · 600 ms", 600]]
     // Slider being dragged: its key and value until release
     property string dragKey: ""
@@ -187,7 +189,8 @@ Scope {
         ];
         if (page === "sounds") {
             const sound = (key, label, detail) => {
-                const options = key === "notify" || key === "critical" ? notifySoundOptions : soundOptions;
+                const options = key === "notify" || key === "critical" ? notifySoundOptions
+                    : key === "rest" ? restSoundOptions : soundOptions;
                 return { label: label, detail: detail, key: "sound_" + key, kind: "choice",
                          options: options, value: optionLabel(options, settings["sound_" + key]) };
             };
@@ -195,7 +198,7 @@ Scope {
                 sound("notify", "Notification", "Four of Yunagi's · freedesktop: dialog-warning"),
                 sound("critical", "Critical notification", "Four of Yunagi's · freedesktop: complete"),
                 sound("eyes", "Start of an eye break", "Yunagi: two soft rising notes · freedesktop: dialog-information"),
-                sound("rest", "End of an eye break", "Yunagi: a swelling chord · freedesktop: bell"),
+                sound("rest", "End of an eye break", "Three of Yunagi's · freedesktop: bell"),
                 sound("plug", "Charger plugged in", "Yunagi: two quick rising notes · freedesktop: power-plug"),
                 sound("screenshot", "Screenshot", "Yunagi: Utsu's soft click · freedesktop: camera shutter"),
                 sound("top", "Volume at the top", "Also brightness · Yunagi: a soft tick · freedesktop: audio-volume-change")

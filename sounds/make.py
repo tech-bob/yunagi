@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Yunagi's sounds, computed here: soft sines with a few partials and gentle fades.
-make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest, top, plug and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
+make.py writes critical, notify-low, notify-wood, notify-piano, eyes, rest (-pad, -wood), top, plug, chime-piano, chime-arpeggio and screenshot.oga beside it (needs ffmpeg with libvorbis); commit them."""
 import math
 import os
 import random
@@ -58,6 +58,17 @@ def rhodes(freq, length, decay=3.0, depth=1.2):
 
 
 WOOD = ((1, 1.0), (4.0, 0.05), (9.2, 0.015))
+
+
+def glide(f0, f1, length, decay=3.0, rise=0.18):
+    """A tone that glides from f0 up to f1, then fades."""
+    out, ph = [], 0.0
+    for i in range(int(RATE * length)):
+        t = i / RATE
+        ph += 2 * math.pi * f0 * (f1 / f0) ** min(t / rise, 1) / RATE
+        env = min(1.0, t / 0.01) * math.exp(-decay * t)
+        out.append(env * (math.sin(ph) + 0.08 * math.sin(2 * ph)))
+    return out
 
 
 def mix(*parts):
@@ -161,8 +172,16 @@ def build(only=()):
         "notify-piano": (lambda: mix((0, rhodes(440, 1.4, 2.6, 0.9), 0.8), (0.16, rhodes(659.25, 1.5, 2.4, 0.8), 0.55)), 0.3),
         # The start of an eye break: two soft notes, a fifth apart, rising gently
         "eyes": (lambda: mix((0, swell(493.88, 1.8, 0.12), 0.6), (0.3, swell(739.99, 1.8, 0.15), 0.4)), 0.25),
-        # The end of an eye break: a fifth that swells in and fades
-        "rest": (lambda: mix((0, swell(329.63, 3.0, 0.45), 0.7), (0.0, swell(493.88, 3.0, 0.5), 0.45)), 0.3),
+        # The end of an eye break (bob 2026-12-03): a tone gliding up an octave; or a soft
+        # pad, or two notes on wood rising a fifth
+        "rest": (lambda: glide(330, 660, 0.9, 4.0), 0.28),
+        "rest-pad": (lambda: mix((0, swell(392, 1.4, 0.15), 0.7), (0.0, swell(587.33, 1.4, 0.2), 0.45)), 0.25),
+        "rest-wood": (lambda: mix((0, note(523.25, 0.9, WOOD, 4.5, 0.02), 0.8), (0.1, note(783.99, 1.0, WOOD, 4, 0.02), 0.6)), 0.3),
+        # Kept for later, not in use yet: two notes on electric piano a third apart, and
+        # three quick soft notes up (C E G)
+        "chime-piano": (lambda: mix((0, rhodes(440, 1.2, 3.0, 0.9), 0.8), (0.11, rhodes(554.37, 1.3, 2.8, 0.8), 0.6)), 0.3),
+        "chime-arpeggio": (lambda: mix((0, note(523.25, 0.7, SOFT, 6, 0.004), 0.6), (0.07, note(659.25, 0.7, SOFT, 6, 0.004), 0.55),
+                                       (0.14, note(783.99, 0.9, SOFT, 5, 0.004), 0.55)), 0.28),
         # Volume or brightness at the top: a short soft tick (not in use; the bar keeps
         # freedesktop's audio-volume-change until a choice in the menu, see TODO)
         "top": (lambda: note(1760, 0.12, SOFT, 30, 0.002), 0.5),
