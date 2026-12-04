@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Miru
+GenericName=Image Viewer
+Comment=Look through the pictures in a folder
+Exec=miru %f
+Icon=yunagi-miru
+Terminal=false
+Categories=Graphics;Viewer;
+Keywords=image;picture;photo;viewer;
+MimeType=image/png;image/jpeg;image/gif;image/webp;image/bmp;image/tiff;image/svg+xml;image/avif;image/heif;image/jxl;image/x-portable-pixmap;image/x-icon;
+StartupWMClass=miru

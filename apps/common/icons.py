@@ -1,5 +1,5 @@
 import os
-# Draws kaku/kaku.svg, kazu/kazu.svg and utsu/utsu.svg; run it after a change
+# Draws kaku/kaku.svg, kazu/kazu.svg, utsu/utsu.svg and miru/miru.svg; run it after a change
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Seen from the front, each piece with a hard shadow straight below; Yunagi's gradient
@@ -71,5 +71,12 @@ utsu = svg(
     + f'<g transform="translate(0 6)"><path d="{corners}" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="20" stroke-linecap="round"/></g>'
     + f'<path d="{corners}" fill="none" stroke="#e879f9" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>')
 
-for n, s in [("kaku", kaku), ("kazu", kazu), ("utsu", utsu)]:
+# Miru: a dark frame, a picture in the gradient, dark hills, a sun in magenta
+miru = svg(
+    piece(rect(76, 104, 360, 304, 26), "#1e272d", 8, 'stroke="#2f3b42" stroke-width="4"')
+    + piece(rect(104, 132, 304, 248, 14), "url(#y)", 0)
+    + '<path d="M104 318 L188 236 L262 306 L316 260 L408 342 V366 a14 14 0 0 1 -14 14 H118 a14 14 0 0 1 -14 -14 Z" fill="#1e272d" opacity="0.85"/>'
+    + piece('<circle cx="330" cy="190" r="30"/>', "#e879f9", 5))
+
+for n, s in [("kaku", kaku), ("kazu", kazu), ("utsu", utsu), ("miru", miru)]:
     open(os.path.join(here, n, n + ".svg"), "w").write(s)

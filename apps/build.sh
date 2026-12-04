@@ -1,18 +1,20 @@
 #!/bin/sh
-# build.sh [kaku] [kazu] [utsu]: builds the apps (all without names) and installs them in
+# build.sh [kaku] [kazu] [utsu] [miru]: builds the apps (all without names) and installs them in
 # /usr/local; run as root. CMake, GCC and make stay only if they were already installed.
 set -eu
 cd "$(dirname "$0")"
-apps=${*:-kaku kazu utsu}
+apps=${*:-kaku kazu utsu miru}
 
 had=$(pacman -Qq cmake gcc make 2>/dev/null || true)
 pacman -S --needed --noconfirm cmake gcc make qt6-declarative
 case " $apps " in *" utsu "*) pacman -S --needed --noconfirm layer-shell-qt grim wl-clipboard ;; esac
+# WebP, TIFF and more for Miru
+case " $apps " in *" miru "*) pacman -S --needed --noconfirm qt6-imageformats qt6-svg ;; esac
 
 build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 flags=
-for a in kaku kazu utsu; do
+for a in kaku kazu utsu miru; do
     case " $apps " in *" $a "*) on=ON ;; *) on=OFF ;; esac
     flags="$flags -DBUILD_$(echo "$a" | tr a-z A-Z)=$on"
 done
