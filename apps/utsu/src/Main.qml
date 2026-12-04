@@ -19,6 +19,9 @@ Window {
     property string tool: "arrow"
     readonly property var inks: ["#ff4d4f", "#ffb02e", "#ffe14d", "#3ddc84", "#4da3ff", "#ffffff", "#111111"]
     property color ink: inks[0]
+    // Line width for arrow, rectangle, pen and highlighter, block size for hiding: a factor of the normal
+    readonly property real minSize: 0.25
+    readonly property real maxSize: 4
     // The marks, in overlay coordinates: arrow, rect, pen, marker, text, number, redact
     property var marks: []
     property var past: []
@@ -81,6 +84,7 @@ Window {
     Settings {
         id: settings
         property bool guide: true
+        property real lineSize: 1
     }
 
     // Every change to the marks goes through here, so it can be undone
@@ -115,7 +119,7 @@ Window {
                 x1 = Math.min(x1, p[0]); y1 = Math.min(y1, p[1]);
                 x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]);
             }
-            const pad = m.type === "marker" ? 10 : 3;
+            const pad = (m.type === "marker" ? 10 : 3) * (m.size || 1);
             return Qt.rect(x1 - pad, y1 - pad, x2 - x1 + 2 * pad, y2 - y1 + 2 * pad);
         }
         if (m.type === "number")
@@ -148,6 +152,21 @@ Window {
             const list = marks.slice();
             list[picked] = Object.assign({}, list[picked], { color: c.toString() });
             commit(list);
+        }
+    }
+
+    function sizable() {
+        return picked >= 0 && ["arrow", "rect", "pen", "marker", "redact"].includes(marks[picked].type);
+    }
+
+    // live: the slider is being dragged, and its start was already kept for undo
+    function setSize(v, live) {
+        settings.lineSize = Math.round(Math.max(minSize, Math.min(maxSize, v)) * 20) / 20;
+        if (sizable()) {
+            const list = marks.slice();
+            list[picked] = Object.assign({}, list[picked], { size: settings.lineSize });
+            if (live) marks = list;
+            else commit(list);
         }
     }
 
@@ -234,6 +253,8 @@ Window {
                 if (k in tools) win.tool = tools[k];
                 else if (k === "O") win.readText();
                 else if (k >= "1" && k <= "7") win.setInk(win.inks[Number(k) - 1]);
+                else if (k === "-") win.setSize(settings.lineSize - 0.25);
+                else if (k === "+" || k === "=") win.setSize(settings.lineSize + 0.25);
                 else return;
             } else
                 return;
@@ -310,7 +331,7 @@ Window {
                         height: parent.height
                         layer.enabled: true
                         layer.smooth: false
-                        layer.textureSize: Qt.size(Math.max(1, Math.round(width / 14)), Math.max(1, Math.round(height / 14)))
+                        layer.textureSize: Qt.size(Math.max(1, Math.round(width / (14 * (blocks.modelData.size || 1)))), Math.max(1, Math.round(height / (14 * (blocks.modelData.size || 1)))))
 
                         Image {
                             x: win.area.x - blocks.r.x
@@ -333,9 +354,10 @@ Window {
                     const dx = m.x2 - m.x1, dy = m.y2 - m.y1, len = Math.hypot(dx, dy);
                     if (len < 1)
                         return;
-                    const ux = dx / len, uy = dy / len, head = Math.min(24, len * 0.6), half = head * 0.55;
+                    const s = m.size || 1;
+                    const ux = dx / len, uy = dy / len, head = Math.min(24 * Math.sqrt(s), len * 0.6), half = head * 0.55;
                     const bx = m.x2 - ux * head, by = m.y2 - uy * head;
-                    ctx.lineWidth = 5;
+                    ctx.lineWidth = 5 * s;
                     ctx.beginPath();
                     ctx.moveTo(m.x1, m.y1);
                     ctx.lineTo(bx + ux * 2, by + uy * 2);
@@ -376,15 +398,15 @@ Window {
                         if (m.type === "arrow")
                             arrow(ctx, m);
                         else if (m.type === "rect") {
-                            ctx.lineWidth = 4;
+                            ctx.lineWidth = 4 * (m.size || 1);
                             const r = win.norm(m.x1, m.y1, m.x2, m.y2);
                             ctx.strokeRect(r.x, r.y, r.width, r.height);
                         } else if (m.type === "pen") {
-                            ctx.lineWidth = 4;
+                            ctx.lineWidth = 4 * (m.size || 1);
                             path(ctx, m.pts);
                         } else if (m.type === "marker") {
                             ctx.globalAlpha = 0.4;
-                            ctx.lineWidth = 18;
+                            ctx.lineWidth = 18 * (m.size || 1);
                             ctx.lineCap = "butt";
                             path(ctx, m.pts);
                             ctx.lineCap = "round";
@@ -524,7 +546,7 @@ Window {
                 else if (win.tool === "number")
                     win.commit(win.marks.concat([{ type: "number", x1: mouse.x, y1: mouse.y, n: win.nextNumber(), color: win.ink.toString() }]));
                 else
-                    win.draft = { type: win.tool, color: win.ink.toString(), x1: mouse.x, y1: mouse.y, x2: mouse.x, y2: mouse.y, pts: [[mouse.x, mouse.y]] };
+                    win.draft = { type: win.tool, color: win.ink.toString(), x1: mouse.x, y1: mouse.y, x2: mouse.x, y2: mouse.y, pts: [[mouse.x, mouse.y]], size: settings.lineSize };
             }
 
             onPositionChanged: mouse => {
@@ -759,7 +781,7 @@ Window {
                     MouseArea {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: palette.visible = !palette.visible
+                        onClicked: { sizer.visible = false; palette.visible = !palette.visible; }
                     }
 
                     Rectangle {
@@ -795,6 +817,87 @@ Window {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+
+                // The line width: a click shows the slider
+                Item {
+                    width: 34
+                    height: 34
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: Math.round(3 + 4 * settings.lineSize)
+                        height: width
+                        radius: width / 2
+                        color: Theme.text
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: { palette.visible = false; sizer.visible = !sizer.visible; }
+                        onWheel: wheel => win.setSize(settings.lineSize + (wheel.angleDelta.y > 0 ? 0.25 : -0.25))
+                    }
+
+                    Rectangle {
+                        id: sizer
+                        visible: false
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: parent.height + 12
+                        width: 220
+                        height: 42
+                        color: "transparent"
+
+                        Panel {}
+
+                        Item {
+                            id: track
+                            x: 14
+                            width: 150
+                            height: parent.height
+
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
+                                height: 2
+                                color: Theme.outlineVariant
+                            }
+
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                x: (settings.lineSize - win.minSize) / (win.maxSize - win.minSize) * track.width - width / 2
+                                width: 12
+                                height: 12
+                                color: Theme.primary
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                cursorShape: Qt.PointingHandCursor
+                                function at(mx) {
+                                    return win.minSize + Math.max(0, Math.min(1, (mx - 6) / track.width)) * (win.maxSize - win.minSize);
+                                }
+                                onPressed: mouse => {
+                                    if (win.sizable()) { win.past = win.past.concat([win.marks]); win.future = []; }
+                                    win.setSize(at(mouse.x), true);
+                                }
+                                onPositionChanged: mouse => { if (pressed) win.setSize(at(mouse.x), true); }
+                                onWheel: wheel => win.setSize(settings.lineSize + (wheel.angleDelta.y > 0 ? 0.25 : -0.25))
+                            }
+                        }
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
+                            text: settings.lineSize.toFixed(2) + "×"
+                            color: Theme.textDim
+                            font.family: Theme.mono
+                            font.pixelSize: 11
                         }
                     }
                 }
@@ -964,7 +1067,7 @@ Window {
             readonly property var rows: win.stage === 1 ? [
                 ["V", "select and move"], ["A", "arrow"], ["R", "rectangle"], ["P", "pen"],
                 ["H", "highlighter"], ["T", "text"], ["N", "numbers"], ["X", "hide"],
-                ["1–7", "colour"], ["O", "read the text"], ["DEL", "remove the picked mark"],
+                ["1–7", "colour"], ["− +", "line width"], ["O", "read the text"], ["DEL", "remove the picked mark"],
                 ["2×CLICK", "write a text again"], ["CTRL Z", "undo"], ["CTRL ⇧ Z", "redo"],
                 ["ENTER", "copy and save"], ["CTRL C", "copy"], ["CTRL S", "save"], ["ESC", "close"]
             ] : Snap.mode === "text" ? [
