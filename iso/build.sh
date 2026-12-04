@@ -41,7 +41,7 @@ git -c safe.directory='*' -C "$repo" archive HEAD | tar -x -C "$prof/airootfs/us
 apps_dir=$prof/airootfs/usr/share/yunagi/apps
 cmake -S "$apps_dir" -B "$work/apps-build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$work/apps-build" -j"$(nproc)"
-for a in kaku kazu utsu; do install -Dm755 "$work/apps-build/$a/$a" "$apps_dir/dist/$a"; done
+for a in kaku kazu utsu miru; do install -Dm755 "$work/apps-build/$a/$a" "$apps_dir/dist/$a"; done
 
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}

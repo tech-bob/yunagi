@@ -127,7 +127,7 @@ as_root install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalab
 appsdir="$repo/apps"
 if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644
     # Built when the ISO was made: copied in, no compiler needed
-    for a in kaku kazu utsu; do
+    for a in kaku kazu utsu miru; do
         as_root install -Dm755 "$appsdir/dist/$a" "/usr/local/bin/$a"
         as_root install -Dm644 "$appsdir/$a/$a.desktop" "/usr/share/applications/$a.desktop"
         as_root install -Dm644 "$appsdir/$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"

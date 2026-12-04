@@ -195,7 +195,7 @@ fi
 
 # Kaku, Kazu and Utsu (apps/): built when they change
 if changed apps || [ ! -x /usr/local/bin/kaku ]; then
-    say "Apps: Kaku, Kazu and Utsu"
+    say "Apps: Kaku, Kazu, Utsu and Miru"
     sudo sh apps/build.sh
 fi
 # Their own clone from before they were in this repo

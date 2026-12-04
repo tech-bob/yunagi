@@ -614,11 +614,10 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name   = "imv",
-    match  = { class = "imv" },
+    name   = "miru",
+    match  = { class = "miru" },
     float  = true,
     center = true,
-    size   = "1280 800",
 })
 
 
