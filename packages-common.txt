@@ -19,6 +19,14 @@ vim
 nano
 gum
 
+# Editor (LazyVim: search, file finder, syntax parsers, Mason)
+neovim
+ripgrep
+fd
+tree-sitter-cli
+gcc
+unzip
+
 # System
 python
 git
