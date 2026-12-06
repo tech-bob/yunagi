@@ -14,9 +14,10 @@ return {
           layout = {
             backdrop = false, width = 0.5, min_width = 60, height = 0.8,
             border = "rounded", title = "{title}", title_pos = "center",
-            box = "horizontal",
-            { box = "vertical", { win = "input", height = 1, border = "bottom" }, { win = "list", border = "none" } },
-            { win = "preview", width = 0.6, border = "left" },
+            box = "vertical",
+            { win = "input", height = 1, border = "bottom" },
+            { win = "list", border = "none" },
+            { win = "preview", height = 0.5, border = "top" },
           },
         },
       } } },
