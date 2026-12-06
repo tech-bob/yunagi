@@ -1,4 +1,4 @@
--- Colours of the current Yunagi theme; follows yunagi-theme while open
+-- Catppuccin in the colours of the current Yunagi theme; follows yunagi-theme while open
 local state = (vim.env.XDG_STATE_HOME or vim.fn.expand("~/.local/state")) .. "/yunagi"
 local kitty = vim.fn.expand("~/.config/kitty")
 
@@ -10,35 +10,32 @@ local function read(path)
   return s
 end
 
+-- Theme colours (Quickshell names) and the terminal palette; the yunagi theme has no palette of its own
 local ok, c = pcall(vim.json.decode, read(state .. "/colors.json"))
-if not ok or type(c) ~= "table" or not c.primary then
-  vim.cmd.colorscheme("tokyonight")
-  return
-end
-
-local ansi = { "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff" }
+if not ok or type(c) ~= "table" then c = {} end
+local ansi = {}
 for _, file in ipairs({ kitty .. "/kitty.conf", kitty .. "/matugen.conf" }) do
-  for n, hex in read(file):gmatch("\ncolor(%d)%s+(#%x+)") do
-    n = tonumber(n)
-    if n >= 1 and n <= 6 then ansi[n] = hex end
-  end
+  for n, hex in read(file):gmatch("\ncolor(%d+)%s+(#%x+)") do ansi[tonumber(n)] = hex end
 end
 
-vim.g.colors_name = nil
-require("mini.base16").setup({
-  palette = {
-    base00 = c.surfaceContainer, base01 = c.surfaceContainerHigh, base02 = c.secondaryContainer,
-    base03 = c.outlineVariant, base04 = c.outline, base05 = c.text, base06 = c.textDim, base07 = c.text,
-    base08 = ansi[1], base09 = ansi[5], base0A = ansi[3], base0B = ansi[2],
-    base0C = ansi[6], base0D = c.primary, base0E = ansi[4], base0F = ansi[1],
-  },
-  use_cterm = false,
-})
+local colors = {
+  base = c.surfaceContainer, mantle = c.surface, crust = c.surface,
+  surface0 = c.surfaceContainerHigh, surface1 = c.surfaceContainerHighest, surface2 = c.secondaryContainer,
+  overlay0 = c.outlineVariant, overlay1 = c.outline, overlay2 = c.outline,
+  subtext0 = c.textDim, subtext1 = c.textDim, text = c.text,
+  mauve = c.primary, lavender = ansi[12], blue = ansi[4], sapphire = ansi[12], sky = ansi[14], teal = ansi[6],
+  green = ansi[2], yellow = ansi[3], peach = ansi[11], maroon = ansi[9], red = ansi[1],
+  pink = ansi[5], flamingo = ansi[13], rosewater = ansi[15],
+}
+
+require("lazy").load({ plugins = { "catppuccin" } })
+local opts = vim.deepcopy(LazyVim.opts("catppuccin"))
+opts.flavour = "mocha"
+opts.transparent_background = true
+opts.color_overrides = { mocha = colors }
+require("catppuccin").setup(opts)
+require("catppuccin").load("mocha")
 vim.g.colors_name = "yunagi"
-
-for _, g in ipairs({ "Normal", "NormalNC", "SignColumn", "EndOfBuffer", "LineNr", "FoldColumn" }) do
-  vim.api.nvim_set_hl(0, g, { fg = vim.api.nvim_get_hl(0, { name = g }).fg, bg = "none" })
-end
 
 if not vim.g.yunagi_watch then
   vim.g.yunagi_watch = true

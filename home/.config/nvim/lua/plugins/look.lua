@@ -8,7 +8,7 @@ local header = [[
    ██║   ╚██████╔╝██║ ╚████║██║  ██║╚██████╔╝██║
    ╚═╝    ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚═╝]]
 
-local accent = { attribute = "fg", highlight = "Function" }
+local accent = { attribute = "fg", highlight = "Keyword" }
 local dim = { attribute = "fg", highlight = "Comment" }
 
 return {
