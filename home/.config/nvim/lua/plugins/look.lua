@@ -34,6 +34,8 @@ return {
       opts.options.disabled_filetypes.winbar = { "snacks_dashboard", "snacks_terminal", "snacks_picker_list", "snacks_picker_input", "lazy", "mason" }
     end,
   },
+  -- Folder icons in the same colour as folder names
+  { "nvim-mini/mini.icons", opts = { default = { directory = { hl = "Directory" } } } },
   { "folke/snacks.nvim", opts = { dashboard = { preset = { header = header } } } },
 
   -- Themes to try (Space uC previews them); transparent like Yunagi's

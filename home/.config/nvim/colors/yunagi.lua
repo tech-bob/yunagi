@@ -33,6 +33,8 @@ local opts = vim.deepcopy(LazyVim.opts("catppuccin"))
 opts.flavour = "mocha"
 opts.transparent_background = true
 opts.color_overrides = { mocha = colors }
+-- Folders in the theme's accent
+opts.custom_highlights = function(p) return { Directory = { fg = p.mauve } } end
 require("catppuccin").setup(opts)
 require("catppuccin").load("mocha")
 vim.g.colors_name = "yunagi"
