@@ -39,6 +39,10 @@ opts.custom_highlights = function(p)
     Directory = { fg = p.mauve },
     SnacksDashboardHeader = { fg = p.mauve },
     SnacksDashboardIcon = { fg = p.mauve },
+    SnacksDashboardDesc = { fg = p.text },
+    SnacksDashboardKey = { fg = p.overlay1 },
+    SnacksDashboardFooter = { fg = p.overlay1 },
+    SnacksDashboardSpecial = { fg = p.mauve },
     LineNr = { fg = p.overlay1 },
     CursorLineNr = { fg = p.mauve, bold = true },
   }
