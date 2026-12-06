@@ -14,6 +14,8 @@
   (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
   between. Show examples in an artifact first, as with the pointers. bob is happy with the
   pointers and likes the pixel style a lot.
+- **Kaku: Markdown rendering** (bob 2026-12-06): tables show as raw `|` rows, code fences
+  show their ``` and headings their #. glow renders the same files well (case4-plan.md).
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
