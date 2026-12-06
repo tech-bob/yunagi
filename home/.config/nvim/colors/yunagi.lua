@@ -33,11 +33,12 @@ local opts = vim.deepcopy(LazyVim.opts("catppuccin"))
 opts.flavour = "mocha"
 opts.transparent_background = true
 opts.color_overrides = { mocha = colors }
--- Folders, the start page logo and the current line number in the theme's accent; clearer line numbers
+-- Folders, the start page logo and icons, and the current line number in the theme's accent; clearer line numbers
 opts.custom_highlights = function(p)
   return {
     Directory = { fg = p.mauve },
     SnacksDashboardHeader = { fg = p.mauve },
+    SnacksDashboardIcon = { fg = p.mauve },
     LineNr = { fg = p.overlay1 },
     CursorLineNr = { fg = p.mauve, bold = true },
   }
