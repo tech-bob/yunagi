@@ -221,6 +221,9 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
+                // Room below the last line, so the end of the text need not be written at the bottom
+                // edge; on the Flickable, as TextEdit stops drawing lines in a large bottom padding
+                bottomMargin: Math.round(height * 0.35)
 
                 // Text mode: a column of 65 characters in the middle, as in Omarchy's Write; it
                 // narrows in a small window, keeping 20 characters and 48 px of room around it
@@ -240,8 +243,7 @@ Item {
                     rightPadding: flick.side
                     // Room above the text, more in a tall window
                     topPadding: editor.code ? 14 : Math.max(42, Math.round(editor.height * 0.05))
-                    // Room below the last line, so the end of the text need not be written at the bottom edge
-                    bottomPadding: Math.max(22, Math.round(flick.height * 0.35))
+                    bottomPadding: 22
                     color: Theme.text
                     // The current match stands out from the others
                     selectionColor: editor.term !== "" ? Theme.primary : Theme.secondaryContainer
