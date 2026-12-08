@@ -229,12 +229,6 @@ Item {
                 readonly property real side: editor.wrap && !editor.numbers && editor.centered
                     ? (width - column) / 2 : 14
 
-                function keepRoom() {
-                    const bottom = area.cursorRectangle.y + area.cursorRectangle.height + height * 0.3;
-                    if (bottom > contentY + height)
-                        contentY = Math.min(bottom - height, Math.max(0, contentHeight - height));
-                }
-
                 TextArea.flickable: TextArea {
                     id: area
                     wrapMode: editor.wrap ? TextEdit.Wrap : TextEdit.NoWrap
@@ -299,9 +293,6 @@ Item {
                             }
                         }
                     }
-
-                    // Typing near the bottom scrolls the caret up, keeping a third of the window below it
-                    onCursorRectangleChanged: if (activeFocus) Qt.callLater(flick.keepRoom)
 
                     Behavior on leftPadding { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     Behavior on rightPadding { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
