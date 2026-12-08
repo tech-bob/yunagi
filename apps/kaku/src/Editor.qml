@@ -229,6 +229,12 @@ Item {
                 readonly property real side: editor.wrap && !editor.numbers && editor.centered
                     ? (width - column) / 2 : 14
 
+                function keepRoom() {
+                    const bottom = area.cursorRectangle.y + area.cursorRectangle.height + height * 0.3;
+                    if (bottom > contentY + height)
+                        contentY = Math.min(bottom - height, Math.max(0, contentHeight - height));
+                }
+
                 TextArea.flickable: TextArea {
                     id: area
                     wrapMode: editor.wrap ? TextEdit.Wrap : TextEdit.NoWrap
@@ -240,7 +246,8 @@ Item {
                     rightPadding: flick.side
                     // Room above the text, more in a tall window
                     topPadding: editor.code ? 14 : Math.max(42, Math.round(editor.height * 0.05))
-                    bottomPadding: 22
+                    // Room below the last line, so the end of the text need not be written at the bottom edge
+                    bottomPadding: Math.max(22, Math.round(flick.height * 0.35))
                     color: Theme.text
                     // The current match stands out from the others
                     selectionColor: editor.term !== "" ? Theme.primary : Theme.secondaryContainer
@@ -292,6 +299,9 @@ Item {
                             }
                         }
                     }
+
+                    // Typing near the bottom scrolls the caret up, keeping a third of the window below it
+                    onCursorRectangleChanged: if (activeFocus) Qt.callLater(flick.keepRoom)
 
                     Behavior on leftPadding { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     Behavior on rightPadding { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
