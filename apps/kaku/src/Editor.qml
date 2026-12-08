@@ -221,9 +221,9 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                // Room below the last line, so the end of the text need not be written at the bottom
-                // edge; on the Flickable, as TextEdit stops drawing lines in a large bottom padding
-                bottomMargin: Math.round(height * 0.35)
+                // Scrolls on until the last line is at the top, as in Neovim and VS Code; on the
+                // Flickable, as TextEdit stops drawing lines in a large bottom padding
+                bottomMargin: Math.max(0, height - area.topPadding - area.bottomPadding - metrics.lineSpacing)
 
                 // Text mode: a column of 65 characters in the middle, as in Omarchy's Write; it
                 // narrows in a small window, keeping 20 characters and 48 px of room around it
