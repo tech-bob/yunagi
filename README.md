@@ -107,6 +107,19 @@ Optional flags (useful from the ISO chroot or scripts):
 
 Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 
+### Neovim and tmux
+
+Neovim is LazyVim; these are Yunagi's own keys on top of it and of tmux (`Space` alone lists the rest):
+
+| Key | Action |
+|---|---|
+| `Space e` | Explorer, floating (closes when a file opens) |
+| `Space E` | Explorer as a sidebar |
+| `Space h` | Start page |
+| `Alt+h/j/k/l`, `Alt`+arrows | Between Neovim windows and tmux panes |
+| `Alt+t` | Floating terminal in tmux |
+| `jk` | Esc in insert mode |
+
 ## Menu
 
 `Super+Space`, or a click on the mark in the bar.
