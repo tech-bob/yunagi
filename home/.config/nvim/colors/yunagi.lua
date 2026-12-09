@@ -43,8 +43,10 @@ opts.custom_highlights = function(p)
     SnacksDashboardKey = { fg = p.overlay1 },
     SnacksDashboardFooter = { fg = p.overlay1 },
     SnacksDashboardSpecial = { fg = p.mauve },
+    YunagiBufActive = { fg = p.mauve, bold = true },
     LineNr = { fg = p.overlay1 },
     CursorLineNr = { fg = p.mauve, bold = true },
+    Visual = { bg = p.surface2, bold = true },
   }
 end
 require("catppuccin").setup(opts)
