@@ -21,7 +21,8 @@ sudo dd if=yunagi-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
 
 The installer starts by itself. It asks for language, keyboard, time zone, user,
 password, encryption, computer name, desktop and disk (erase the whole disk, use
-free space or existing partitions), then installs Arch and Yunagi. The desktop is
+free space or existing partitions), then installs Arch and Yunagi: the latest release from GitHub when it is newer than the
+ISO, otherwise the ISO's own copy. The desktop is
 **Yunagi** (Hyprland) or **Yunagi + KDE** (KDE Plasma beside it, with the one that
 starts first chosen there; in KDE, kitty, the bar and btop follow the colour scheme
 chosen in System Settings). For plain Arch, press Esc on the welcome screen and run
