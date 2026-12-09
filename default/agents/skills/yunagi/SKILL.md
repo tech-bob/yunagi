@@ -5,8 +5,9 @@ description: How the Yunagi desktop this agent runs on works — the AI account 
 
 # Yunagi
 
-Yunagi is an Arch Linux desktop: Hyprland (Lua config), a Quickshell bar and menus, kitty
-and fish. Some installs have KDE Plasma beside it (`/etc/yunagi/desktops` says `kde`); the
+Yunagi is an Arch Linux desktop: Hyprland (Lua config), a Quickshell bar and menus, kitty,
+fish, Neovim (LazyVim) and tmux, and its own Qt apps Kaku (text), Kazu (calculator), Utsu
+(screenshots) and Miru (pictures). Some installs have KDE Plasma beside it (`/etc/yunagi/desktops` says `kde`); the
 admin may be in Plasma, where Yunagi's bar, menu and `qs` commands are not running. You run
 in the **AI account** (usually `yoda`); the person you work for is the **admin** (the
 account in the group `wheel`).
@@ -75,7 +76,8 @@ fill in while they watch. Google's services are off in it by policy.
 ## Yunagi's own files
 
 Each account has its own copy, and yours may be older than the admin's: what you see in it
-is not always what they run. Edit config in `~/.config`, not in the copy.
+is not always what they run. Edit config in `~/.config`, not in the copy. `~/.config` is
+each account's own: `yunagi-update` adds files that are missing there and never replaces one.
 
 | Path | What |
 |---|---|
@@ -83,6 +85,8 @@ is not always what they run. Edit config in `~/.config`, not in the copy.
 | `~/.local/share/yunagi/default/quickshell/*.qml` | Bar, menu (`Settings.qml`), panels; `~/.config/quickshell` links here |
 | `~/.local/share/yunagi/default/hypr/hyprland.lua` | Hyprland defaults, keybinds, window rules |
 | `~/.config/hypr/hyprland.lua` | Your own Hyprland lines, after the defaults (they win) |
+| `~/.config/nvim` | LazyVim; Yunagi's keys in `lua/config/keymaps.lua` and `lua/plugins/yunagi.lua` (Space e/E explorer, Space h start page, `jk` Esc) |
+| `~/.config/tmux/tmux.conf` | Alt+h/j/k/l and Alt+arrows move between tmux panes and Neovim windows; Alt+t a floating terminal |
 | `~/.local/share/yunagi/default/themes/*.toml` | Colour themes (Omarchy's colors.toml format) |
 | `/home/delat/yunagi/themes/` | Themes made with AI, shared with the admin (same layout) |
 | `~/.local/share/yunagi/bin/yunagi-*` | Scripts, linked into `~/.local/bin` |
@@ -101,7 +105,8 @@ qs log | grep -iE 'error|TypeError|ReferenceError'   # check it loaded
 |---|---|
 | `yunagi-theme set NAME` / `style rounded\|square` / `list` | Colours (yunagi = from the wallpaper) and shape |
 | `yunagi-reminder MIN TEXT` / `show` / `clear [ID]` | A notification after MIN minutes |
-| `yunagi-screenshot region\|window\|output\|shared` | Screenshots (Omasnap when installed; Spectacle in Plasma) |
+| `yunagi-screenshot region\|window\|output\|shared` | Screenshots (Utsu when installed; Spectacle in Plasma) |
+| `utsu text` | Text from the screen: drag over it, copied (tesseract) |
 | `yunagi-speedtest` | Ping, download and upload against Cloudflare, as JSON lines |
 | `yunagi-settings get` / `set KEY VALUE` | What the settings menu reads and writes |
 | `yunagi-logo`, `yunagi-present TITLE CMD…` | The rainbow logo; a command framed by it |
