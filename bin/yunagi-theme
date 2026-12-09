@@ -7,6 +7,7 @@ yunagi-theme set THEME           yunagi (colours from the wallpaper) or one in d
                                  or /home/delat/yunagi/themes (made with AI, shared with the AI account)
 yunagi-theme picture THEME       the theme's own picture, if it has one
 yunagi-theme kde THEME           the theme as a KDE colour scheme, applied in Plasma (not the picture)
+yunagi-theme kde                 kitty, the bar and btop in the theme of KDE's current colour scheme
 yunagi-theme kde --all           every theme as a KDE colour scheme, for Settings → Colours, and the
                                  theme pictures and ~/Pictures/wallpapers in KDE's wallpaper list;
                                  nothing applied
@@ -286,6 +287,16 @@ def main(args):
         for t in themes()[1:]:
             print(kde(t, apply=False))
         kde_wallpapers()
+    elif args == ["kde"]:
+        current = subprocess.run(["kreadconfig6", "--group", "General", "--key", "ColorScheme"],
+                                 capture_output=True, text=True).stdout.strip()
+        name = next((t for t in themes()[1:] if f"Yunagi{t.title().replace('-', '')}" == current), None)
+        if not name:
+            raise SystemExit(f"{current or 'The KDE colour scheme'} is not a Yunagi theme.")
+        btop(palette(name))
+        write(STATE / "theme", name + "\n")
+        subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
+        print(name)
     elif len(args) == 2 and args[0] == "kde":
         if args[1] not in themes()[1:]:
             raise SystemExit("A theme from yunagi-theme list (not yunagi).")
