@@ -4,7 +4,7 @@ A desktop for Arch Linux: Hyprland with a custom Quickshell shell. Packages come
 only from Arch's official repositories; the AUR is opt-in through the Packages
 tool (`yunagi-pkg`).
 
-Version **1.6.0**. See [`TODO.md`](TODO.md) for what comes next.
+Version **1.6.5**. See [`TODO.md`](TODO.md) for what comes next.
 
 ## Installation
 
@@ -23,7 +23,8 @@ The installer starts by itself. It asks for language, keyboard, time zone, user,
 password, encryption, computer name, desktop and disk (erase the whole disk, use
 free space or existing partitions), then installs Arch and Yunagi. The desktop is
 **Yunagi** (Hyprland) or **Yunagi + KDE** (KDE Plasma beside it, with the one that
-starts first chosen there). For plain Arch, press Esc on the welcome screen and run
+starts first chosen there; in KDE, kitty, the bar and btop follow the colour scheme
+chosen in System Settings). For plain Arch, press Esc on the welcome screen and run
 `archinstall`.
 
 Disk encryption is chosen by default: the root is encrypted with LUKS2 using the
@@ -45,7 +46,7 @@ It asks whether to add **KDE Plasma** beside Hyprland.
 Yunagi is kept in `~/.local/share/yunagi`, and the bar and menus (Quickshell), the
 Hyprland defaults and the `yunagi-*` scripts run from there, so an update only
 replaces that folder. `~/.config/quickshell` and the scripts in `~/.local/bin` are
-links into it. The rest of `~/.config` (kitty, fish, nvim, GTK, matugen) are
+links into it. The rest of `~/.config` (kitty, fish, nvim, tmux, btop, GTK, matugen) are
 copies you own; files they replace are moved to `~/.yunagi-backup-<date>`.
 
 ### Updating
@@ -53,7 +54,8 @@ copies you own; files they replace are moved to `~/.yunagi-backup-<date>`.
 `yunagi-update`, or **Update Yunagi** in the menu: moves to the latest release
 (tag `v*`) on GitHub, installs new
 packages and the system files, adds config files that are new and restarts the bar.
-Your own config is left alone. The first run on an install from the ISO turns
+Your own config is left alone: a file you already have is never replaced. The AI
+account's copy and config are updated in the same run. The first run on an install from the ISO turns
 `~/.local/share/yunagi` into a git clone and runs `install.sh` once.
 
 Older installs without `yunagi-update`:
@@ -87,6 +89,9 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+W` | Firefox |
 | `Super+H` | Hermes (when installed from the AI page) |
 | `Super+F` | Fullscreen, then floating, then tiled again |
+| `Super+Page_Up` | Maximize (the bar stays) |
+| `Super`+arrows | Focus (`+Shift` moves the window) |
+| `Super+Tab` | Next workspace (`+Shift`: previous, `+Alt`: the last one) |
 | `Super`+left drag | Move a floating window |
 | `Super`+right drag, `Super+Alt`+left drag | Resize a window (the second for touchpads) |
 | `Super+V` | Clipboard history |
@@ -97,13 +102,14 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+T` | Night light |
 | `Super+J` | Toggle half/full column width |
 | `Super+C` | Close window |
-| `Super+1–0` | Workspace (`+Shift` moves the window) |
+| `Super+1–0` | Workspace (`+Shift` moves the window, `+Shift+Alt` sends it and stays) |
 | `Super+Ctrl+Tab` | Window map: every workspace and its windows |
 | `Super+A` | Scratchpad (`+Shift` moves the window there) |
-| `Super+S`, `Print` | Screenshot of a region (`Ctrl+Print`: the screen); in Utsu: drag an area, click a window, or beside them for the screen |
+| `Super+S`, `Print` | Screenshot of a region (`Super+Print`, `Ctrl+Print`: the screen); in Utsu: drag an area, click a window, or beside them for the screen |
 | `Super+Shift+T` | Text from the screen: drag over it, and it is copied (Utsu, tesseract) |
 | `Super+Shift+S`, `Shift+Print` | Screenshot of a window you click |
 | `Alt+Shift+S` | Screenshot of a region into /home/delat/screenshots, for the AI account |
+| `Ctrl` twice | Find the pointer |
 
 Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
 
@@ -129,9 +135,9 @@ Neovim is LazyVim; these are Yunagi's own keys on top of it and of tmux (`Space`
 | Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
 | AI | The AI account (create it, or switch from your own), the shared folders in /home/delat, Grok Bot and Hermes; the agents are in the panel under the robot in the bar |
-| Appearance | Theme, style (rounded or square), font, menu size, Transparency (the bar, panels and menus, windows), the mark |
-| Settings | Screen, lock screen; keyboard, mouse & touchpad, keybinds; git, SSH |
-| System | Audio, display, Bluetooth, network; system information, config files |
+| Appearance | Theme, background, style (rounded or square), font, pointer, menu size, transparency (the bar, panels and menus, windows) |
+| Settings | Screensaver and night light, lock screen, sounds; keyboard, mouse & touchpad, keybinds; git, SSH |
+| System | Audio, display, Bluetooth, network; system information, config files (Hyprland, kitty, fish, Neovim, the firewall …) |
 
 Esc goes back; the button in the corner opens the power menu. Searching on the first
 page finds apps as well.
@@ -164,6 +170,17 @@ the usage and a button for the AI menu.
 The agents get a Yunagi skill (`default/agents/skills/yunagi`, linked into
 `~/.claude/skills` and `~/.codex/skills`): the account, `/home/delat`, the shared
 terminal and Yunagi's files and commands, so they know how this desktop works.
+
+## Apps
+
+Yunagi's own apps (`apps/`, Qt), among the apps in the launcher:
+
+| App | What it does |
+|---|---|
+| Kaku | Notes and text files |
+| Kazu | Calculator |
+| Utsu | Screenshots of an area, a window or the screen, and marking them up (`Super+S`) |
+| Miru | The pictures in a folder |
 
 ## Weather
 
@@ -233,13 +250,9 @@ tcp dport 53317 accept
 
 ## Wallpaper and profile picture
 
-Put the image in `~/Pictures/wallpapers`, point to it in
-`~/.config/hypr/hyprpaper.conf` and generate the colours (the bar and menus read
-them from `~/.local/state/yunagi/colors.json`):
-
-```
-matugen image <image> -m dark -t scheme-vibrant --source-color-index 0
-```
+Put the image in `~/Pictures/wallpapers` and choose it under Menu → Appearance →
+Background; with the Yunagi theme the colours follow the picture. The lock screen's
+background is chosen under Menu → Settings → Lock screen.
 
 The login screen shows `/usr/share/sddm/faces/<user>.face.icon`:
 
