@@ -261,6 +261,7 @@ def set_theme(name):
         btop(c)
     write(STATE / "theme", name + "\n")
     subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
+    subprocess.run(["pkill", "-USR2", "-x", "btop"], check=False)
     # Folders in the new colour
     subprocess.run([os.path.join(os.path.dirname(os.path.realpath(__file__)), "yunagi-icon-colors")], check=False)
 
@@ -298,6 +299,7 @@ def main(args):
         btop(palette(name))
         write(STATE / "theme", name + "\n")
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
+        subprocess.run(["pkill", "-USR2", "-x", "btop"], check=False)
         print(name)
     elif len(args) == 2 and args[0] == "kde":
         if args[1] not in themes()[1:]:
