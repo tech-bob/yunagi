@@ -1,0 +1,6 @@
+[Unit]
+Description=Yunagi: kitty, the bar and btop in KDE's colour scheme
+
+[Service]
+Type=oneshot
+ExecStart=-%h/.local/bin/yunagi-theme kde

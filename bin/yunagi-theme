@@ -293,6 +293,8 @@ def main(args):
         name = next((t for t in themes()[1:] if f"Yunagi{t.title().replace('-', '')}" == current), None)
         if not name:
             raise SystemExit(f"{current or 'The KDE colour scheme'} is not a Yunagi theme.")
+        if name == read("theme", "yunagi"):
+            return
         btop(palette(name))
         write(STATE / "theme", name + "\n")
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)

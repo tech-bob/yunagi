@@ -1,0 +1,8 @@
+[Unit]
+Description=Yunagi: kitty, the bar and btop follow KDE's colour scheme
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+
+[Install]
+WantedBy=plasma-workspace.target

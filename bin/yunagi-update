@@ -219,6 +219,8 @@ done < <(find home -type f -print0
 
 # KDE: Yunagi's themes as colour schemes (new and changed ones too)
 [ "$kde" = yes ] && "$share/bin/yunagi-theme" kde --all >/dev/null
+# KDE: kitty, the bar and btop follow the colour scheme chosen in Settings
+[ "$kde" = yes ] && { systemctl --user enable -q --now yunagi-kde-colors.path 2>/dev/null || true; }
 
 # Plasma setup (panel, colours, style, splash) is for new installs: what you have stays
 if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-setup" ]; then
