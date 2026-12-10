@@ -1,7 +1,7 @@
 // Yunagi's Plasma panel on every screen: on top, floating, opaque (the Plasma style's dark
 // ground), 36 px. Tasks on the left, the menu (Yunagi mark) and the clock in the middle, the
-// AI usage robot and the tray on the right; the clock without date or bold, week numbers
-// in its calendar. Replaces the panels there are. Run by yunagi-plasma-setup.
+// AI usage robot and the tray on the right (Power and Battery always shown); the clock
+// without date or bold, week numbers in its calendar. Replaces the panels there are. Run by yunagi-plasma-setup.
 for (const p of panels()) p.remove();
 for (let s = 0; s < screenCount; s++) {
     const p = new Panel();
@@ -28,5 +28,9 @@ for (let s = 0; s < screenCount; s++) {
     // Meta+U opens it, as the robot in Hyprland (one shortcut: the first screen's)
     const ai = p.addWidget("se.techbob.yunagi.aiusage");
     if (s === 0) ai.globalShortcut = "Meta+U";
-    p.addWidget("org.kde.plasma.systemtray");
+    // Power and Battery always shown: the mouse's battery (UPower), as in Hyprland's bar
+    const tray = p.addWidget("org.kde.plasma.systemtray");
+    const items = desktopById(tray.readConfig("SystrayContainmentId"));
+    items.currentConfigGroup = ["General"];
+    items.writeConfig("shownItems", ["org.kde.plasma.battery"]);
 }
