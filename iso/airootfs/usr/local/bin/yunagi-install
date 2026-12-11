@@ -705,7 +705,24 @@ run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed $boot_pkgs" ||
 # --- Yunagi -------------------------------------------------------------------
 
 mkdir -p "$mnt/home/$user/.local/share"
-cp -r "$src" "$mnt/home/$user/.local/share/yunagi"
+# The latest release from GitHub when it is newer than the ISO's copy, with the ISO's prebuilt
+# yunagi-pkg and apps; without a network, or if the download fails, the ISO's copy
+src_used=$src
+latest=$(curl -fsS --max-time 15 'https://api.github.com/repos/tech-bob/yunagi/tags?per_page=100' 2>>"$log" |
+    sed -n 's/.*"name": *"\(v[0-9][0-9.]*\)".*/\1/p' | sort -V | tail -1) || latest=
+if [ -n "$latest" ] && [ "$(printf '%s\n' "$(cat "$src/VERSION")" "${latest#v}" | sort -V | tail -1)" != "$(cat "$src/VERSION")" ]; then
+    new=$(mktemp -d)
+    if curl -fsSL --max-time 300 "https://github.com/tech-bob/yunagi/archive/refs/tags/$latest.tar.gz" 2>>"$log" |
+        tar -xz -C "$new" --strip-components=1 && [ -x "$new/install.sh" ]; then
+        cp "$src/yunagi-pkg/yunagi-pkg" "$new/yunagi-pkg/"
+        cp -r "$src/apps/dist" "$new/apps/"
+        src_used=$new
+        echo "Yunagi $latest from GitHub (the ISO has $(cat "$src/VERSION"))" >>"$log"
+    else
+        echo "Could not download Yunagi $latest; installing the ISO's $(cat "$src/VERSION")" >>"$log"
+    fi
+fi
+cp -r "$src_used" "$mnt/home/$user/.local/share/yunagi"
 arch-chroot "$mnt" chown -R "$user:$user" "/home/$user/.local"
 run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' $desktop_args $apps --keyboard '$kb_xkb'" ||
     fail "The $desktop_name install failed, see $log"
