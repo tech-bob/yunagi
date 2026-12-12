@@ -4,7 +4,7 @@
 #   yunagi-ai status            JSON for the menu: the AI account and the state of each item
 #   yunagi-ai do ITEM [NAME]    sets ITEM up in this terminal, with sudo where needed
 #   yunagi-ai do browser        Playwright MCP for the AI account's agents (drives yunagi-browser)
-#   yunagi-ai theme STYLE TEXT  an agent makes a theme (nordic or neon) from TEXT in /home/delat/yunagi/themes
+#   yunagi-ai theme AGENT STYLE TEXT  AGENT makes a theme (nordic or neon) from TEXT in /home/delat/yunagi/themes
 #   yunagi-ai menu              the AI page in a terminal, for desktops without Yunagi's menu
 #
 # For the agents panel in the bar, without a terminal (sudo -n: the admin may run
@@ -446,25 +446,26 @@ case ${1:-} in
         ai_run mkdir -p Work
         setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i env -C Work "${bin[$2]##*/}" ${flags[$2]:-} \
             >/dev/null 2>&1 < /dev/null & ;;
-    # A new theme: the first signed-in agent of the AI account (or your own, in your own mode)
+    # A new theme: the chosen agent in the AI account (or your own, in your own mode)
     # gets the description and the skill's Making a theme
     theme)
-        [[ ${2:-} == nordic || ${2:-} == neon ]] && [ -n "${3:-}" ] || { echo "usage: yunagi-ai theme nordic|neon DESCRIPTION" >&2; exit 2; }
+        [[ ${3:-} == nordic || ${3:-} == neon ]] && [ -n "${4:-}" ] || { echo "usage: yunagi-ai theme claude|codex|grok nordic|neon DESCRIPTION" >&2; exit 2; }
+        is_agent "$2"; agent=$2
         ai=$(account)
-        if [ -n "$ai" ] && [ "$ai" != "$USER" ]; then
+        # Your own account only when it was chosen for the agents
+        if is_ai; then
+            ai=$USER; home=$HOME; run=(env -C "$HOME/Work")
+        elif [ -n "$ai" ]; then
             home=$(getent passwd "$ai" | cut -d: -f6); run=(sudo -n -u "$ai" -i env -C Work)
         else
-            ai=$USER; home=$HOME; run=(env -C "$HOME/Work")
+            notify-send -a Yunagi "New theme" "Create an AI account in the AI menu first."; exit 1
         fi
         as() { if [ "$ai" = "$USER" ]; then "$@"; else ai_run "$@"; fi; }
-        agent=
-        for k in claude codex; do
-            as test -x "$home/${bin[$k]}" && as test -s "$home/${cred[$k]}" && { agent=$k; break; }
-        done
-        [ -n "$agent" ] || { notify-send -a Yunagi "New theme" "Install and sign in to Claude or Codex in the AI menu first."; exit 1; }
+        as test -x "$home/${bin[$agent]}" && as test -s "$home/${cred[$agent]}" ||
+            { notify-send -a Yunagi "New theme" "Install and sign in to ${agent^} in the AI menu first."; exit 1; }
         as mkdir -p "$home/Work"
-        prompt="Make a new Yunagi desktop theme in the ${2^} style: $3. Follow the yunagi skill, section Making a theme."
-        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${run[@]}" "${bin[$agent]##*/}" ${flags[$agent]:-} "$prompt" \
+        prompt="Make a new Yunagi desktop theme in the ${3^} style: $4. Follow the yunagi skill, section Making a theme."
+        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${run[@]}" "$home/${bin[$agent]}" ${flags[$agent]:-} "$prompt" \
             >/dev/null 2>&1 < /dev/null & ;;
     status) status ;;
     menu) menu ;;
@@ -474,5 +475,5 @@ case ${1:-} in
         trap 'printf "\n\e[31mFailed\e[0m — press Enter to close"; read -r _' ERR
         do_item "${@:2}"
         printf '\n\e[32mDone\e[0m — press Enter to close'; read -r _ ;;
-    *) echo "usage: yunagi-ai status | do ITEM [NAME] | theme STYLE TEXT | menu | agents | install|login|start AGENT | usage" >&2; exit 1 ;;
+    *) echo "usage: yunagi-ai status | do ITEM [NAME] | theme AGENT STYLE TEXT | menu | agents | install|login|start AGENT | usage" >&2; exit 1 ;;
 esac

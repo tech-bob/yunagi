@@ -25,7 +25,9 @@ Scope {
     // AI page: state from yunagi-ai, the item being worked on and its progress
     property var aiStatus: ({})
     property string aiName: "yoda"
-    // New theme with AI: the style chosen first, then the description
+    // New theme with AI: the agent chosen first, then the style and the description
+    property string aiThemeAgent: "claude"
+    readonly property var themeAgentOptions: [["Claude", "claude"], ["Codex", "codex"], ["Grok", "grok"]]
     property string aiThemeStyle: "nordic"
     readonly property var themeStyleOptions: [["Nordic · soft colours", "nordic"], ["Neon · bright colours", "neon"]]
     // Three of these at random after the style, beside your own
@@ -371,7 +373,7 @@ Scope {
         if (optionKey === "ai_theme") {
             if (text === "") return;
             open = false;
-            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, text]);
+            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeAgent, aiThemeStyle, text]);
             return;
         }
         request(["set", optionKey, text]);
@@ -472,8 +474,14 @@ Scope {
             navigate(row.kind === "choice" ? "choice" : "input");
             if (row.kind === "text") search.text = settings[row.key] || "";
         } else if (row.choice === "__ai" && optionKey === "theme") {
-            optionKey = "ai_theme_style";
+            optionKey = "ai_theme_agent";
             optionTitle = "New theme with AI";
+            optionList = themeAgentOptions;
+            navigate("choice");
+        } else if (row.choice !== undefined && optionKey === "ai_theme_agent") {
+            aiThemeAgent = String(row.choice);
+            optionKey = "ai_theme_style";
+            optionTitle = "New theme with " + row.label;
             optionList = themeStyleOptions;
             navigate("choice");
         } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
@@ -485,7 +493,7 @@ Scope {
         } else if (row.choice !== undefined && optionKey === "ai_theme_idea") {
             if (row.choice !== "") {
                 open = false;
-                Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, String(row.choice)]);
+                Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeAgent, aiThemeStyle, String(row.choice)]);
                 return;
             }
             optionKey = "ai_theme";
