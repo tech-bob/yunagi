@@ -126,6 +126,20 @@ void SearchHighlighter::markdownBlock(const QString &text)
         setFormat(int(m.capturedStart(1)), int(m.capturedEnd(m.lastCapturedIndex()) - m.capturedStart(1)), mark);
     }
 
+    // Table row: the mono font, so the columns line up; the |---| row toned down
+    static const QRegularExpression tableRe(QStringLiteral("^\\s{0,3}\\|.*\\|\\s*$"));
+    static const QRegularExpression delimiterRe(QStringLiteral("^\\s{0,3}\\|(\\s*:?-+:?\\s*\\|)+\\s*$"));
+    const bool tableRow = tableRe.match(text).hasMatch();
+    if (tableRow) {
+        QTextCharFormat mono;
+        mono.setFontFamilies({m_mono});
+        setFormat(0, int(text.size()), mono);
+        if (delimiterRe.match(text).hasMatch()) {
+            merge(0, int(text.size()), marker);
+            return;
+        }
+    }
+
     // Inline code first: nothing inside it is markup
     static const QRegularExpression codeRe(QStringLiteral("(`+)([^`]+?)\\1"));
     QList<QPair<int, int>> codeSpans;
@@ -181,6 +195,12 @@ void SearchHighlighter::markdownBlock(const QString &text)
         merge(int(m.capturedStart(2)), int(m.capturedLength(2)), words);
         merge(int(m.capturedStart(3)), int(m.capturedLength(3)), marker);
     }
+
+    // The |s between the cells, not an escaped \| or one in code
+    if (tableRow)
+        for (qsizetype i = text.indexOf(u'|'); i >= 0; i = text.indexOf(u'|', i + 1))
+            if (!inCode(i) && (i == 0 || text[i - 1] != u'\\'))
+                merge(int(i), 1, marker);
 
     // Horizontal rule
     static const QRegularExpression ruleRe(QStringLiteral("^\\s{0,3}([-*_])(\\s*\\1){2,}\\s*$"));

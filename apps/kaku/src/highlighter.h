@@ -6,7 +6,7 @@
 #include <QtQml/qqmlregistration.h>
 
 // Marks every match of the search, and in Markdown styles headings, emphasis, code,
-// quotes, lists and links in place, with the markup characters toned down
+// quotes, lists, tables and links in place, with the markup characters toned down
 class SearchHighlighter : public QSyntaxHighlighter {
     Q_OBJECT
     QML_ELEMENT
