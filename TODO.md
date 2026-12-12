@@ -17,6 +17,13 @@
 - **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
   their #; tables line up only when the file pads them. glow renders the same files well
   (case4-plan.md).
+- **Neovim default** (bob 2026-12-12): close to plain LazyVim, with Yunagi's look, the floating
+  terminal and explorer, and `Alt` navigation; `jk` and Swedish spelling go. When bob is
+  happy with his own setup.
+- **Guide: changing Neovim** (bob 2026-12-12): which file in `~/.config/nvim` holds what (keys,
+  options, plugins, look), how to add your own and how to get Yunagi's default back.
+- **Dotfiles setup** (bob 2026-12-12): a ready-made one for others to take over: their own
+  config in a git repo, linked into `~/.config`, the same on every machine.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Later, maybe
