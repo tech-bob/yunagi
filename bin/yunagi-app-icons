@@ -103,7 +103,7 @@ def make(name, path):
     if im:
         # Larger than shown, so it is scaled down and stays sharp
         new = OUT / f".{name}.new"
-        im.resize((GRID * SHOWN, GRID * SHOWN), Image.NEAREST).save(new, "PNG")
+        im.resize((im.width * SHOWN, im.height * SHOWN), Image.NEAREST).save(new, "PNG")
         new.replace(OUT / f"{name}.png")
 
 
