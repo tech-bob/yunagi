@@ -3,7 +3,7 @@
 
 ~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folders in the theme's
 accent, for this account and without touching /usr. From 32 px the usual folders and the
-trash are Yunagi's own: soft, pixel, keys or chip (Appearance → Icons, ~/.local/state/yunagi/icons);
+trash are Yunagi's own: soft or pixel (Appearance → Icons, ~/.local/state/yunagi/icons);
 the smaller ones and folders with other marks are Papirus', recoloured. With soft the
 file types, and with pixel the apps too, are in the same style (yunagi-app-icons).
 """
@@ -19,7 +19,7 @@ STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 ICONS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "icons"
 PAPIRUS = Path("/usr/share/icons/Papirus")
 THEME = "Yunagi-Papirus-Dark"
-STYLES = ("soft", "pixel", "keys", "chip")
+STYLES = ("soft", "pixel")
 
 
 def scheme():
@@ -206,29 +206,7 @@ def pixel_bin(full):
 
 PIXEL = {k: pixel_folder(v) for k, v in PIXEL_SYMBOLS.items()} | {"trash": pixel_bin(False), "trash-full": pixel_bin(True)}
 
-# Keys and chip: no folder at all, the soft symbols on a keycap or a chip
-BIN_LINES = "M-6.200-4.500H6.200M-2.200-4.800V-6.800H2.200V-4.800M-4.800-4.200-4 6.500H4L4.800-4.200"
-MARKS = {k: v.replace("@D", "@P") for k, v in SYMBOLS.items()} | {
-    "trash": f'<path d="{BIN_LINES}M-1.500-.8V3.200M1.500-.8V3.200" {LINE}"1.900"/>'.replace("@D", "@P"),
-    "trash-full": f'<path d="M-4.800-4.200-4 6.500H4L4.800-4.200Z" fill="@P"/><path d="{BIN_LINES}" {LINE}"1.900"/>'.replace("@D", "@P"),
-}
-
-
-def keycap(mark):
-    return ('<rect x="3.500" y="5" width="41" height="40" rx="8" fill="@D"/><rect x="3.500" y="4" width="41" height="37.500" rx="8" fill="@y"/>'
-            '<path d="M10 33 5.500 39.500A8 8 0 0 0 11.500 41.500H36.500A8 8 0 0 0 42.500 39.500L38 33Z" fill="@D" opacity="0.300"/>'
-            f'<rect x="8.500" y="5.500" width="31" height="29.500" rx="6" fill="@c"/><g transform="translate(24 20.300) scale(1.250)">{mark}</g>')
-
-
-def chip(mark):
-    pins = "".join(f"M{v} 2.500h4.400v43h-4.400ZM2.500 {v}v4.400h43v-4.400Z" for v in (9.3, 17, 24.6, 32.3))
-    return (f'<path d="{pins}" fill="@m"/><rect x="6" y="6" width="36" height="36" rx="4.500" fill="@y"/>'
-            '<rect x="6" y="6" width="36" height="34.500" rx="4.500" fill="@c"/><rect x="10.500" y="10.500" width="27" height="26" rx="2.500" fill="@D"/>'
-            f'<circle cx="13.800" cy="13.800" r="1.200" fill="@c"/><g transform="translate(24.200 24) scale(1.200)">{mark}</g>')
-
-
-DRAWINGS = {"soft": SOFT, "pixel": PIXEL, "keys": {k: keycap(v) for k, v in MARKS.items()},
-            "chip": {k: chip(v) for k, v in MARKS.items()}}
+DRAWINGS = {"soft": SOFT, "pixel": PIXEL}
 
 # The names apps ask for
 NAMES = {
@@ -252,7 +230,7 @@ def palette():
     return {
         "x": shade(accent, .94), "y": shade(accent, .62), "w": mix(text, ground, .1), "D": shade(accent, .24),
         "c": accent, "B": shade(accent, .6), "v": shade(accent, .8), "S": shade(accent, .78), "q": shade(accent, .16),
-        "H": mix(accent, "#ffffff", .5), "P": mix(text, "#ffffff", .5), "m": mix(text, ground, .3),
+        "H": mix(accent, "#ffffff", .5), "P": mix(text, "#ffffff", .5),
     }
 
 

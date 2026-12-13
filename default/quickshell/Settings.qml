@@ -101,7 +101,7 @@ Scope {
     readonly property var themeChoiceOptions: themeOptions.concat([["New theme with AI…", "__ai"]])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
-    readonly property var iconOptions: [["Soft", "soft"], ["Pixel", "pixel"], ["Keys", "keys"], ["Chip", "chip"]]
+    readonly property var iconOptions: [["Soft", "soft"], ["Pixel", "pixel"]]
     readonly property var pointerOptions: [["White", "Yunagi"], ["Black", "Yunagi-Black"], ["Outline", "Yunagi-Outline"], ["Pixel", "Yunagi-Pixel"]]
     readonly property var pointerSizeOptions: [["24 px", 24], ["28 px", 28], ["32 px", 32], ["36 px", 36], ["42 px", 42]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]

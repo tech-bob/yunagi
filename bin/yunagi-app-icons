@@ -5,7 +5,6 @@ own colours. Run by yunagi-icon-colors and at login, so new apps get theirs.
 pixel: both, made on this computer from the icons there are (Papirus, or the app's own),
 32 x 32 cells. Those that turn out muddled are drawn by hand, in default/icons/pixel/NAME.png.
 soft: the file types, Papirus' symbols on a flat, rounded page; the apps have their usual icons.
-keys and chip: none.
 
 They are in Yunagi-Papirus-Dark/pixel and /soft and stay there when another style is chosen,
 but the theme's index leaves them out, so choosing pixel again takes no time.
@@ -36,7 +35,7 @@ FOLD = "M36 4.500C37.200 4.900 38.200 5.400 39.100 6.300L51.700 18.900C52.600 19
 
 def style():
     try:
-        return (STATE / "icons").read_text().strip() or "soft"
+        return "pixel" if (STATE / "icons").read_text().strip() == "pixel" else "soft"
     except OSError:
         return "soft"
 
@@ -184,8 +183,6 @@ def make(out, path):
 
 def main():
     look = style()
-    if look not in ("pixel", "soft"):
-        return
     end = ".png" if look == "pixel" else ".svg"
     todo = []
     for folder, icons in (("apps", apps), ("mimetypes", files)):
