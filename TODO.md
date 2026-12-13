@@ -13,12 +13,6 @@
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
   are gone). KDE without Hyprland is not offered.
-- **Icons in four colours** (bob 2026-11-30): our own icons, drawn the way the pointers are
-  (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
-  between. Show examples in an artifact first, as with the pointers. bob is happy with the
-  pointers and likes the pixel style a lot. The folders and the trash are done (2026-12-13):
-  soft and pixel, in the theme's colour; soft has the file types too, pixel
-  the file types and the apps. The rest is Papirus'.
 - **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
   their #; tables line up only when the file pads them. glow renders the same files well
   (case4-plan.md).
