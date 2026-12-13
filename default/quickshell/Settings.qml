@@ -101,6 +101,7 @@ Scope {
     readonly property var themeChoiceOptions: themeOptions.concat([["New theme with AI…", "__ai"]])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
+    readonly property var iconOptions: [["Soft", "soft"], ["Pixel", "pixel"]]
     readonly property var pointerOptions: [["White", "Yunagi"], ["Black", "Yunagi-Black"], ["Outline", "Yunagi-Outline"], ["Pixel", "Yunagi-Pixel"]]
     readonly property var pointerSizeOptions: [["24 px", 24], ["28 px", 28], ["32 px", 32], ["36 px", 36], ["42 px", 42]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
@@ -138,6 +139,8 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
+            { label: "Icons", detail: "Folders and the trash in Files, in the theme's colour", icon: "\uf07b",
+              key: "icons", kind: "choice", options: iconOptions, value: optionLabel(iconOptions, settings.icons) },
             { label: "Pointer", detail: "Look and size of the mouse pointer", icon: "\uf245", page: "pointer" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },

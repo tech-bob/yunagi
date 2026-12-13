@@ -254,6 +254,19 @@ POINTER_SIZE = MENU_SIZE.parent / "pointer-size"
 POINTER_SIZES = (24, 28, 32, 36, 42)
 
 
+# The folders' look; yunagi-icon-colors draws them in the theme's colour
+ICONS = MENU_SIZE.parent / "icons"
+ICON_STYLES = ("soft", "pixel")
+
+
+def read_icons():
+    try:
+        name = ICONS.read_text().strip()
+    except OSError:
+        name = ""
+    return {"icons": name if name in ICON_STYLES else ICON_STYLES[0]}
+
+
 def read_pointer():
     try:
         name = POINTER.read_text().strip()
@@ -448,6 +461,12 @@ def set_other(key, raw):
         POINTER_SIZE.parent.mkdir(parents=True, exist_ok=True)
         POINTER_SIZE.write_text(f"{int(raw)}\n")
         apply_pointer(read_pointer()["pointer"], int(raw))
+    elif key == "icons":
+        if raw not in ICON_STYLES:
+            raise ValueError("Unknown icons.")
+        ICONS.parent.mkdir(parents=True, exist_ok=True)
+        ICONS.write_text(raw + "\n")
+        subprocess.run([Path(__file__).resolve().parent / "yunagi-icon-colors"], check=False)
     elif key == "menu_size":
         if not 0.5 <= float(raw) <= 1.5:
             raise ValueError("Menu size is between 50 and 150 %.")
@@ -499,6 +518,7 @@ def get_all(idle_text):
     out.update(read_sounds())
     out.update(read_font())
     out.update(read_pointer())
+    out.update(read_icons())
     out.update(read_transparency())
     out.update(read_theme())
     out.update(read_display_name())

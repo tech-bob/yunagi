@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """yunagi-icon-colors: folders in the theme's colour, run by yunagi-theme.
 
-~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folders recoloured to
-the theme's accent, for this account and without touching /usr.
+~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folders in the theme's
+accent, for this account and without touching /usr. From 32 px the usual folders and the
+trash are Yunagi's own, soft or pixel (Appearance → Icons, ~/.local/state/yunagi/icons);
+the smaller ones and folders with other marks are Papirus', recoloured.
 """
 import json
 import os
 import re
+import subprocess
+import time
 from pathlib import Path
 
 HOME = Path.home()
@@ -14,18 +18,33 @@ STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 ICONS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "icons"
 PAPIRUS = Path("/usr/share/icons/Papirus")
 THEME = "Yunagi-Papirus-Dark"
+STYLES = ("soft", "pixel")
 
 
-def accent():
+def scheme():
+    """Accent, text and background of the theme."""
     try:
-        return json.loads((STATE / "colors.json").read_text())["primary"]
+        c = json.loads((STATE / "colors.json").read_text())
+        return c["primary"], c["text"], c["surfaceContainerHigh"]
     except (OSError, ValueError, KeyError):
-        return "#52d5ff"
+        return "#52d5ff", "#e6f4f8", "#10181c"
 
 
-def shade(hexa, part):
-    h = hexa.lstrip("#")
-    return "#" + "".join(f"{round(int(h[i:i + 2], 16) * part):02x}" for i in (0, 2, 4))
+def style():
+    try:
+        name = (STATE / "icons").read_text().strip()
+    except OSError:
+        name = ""
+    return name if name in STYLES else STYLES[0]
+
+
+def mix(a, b, part):
+    ca, cb = ([int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in (a, b))
+    return "#" + "".join(f"{round(x + (y - x) * part):02x}" for x, y in zip(ca, cb))
+
+
+def shade(colour, part):
+    return mix("#000000", colour, part)
 
 
 def recolour(svg, colour):
@@ -48,7 +67,10 @@ def folders(colour):
         for link in places.iterdir():
             if not link.is_symlink():
                 continue
+            # Some names go through another: folder-videos, folder-video, folder-blue-video
             target = os.readlink(link)
+            while "-blue" not in target and (places / target).is_symlink():
+                target = os.readlink(places / target)
             if "-blue" not in target:
                 continue
             coloured = places / target.replace("-blue", "-cyan", 1)
@@ -70,12 +92,173 @@ def folders(colour):
         f"Directories={','.join(d + '/places' for d in dirs)}\n\n" + "\n\n".join(sections) + "\n")
 
 
+# --- Yunagi's own: @x in a drawing is a colour of palette() ---------------------------------
+
+BACK = ("M4 13a5 5 0 0 1 5-5h8.6c1.5 0 2.9.7 3.9 1.8l1.5 1.9c.9 1.1 2.2 1.8 3.7 1.800H39a5 5 0 0 1 5 5V35"
+        "a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z")
+BIN = "M10.5 17H37.5L35.600 37.400A5 5 0 0 1 30.600 42H17.400A5 5 0 0 1 12.400 37.400Z"
+
+# Soft: flat folders, the symbols drawn around 0,0
+LINE = 'fill="none" stroke="@D" stroke-linecap="round" stroke-linejoin="round" stroke-width='
+SYMBOLS = {
+    "folder": "",
+    "home": '<path d="M0-6.200 7 .2H4.800V6H1.700V2.200H-1.700V6H-4.800V.2H-7Z" fill="@D" stroke="@D" stroke-width="1.200" stroke-linejoin="round"/>',
+    "desktop": f'<rect x="-7.500" y="-6" width="15" height="9.500" rx="1.800" {LINE}"2"/><path d="M-3.500 6.800H3.500M0 4V6.500" {LINE}"2"/>',
+    "documents": f'<path d="M-5.500-5.500H5.500M-5.500 0H5.500M-5.500 5.500H1" {LINE}"2.400"/>',
+    "download": f'<path d="M0-6.500V2M-4.200-1.800 0 2.400 4.200-1.800M-6 6.500H6" {LINE}"2.400"/>',
+    "pictures": f'<rect x="-7.500" y="-6" width="15" height="12" rx="2.200" {LINE}"2"/><circle cx="-3.200" cy="-2" r="1.400" fill="@D"/>'
+                '<path d="M-5.500 4.200-1.600.2.8 2.400 3-.6 5.800 2.600V4.200Z" fill="@D" stroke="@D" stroke-width=".8" stroke-linejoin="round"/>',
+    "music": f'<path d="M-2.800 4.600V-4.600L5.400-6.400V2.800" {LINE}"2.200"/><circle cx="-4.900" cy="4.800" r="2.500" fill="@D"/><circle cx="3.300" cy="3" r="2.500" fill="@D"/>',
+    "videos": '<path d="M-4-5.500V5.500L5.500 0Z" fill="@D" stroke="@D" stroke-width="2.400" stroke-linejoin="round"/>',
+    "templates": f'<path d="M-6 6 -5 2 3.500-6.500 6.500-3.500 -2 5ZM1-4 4-1" {LINE}"2"/>',
+    "public": f'<circle r="6.800" {LINE}"2"/><path d="M-6.500 0H6.500M0-6.500C-4-2.500-4 2.500 0 6.500 4 2.500 4-2.500 0-6.500" {LINE}"1.700"/>',
+}
+
+
+def soft_folder(symbol):
+    return (f'<path d="{BACK}" fill="@y"/><rect x="8" y="14" width="32" height="14" rx="2" fill="@w"/>'
+            '<path d="M4 20A2.500 2.500 0 0 1 6.500 17.500H41.500A2.500 2.500 0 0 1 44 20V36A4 4 0 0 1 40 40H8A4 4 0 0 1 4 36Z" fill="@x"/>'
+            f'<g transform="translate(24 28.800)">{symbol}</g>')
+
+
+SOFT_BIN = (f'<path d="M18.500 12V9.500A2.500 2.500 0 0 1 21 7H27A2.500 2.500 0 0 1 29.500 9.500V12" fill="none" stroke="@y" stroke-width="2.800"/>'
+            f'<path d="{BIN}" fill="@x"/><path d="M10.500 17H37.500L37.200 20.500H10.800Z" fill="@y"/>'
+            f'<path d="M18.800 25.500 19.400 36M24 25.500V36M29.200 25.500 28.600 36" {LINE}"2.600"/>'
+            '<rect x="7" y="11.500" width="34" height="6" rx="2" fill="@x"/>')
+SOFT = {k: soft_folder(v) for k, v in SYMBOLS.items()} | {
+    "trash": SOFT_BIN,
+    "trash-full": '<path d="M13 13 16 5 24 7 31 4 35 13Z" fill="@w" stroke="@w" stroke-width="2" stroke-linejoin="round"/>'
+                  + SOFT_BIN[SOFT_BIN.index("/>") + 2:],
+}
+
+# Pixel: cells on a 24 x 24 grid, two units each
+PIXEL_SYMBOLS = {
+    "folder": [],
+    "home": ["....##....", "...####...", "..######..", ".########.", "##########", ".########.", ".###..###.", ".###..###."],
+    "desktop": ["##########", "#........#", "#........#", "#........#", "#........#", "##########", "....##....", "..######.."],
+    "documents": ["##########", "..........", "##########", "..........", "##########", "..........", "######...."],
+    "download": ["...##...", "...##...", "########", ".######.", "..####..", "...##...", "........", "########"],
+    "pictures": ["##########", "#........#", "#.##...#.#", "#.##..####", "#....#####", "#.########", "##########"],
+    "music": ["..#######", "..#######", "..#.....#", "..#.....#", "..#.....#", "###...###", "###...###"],
+    "videos": ["##......", "####....", "######..", "########", "######..", "####....", "##......"],
+    "templates": ["......#.", ".....###", "....###.", "...###..", "..###...", ".###....", "#.#.....", "##......"],
+    "public": ["..###.##..", "..###.##..", "..###.##..", "..........", ".#####.##.", "#######.##", "#######.##"],
+}
+
+
+class Cells(dict):
+    def box(self, x, y, w, h, colour):
+        self.update({(x + i, y + j): colour for i in range(w) for j in range(h)})
+        return self
+
+    def cut(self, *cells):
+        for c in cells:
+            self.pop(c, None)
+        return self
+
+    def svg(self):
+        """With an edge around it, a run of one colour per row as one rectangle."""
+        for x, y in list(self):
+            for c in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                self.setdefault(c, "q")
+        out = []
+        for y in range(24):
+            x = 0
+            while x < 24:
+                colour, start = self.get((x, y)), x
+                while x < 24 and self.get((x, y)) == colour:
+                    x += 1
+                if colour:
+                    # Reaches in under the next cells, so no seams show at 32 and 64 px
+                    down = all((i, y + 1) in self for i in range(start, x))
+                    right = (x, y) in self and (not down or (x, y + 1) in self)
+                    out.append(f'<rect x="{start * 2}" y="{y * 2}" width="{(x - start) * 2 + right}" height="{2 + down}" fill="@{colour}"/>')
+        return f'<g shape-rendering="crispEdges">{"".join(out)}</g>'
+
+
+def pixel_folder(symbol):
+    c = Cells().box(3, 3, 7, 1, "v").box(2, 4, 9, 1, "B").box(2, 5, 20, 15, "B").box(11, 5, 10, 1, "v")
+    c.box(4, 7, 16, 2, "P").box(2, 9, 20, 12, "c").box(2, 9, 20, 1, "H").box(2, 10, 1, 10, "H")
+    c.box(21, 10, 1, 11, "S").box(2, 20, 20, 1, "S").cut((2, 20), (21, 20), (21, 5))
+    if symbol:
+        left, top = 12 - (len(symbol[0]) + 1) // 2, 11 + (8 - len(symbol)) // 2
+        c.update({(left + i, top + j): "D" for j, row in enumerate(symbol) for i, ch in enumerate(row) if ch == "#"})
+    return c.svg()
+
+
+def pixel_bin(full):
+    c = Cells()
+    if full:
+        c.box(6, 2, 5, 2, "P").box(7, 1, 3, 1, "P").box(11, 1, 5, 3, "w").box(16, 2, 2, 2, "P")
+    else:
+        c.box(9, 2, 6, 1, "B").box(9, 3, 1, 1, "B").box(14, 3, 1, 1, "B")
+    c.box(3, 4, 18, 3, "c").box(3, 4, 18, 1, "H").box(3, 6, 18, 1, "S").box(5, 7, 14, 1, "B").box(5, 8, 14, 13, "c")
+    c.box(5, 8, 1, 13, "H").box(17, 8, 2, 13, "S").cut((5, 20), (18, 20))
+    for x in (8, 11, 14):
+        c.box(x, 10, 1, 8, "D")
+    return c.svg()
+
+
+PIXEL = {k: pixel_folder(v) for k, v in PIXEL_SYMBOLS.items()} | {"trash": pixel_bin(False), "trash-full": pixel_bin(True)}
+
+# The names apps ask for
+NAMES = {
+    "folder": "folder folder-open folder-drag-accept folder-visiting inode-directory",
+    "home": "user-home folder-home",
+    "desktop": "user-desktop desktop",
+    "documents": "folder-documents",
+    "download": "folder-download folder-downloads",
+    "pictures": "folder-pictures folder-images folder-image",
+    "music": "folder-music folder-sound",
+    "videos": "folder-videos folder-video",
+    "templates": "folder-templates",
+    "public": "folder-publicshare folder-public",
+    "trash": "user-trash",
+    "trash-full": "user-trash-full",
+}
+
+
+def palette():
+    accent, text, ground = scheme()
+    return {
+        "x": shade(accent, .94), "y": shade(accent, .62), "w": mix(text, ground, .1), "D": shade(accent, .24),
+        "c": accent, "B": shade(accent, .6), "v": shade(accent, .8), "S": shade(accent, .78), "q": shade(accent, .16),
+        "H": mix(accent, "#ffffff", .5), "P": mix(text, "#ffffff", .5),
+    }
+
+
+def own(theme):
+    """Yunagi's folders over Papirus', where there are pixels enough for them."""
+    colours = palette()
+    drawings = PIXEL if style() == "pixel" else SOFT
+    for places in theme.glob("*/places"):
+        if int(places.parent.name.split("x")[0]) < 32:
+            continue
+        for key, names in NAMES.items():
+            body = re.sub("@([A-Za-z])", lambda m: colours[m[1]], drawings[key])
+            for name in names.split():
+                (places / f"{name}.svg").write_text(
+                    f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">{body}</svg>')
+
+
+def refresh():
+    """Open windows keep the icons they have until the icon theme's name changes."""
+    key = ["org.gnome.desktop.interface", "icon-theme"]
+    now = subprocess.run(["gsettings", "get", *key], capture_output=True, text=True, check=False).stdout
+    if now.strip() == f"'{THEME}'":
+        subprocess.run(["gsettings", "set", *key, "Papirus-Dark"], check=False)
+        time.sleep(0.2)
+        subprocess.run(["gsettings", "set", *key, THEME], check=False)
+
+
 def main():
     if PAPIRUS.exists():
-        folders(accent())
+        folders(scheme()[0])
+        own(ICONS / THEME)
     # Newer than any cache, so lookups see the change
     if (ICONS / THEME).exists():
         os.utime(ICONS / THEME)
+        refresh()
 
 
 if __name__ == "__main__":

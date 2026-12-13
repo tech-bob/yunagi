@@ -6,6 +6,9 @@
   (Weston, or KWin with KDE) leaves no Xorg running; xorg-server stays installed (sddm needs
   it). The login keyboard layout then moves from the Xorg config in install.sh to the
   compositor's. With the installer work, tried in a VM so the login cannot lock anyone out.
+  Try Hyprland as the greeter's compositor first (2026-12-13): it is installed already, so no
+  Weston. Omarchy 4.6.1 left SDDM for greetd with Hyprland and a Quickshell greeter; not for
+  Yunagi, as the choice of desktop, switching user and the login theme would have to be rebuilt.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
 - **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
@@ -13,7 +16,8 @@
 - **Icons in four colours** (bob 2026-11-30): our own icons, drawn the way the pointers are
   (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
   between. Show examples in an artifact first, as with the pointers. bob is happy with the
-  pointers and likes the pixel style a lot.
+  pointers and likes the pixel style a lot. The folders and the trash are done (2026-12-13):
+  soft and pixel, in the theme's colour. Apps and files are still Papirus'.
 - **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
   their #; tables line up only when the file pads them. glow renders the same files well
   (case4-plan.md).
