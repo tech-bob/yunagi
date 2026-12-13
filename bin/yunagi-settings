@@ -256,7 +256,7 @@ POINTER_SIZES = (24, 28, 32, 36, 42)
 
 # The folders' look; yunagi-icon-colors draws them in the theme's colour
 ICONS = MENU_SIZE.parent / "icons"
-ICON_STYLES = ("soft", "pixel")
+ICON_STYLES = ("soft", "pixel", "keys", "chip")
 
 
 def read_icons():
