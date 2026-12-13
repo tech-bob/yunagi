@@ -3,7 +3,7 @@
 # Look
 adw-gtk-theme
 papirus-icon-theme
-# Apps and file types in pixels (yunagi-app-icons)
+# Apps and file types in Yunagi's style (yunagi-app-icons)
 python-pillow
 librsvg
 ttf-hack-nerd

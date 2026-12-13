@@ -4,8 +4,8 @@
 ~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folders in the theme's
 accent, for this account and without touching /usr. From 32 px the usual folders and the
 trash are Yunagi's own: soft, pixel, keys or chip (Appearance → Icons, ~/.local/state/yunagi/icons);
-the smaller ones and folders with other marks are Papirus', recoloured. With pixel the apps
-and file types are in pixels too (yunagi-app-icons).
+the smaller ones and folders with other marks are Papirus', recoloured. With soft the
+file types, and with pixel the apps too, are in the same style (yunagi-app-icons).
 """
 import json
 import os
@@ -87,10 +87,10 @@ def folders(colour):
         m = re.search(rf"^\[{re.escape(name)}\]\n(?:[^\[\n].*\n?)*", index, re.M)
         if m:
             sections.append(m.group(0).strip())
-    if style() == "pixel":
-        for name, context in (("apps", "Applications"), ("mimetypes", "MimeTypes")):
-            dirs.append(f"pixel/{name}")
-            sections.append(f"[pixel/{name}]\nContext={context}\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable")
+    for name, context in (("pixel/apps", "Applications"), ("pixel/mimetypes", "MimeTypes"), ("soft/mimetypes", "MimeTypes")):
+        if name.startswith(style() + "/"):
+            dirs.append(name)
+            sections.append(f"[{name}]\nContext={context}\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable")
     (theme / "index.theme").write_text(
         "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
         "Inherits=Papirus-Dark\n"
