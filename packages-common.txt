@@ -3,6 +3,9 @@
 # Look
 adw-gtk-theme
 papirus-icon-theme
+# Apps and file types in Yunagi's style (yunagi-app-icons)
+python-pillow
+librsvg
 ttf-hack-nerd
 ttf-jetbrains-mono-nerd
 noto-fonts

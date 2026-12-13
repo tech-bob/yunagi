@@ -25,7 +25,9 @@ Scope {
     // AI page: state from yunagi-ai, the item being worked on and its progress
     property var aiStatus: ({})
     property string aiName: "yoda"
-    // New theme with AI: the style chosen first, then the description
+    // New theme with AI: the agent chosen first, then the style and the description
+    property string aiThemeAgent: "claude"
+    readonly property var themeAgentOptions: [["Claude", "claude"], ["Codex", "codex"], ["Grok", "grok"]]
     property string aiThemeStyle: "nordic"
     readonly property var themeStyleOptions: [["Nordic · soft colours", "nordic"], ["Neon · bright colours", "neon"]]
     // Three of these at random after the style, beside your own
@@ -99,6 +101,7 @@ Scope {
     readonly property var themeChoiceOptions: themeOptions.concat([["New theme with AI…", "__ai"]])
     readonly property var styleOptions: [["Rounded", "rounded"], ["Square · corners off, accent frames", "square"]]
     readonly property var transparencyOptions: [["Off · solid", "off"], ["Light", "light"], ["Medium", "medium"], ["Strong", "strong"]]
+    readonly property var iconOptions: [["Soft", "soft"], ["Pixel", "pixel"]]
     readonly property var pointerOptions: [["White", "Yunagi"], ["Black", "Yunagi-Black"], ["Outline", "Yunagi-Outline"], ["Pixel", "Yunagi-Pixel"]]
     readonly property var pointerSizeOptions: [["24 px", 24], ["28 px", 28], ["32 px", 32], ["36 px", 36], ["42 px", 42]]
     readonly property var fontOptions: [["Hack", "Hack Nerd Font"], ["JetBrains Mono", "JetBrainsMono Nerd Font"]]
@@ -136,6 +139,8 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
+            { label: "Icons", detail: "Folders in the theme's colour; Soft has files too, Pixel files and apps", icon: "\uf07b",
+              key: "icons", kind: "choice", options: iconOptions, value: optionLabel(iconOptions, settings.icons) },
             { label: "Pointer", detail: "Look and size of the mouse pointer", icon: "\uf245", page: "pointer" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
@@ -371,7 +376,7 @@ Scope {
         if (optionKey === "ai_theme") {
             if (text === "") return;
             open = false;
-            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, text]);
+            Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeAgent, aiThemeStyle, text]);
             return;
         }
         request(["set", optionKey, text]);
@@ -472,8 +477,14 @@ Scope {
             navigate(row.kind === "choice" ? "choice" : "input");
             if (row.kind === "text") search.text = settings[row.key] || "";
         } else if (row.choice === "__ai" && optionKey === "theme") {
-            optionKey = "ai_theme_style";
+            optionKey = "ai_theme_agent";
             optionTitle = "New theme with AI";
+            optionList = themeAgentOptions;
+            navigate("choice");
+        } else if (row.choice !== undefined && optionKey === "ai_theme_agent") {
+            aiThemeAgent = String(row.choice);
+            optionKey = "ai_theme_style";
+            optionTitle = "New theme with " + row.label;
             optionList = themeStyleOptions;
             navigate("choice");
         } else if (row.choice !== undefined && optionKey === "ai_theme_style") {
@@ -485,7 +496,7 @@ Scope {
         } else if (row.choice !== undefined && optionKey === "ai_theme_idea") {
             if (row.choice !== "") {
                 open = false;
-                Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeStyle, String(row.choice)]);
+                Quickshell.execDetached(["/usr/local/bin/yunagi-ai", "theme", aiThemeAgent, aiThemeStyle, String(row.choice)]);
                 return;
             }
             optionKey = "ai_theme";

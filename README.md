@@ -4,7 +4,7 @@ A desktop for Arch Linux: Hyprland with a custom Quickshell shell. Packages come
 only from Arch's official repositories; the AUR is opt-in through the Packages
 tool (`yunagi-pkg`).
 
-Version **1.6.8**. See [`TODO.md`](TODO.md) for what comes next.
+Version **1.7.0**. See [`TODO.md`](TODO.md) for what comes next.
 
 ## Installation
 
@@ -136,7 +136,7 @@ Neovim is LazyVim; these are Yunagi's own keys on top of it and of tmux (`Space`
 | Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
 | AI | The AI account (create it, or switch from your own), the shared folders in /home/delat, Grok Bot and Hermes; the agents are in the panel under the robot in the bar |
-| Appearance | Theme, background, style (rounded or square), font, pointer, menu size, transparency (the bar, panels and menus, windows) |
+| Appearance | Theme, background, style (rounded or square), font, icons (soft folders and files, or pixel with the apps too), pointer, menu size, transparency (the bar, panels and menus, windows) |
 | Settings | Screensaver and night light, lock screen, sounds; keyboard, mouse & touchpad, keybinds; git, SSH |
 | System | Audio, display, Bluetooth, network; system information, config files (Hyprland, kitty, fish, Neovim, the firewall …) |
 

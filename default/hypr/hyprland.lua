@@ -60,6 +60,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprpaper")
   hl.exec_cmd("hypridle")
   hl.exec_cmd("hyprsunset")
+  -- Icons in pixels for apps installed since the last login (Appearance → Icons)
+  hl.exec_cmd("$HOME/.local/bin/yunagi-app-icons")
   hl.exec_cmd("qs -n -d")
   hl.exec_cmd("wl-paste --watch cliphist store")
   -- Bluetooth pairing from the panel: headphones and the like have no PIN
