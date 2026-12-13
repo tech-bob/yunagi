@@ -250,6 +250,8 @@ def own(theme):
 
 def refresh():
     """Open windows keep the icons they have until the icon theme's name changes."""
+    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
+        return  # No session and no windows: the AI account in yunagi-update
     key = ["org.gnome.desktop.interface", "icon-theme"]
     now = subprocess.run(["gsettings", "get", *key], capture_output=True, text=True, check=False).stdout
     if now.strip() == f"'{THEME}'":
