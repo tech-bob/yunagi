@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""yunagi-app-icons: the apps in pixels, in their own colours, when Appearance → Icons is
+Pixel. Run by yunagi-icon-colors and at login, so new apps get theirs.
+
+Made on this computer from the icons the apps have (Papirus, or their own), 32 x 32 cells,
+into Yunagi-Papirus-Dark/pixel/apps. Those that turn out muddled are drawn by hand, in
+default/icons/pixel/NAME.png. With the other choices the folder is emptied, and the apps
+have their usual icons.
+"""
+import io
+import os
+import subprocess
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+HOME = Path.home()
+STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
+DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
+SHARED = [Path(d) for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
+OUT = DATA / "icons/Yunagi-Papirus-Dark/pixel/apps"
+DRAWN = Path(__file__).resolve().parent.parent / "default/icons/pixel"
+GRID, CELL, SHOWN = 32, 16, 8
+EDGE = (14, 17, 24)
+
+
+def pixel_style():
+    try:
+        return (STATE / "icons").read_text().strip() == "pixel"
+    except OSError:
+        return False
+
+
+def names():
+    """Icon= of every app; a path there is not looked up in a theme."""
+    out = set()
+    for base in [DATA, *SHARED]:
+        for f in (base / "applications").rglob("*.desktop"):
+            try:
+                lines = f.read_text(errors="replace").splitlines()
+            except OSError:
+                continue
+            out.update(v for v in (x[5:].strip() for x in lines if x.startswith("Icon=")) if v and "/" not in v)
+    return out
+
+
+def source(name):
+    """The app's usual icon: Papirus' first, then the app's own, the largest."""
+    bases = [DATA / "icons", *(d / "icons" for d in SHARED)]
+    places = [b / t / "64x64/apps" for b in bases for t in ("Papirus-Dark", "Papirus")]
+    places += [b / "hicolor" / s / "apps" for s in ("scalable", "512x512", "256x256", "128x128", "64x64", "48x48") for b in bases]
+    places += [d / "pixmaps" for d in SHARED]
+    for p in places:
+        for end in (".svg", ".png"):
+            f = p / (name + end)
+            if f.is_file():
+                return f
+    return None
+
+
+def picture(path):
+    from PIL import Image
+    if path.suffix == ".svg":
+        png = subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", path], capture_output=True, check=True).stdout
+        return Image.open(io.BytesIO(png)).convert("RGBA")
+    return Image.open(path).convert("RGBA").resize((512, 512), Image.LANCZOS)
+
+
+def pixelate(path):
+    """Each cell in the colour most of it has, and a dark edge around."""
+    from PIL import Image
+    im = picture(path)
+    box = im.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
+    if not box:
+        return None
+    im = im.crop(box)
+    w, h = (max(1, round(v * (GRID - 2) / max(im.size))) for v in im.size)
+    im = im.resize((w * CELL, h * CELL), Image.LANCZOS)
+    alpha, colour = im.getchannel("A").load(), im.convert("RGB").quantize(10).convert("RGB").load()
+    left, top, cells = (GRID - w) // 2, (GRID - h) // 2, {}
+    for y in range(h):
+        for x in range(w):
+            spots = [(x * CELL + i, y * CELL + j) for i in range(0, CELL, 2) for j in range(0, CELL, 2)]
+            seen = Counter(colour[s] for s in spots if alpha[s] > 128)
+            if sum(seen.values()) >= len(spots) / 2:
+                cells[x + left, y + top] = seen.most_common(1)[0][0]
+    for x, y in list(cells):
+        for c in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            cells.setdefault(c, EDGE)
+    out = Image.new("RGBA", (GRID, GRID))
+    for c, rgb in cells.items():
+        if 0 <= c[0] < GRID and 0 <= c[1] < GRID:
+            out.putpixel(c, (*rgb, 255))
+    return out
+
+
+def make(name, path):
+    from PIL import Image
+    try:
+        im = Image.open(path).convert("RGBA") if path.parent == DRAWN else pixelate(path)
+    except (OSError, subprocess.CalledProcessError):
+        return
+    if im:
+        # Larger than shown, so it is scaled down and stays sharp
+        new = OUT / f".{name}.new"
+        im.resize((GRID * SHOWN, GRID * SHOWN), Image.NEAREST).save(new, "PNG")
+        new.replace(OUT / f"{name}.png")
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    wanted = {}
+    if pixel_style():
+        for name in names():
+            drawn = DRAWN / f"{name}.png"
+            path = drawn if drawn.exists() else source(name)
+            if path:
+                wanted[name] = path
+    for old in OUT.iterdir():
+        if old.suffix != ".png" or old.stem not in wanted:
+            old.unlink()
+    todo = [(n, p) for n, p in wanted.items()
+            if not (OUT / f"{n}.png").exists() or (OUT / f"{n}.png").stat().st_mtime < p.stat().st_mtime]
+    if todo:
+        with ProcessPoolExecutor() as pool:
+            list(pool.map(make, *zip(*todo)))
+
+
+if __name__ == "__main__":
+    main()

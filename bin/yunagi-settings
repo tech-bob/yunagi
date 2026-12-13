@@ -464,9 +464,15 @@ def set_other(key, raw):
     elif key == "icons":
         if raw not in ICON_STYLES:
             raise ValueError("Unknown icons.")
+        before = read_icons()["icons"]
         ICONS.parent.mkdir(parents=True, exist_ok=True)
         ICONS.write_text(raw + "\n")
         subprocess.run([Path(__file__).resolve().parent / "yunagi-icon-colors"], check=False)
+        # The bar and the launcher keep the app icons they have read until they start again
+        if "pixel" in (before, raw) and before != raw and os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+            subprocess.Popen(["sh", "-c", "sleep 0.5; pkill -u $(id -u) -x qs; pkill -u $(id -u) -x quickshell; sleep 1; "
+                              "hyprctl dispatch \"hl.dsp.exec_cmd('qs -n -d')\""], start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif key == "menu_size":
         if not 0.5 <= float(raw) <= 1.5:
             raise ValueError("Menu size is between 50 and 150 %.")

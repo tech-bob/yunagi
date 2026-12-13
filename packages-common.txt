@@ -3,6 +3,9 @@
 # Look
 adw-gtk-theme
 papirus-icon-theme
+# The apps in pixels (yunagi-app-icons)
+python-pillow
+librsvg
 ttf-hack-nerd
 ttf-jetbrains-mono-nerd
 noto-fonts

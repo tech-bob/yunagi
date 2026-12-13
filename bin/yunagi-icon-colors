@@ -4,7 +4,8 @@
 ~/.local/share/icons/Yunagi-Papirus-Dark is Papirus-Dark with the folders in the theme's
 accent, for this account and without touching /usr. From 32 px the usual folders and the
 trash are Yunagi's own: soft, pixel, keys or chip (Appearance → Icons, ~/.local/state/yunagi/icons);
-the smaller ones and folders with other marks are Papirus', recoloured.
+the smaller ones and folders with other marks are Papirus', recoloured. With pixel the apps
+are in pixels too (yunagi-app-icons).
 """
 import json
 import os
@@ -89,7 +90,8 @@ def folders(colour):
     (theme / "index.theme").write_text(
         "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
         "Inherits=Papirus-Dark\n"
-        f"Directories={','.join(d + '/places' for d in dirs)}\n\n" + "\n\n".join(sections) + "\n")
+        f"Directories={','.join(d + '/places' for d in dirs)},pixel/apps\n\n" + "\n\n".join(sections)
+        + "\n\n[pixel/apps]\nContext=Applications\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\n")
 
 
 # --- Yunagi's own: @x in a drawing is a colour of palette() ---------------------------------
@@ -279,6 +281,7 @@ def main():
     if PAPIRUS.exists():
         folders(scheme()[0])
         own(ICONS / THEME)
+        subprocess.run([Path(__file__).resolve().parent / "yunagi-app-icons"], check=False)
     # Newer than any cache, so lookups see the change
     if (ICONS / THEME).exists():
         os.utime(ICONS / THEME)
