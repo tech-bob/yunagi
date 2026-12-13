@@ -139,7 +139,7 @@ Scope {
               key: "style", kind: "choice", options: styleOptions, value: optionLabel(styleOptions, settings.style) },
             { label: "Font", detail: "Bar, menus, panels and the terminal", icon: "\uf031",
               key: "font", kind: "choice", options: fontOptions, value: optionLabel(fontOptions, settings.font) },
-            { label: "Icons", detail: "Folders in the theme's colour; with Pixel the apps too, in their own", icon: "\uf07b",
+            { label: "Icons", detail: "Folders in the theme's colour; with Pixel apps and files too, in their own", icon: "\uf07b",
               key: "icons", kind: "choice", options: iconOptions, value: optionLabel(iconOptions, settings.icons) },
             { label: "Pointer", detail: "Look and size of the mouse pointer", icon: "\uf245", page: "pointer" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",

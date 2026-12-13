@@ -5,7 +5,7 @@
 accent, for this account and without touching /usr. From 32 px the usual folders and the
 trash are Yunagi's own: soft, pixel, keys or chip (Appearance → Icons, ~/.local/state/yunagi/icons);
 the smaller ones and folders with other marks are Papirus', recoloured. With pixel the apps
-are in pixels too (yunagi-app-icons).
+and file types are in pixels too (yunagi-app-icons).
 """
 import json
 import os
@@ -79,19 +79,22 @@ def folders(colour):
                 mine.mkdir(parents=True, exist_ok=True)
                 (mine / link.name).write_text(recolour(coloured.read_text(), colour))
         if mine.exists():
-            dirs.append(size)
+            dirs.append(f"{size}/places")
     # The sections of Papirus' index for the folders we have
     index = (PAPIRUS / "index.theme").read_text()
     sections = []
-    for size in dirs:
-        m = re.search(rf"^\[{re.escape(size)}/places\]\n(?:[^\[\n].*\n?)*", index, re.M)
+    for name in dirs:
+        m = re.search(rf"^\[{re.escape(name)}\]\n(?:[^\[\n].*\n?)*", index, re.M)
         if m:
             sections.append(m.group(0).strip())
+    if style() == "pixel":
+        for name, context in (("apps", "Applications"), ("mimetypes", "MimeTypes")):
+            dirs.append(f"pixel/{name}")
+            sections.append(f"[pixel/{name}]\nContext={context}\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable")
     (theme / "index.theme").write_text(
         "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
         "Inherits=Papirus-Dark\n"
-        f"Directories={','.join(d + '/places' for d in dirs)},pixel/apps\n\n" + "\n\n".join(sections)
-        + "\n\n[pixel/apps]\nContext=Applications\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable\n")
+        f"Directories={','.join(dirs)}\n\n" + "\n\n".join(sections) + "\n")
 
 
 # --- Yunagi's own: @x in a drawing is a colour of palette() ---------------------------------

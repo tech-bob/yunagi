@@ -17,8 +17,8 @@
   (`cursors/make.py`: SVG on a grid, rendered by a script), in four colour variants to choose
   between. Show examples in an artifact first, as with the pointers. bob is happy with the
   pointers and likes the pixel style a lot. The folders and the trash are done (2026-12-13):
-  soft, pixel, keys and chip, in the theme's colour; pixel has the apps too. Files are still
-  Papirus'.
+  soft, pixel, keys and chip, in the theme's colour; pixel has the apps and the file types too.
+  The other three have Papirus' there.
 - **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
   their #; tables line up only when the file pads them. glow renders the same files well
   (case4-plan.md).

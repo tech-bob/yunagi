@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""yunagi-app-icons: the apps in pixels, in their own colours, when Appearance → Icons is
-Pixel. Run by yunagi-icon-colors and at login, so new apps get theirs.
+"""yunagi-app-icons: the apps and the file types in pixels, in their own colours, when
+Appearance → Icons is Pixel. Run by yunagi-icon-colors and at login, so new apps get theirs.
 
-Made on this computer from the icons the apps have (Papirus, or their own), 32 x 32 cells,
-into Yunagi-Papirus-Dark/pixel/apps. Those that turn out muddled are drawn by hand, in
-default/icons/pixel/NAME.png. With the other choices the folder is emptied, and the apps
-have their usual icons.
+Made on this computer from the icons there are (Papirus, or the app's own), 32 x 32 cells,
+into Yunagi-Papirus-Dark/pixel. Those that turn out muddled are drawn by hand, in
+default/icons/pixel/NAME.png. With the other choices they stay there, but the theme's index
+leaves them out, so choosing pixel again takes no time.
 """
 import io
 import os
@@ -18,7 +18,7 @@ HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
 SHARED = [Path(d) for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
-OUT = DATA / "icons/Yunagi-Papirus-Dark/pixel/apps"
+OUT = DATA / "icons/Yunagi-Papirus-Dark/pixel"
 DRAWN = Path(__file__).resolve().parent.parent / "default/icons/pixel"
 GRID, CELL, SHOWN = 32, 16, 8
 EDGE = (14, 17, 24)
@@ -94,7 +94,34 @@ def pixelate(path):
     return out
 
 
-def make(name, path):
+def apps():
+    found = {}
+    for name in names():
+        path = source(name)
+        if path:
+            found[name] = path
+    return found, {}
+
+
+def files():
+    """Papirus' file types; most names are links to another."""
+    found, links = {}, {}
+    for base in SHARED:
+        first = {}
+        # The drawings themselves before the links to them
+        for f in sorted((base / "icons/Papirus/64x64/mimetypes").glob("*.svg"), key=lambda f: (f.is_symlink(), f.name)):
+            real = f.resolve()
+            if real in first:
+                links[f.stem] = first[real]
+            elif real.exists():
+                first[real] = f.stem
+                found[f.stem] = real
+        if found:
+            break
+    return found, links
+
+
+def make(out, path):
     from PIL import Image
     try:
         im = Image.open(path).convert("RGBA") if path.parent == DRAWN else pixelate(path)
@@ -102,28 +129,34 @@ def make(name, path):
         return
     if im:
         # Larger than shown, so it is scaled down and stays sharp
-        new = OUT / f".{name}.new"
+        new = out.with_name(f".{out.name}.new")
         im.resize((im.width * SHOWN, im.height * SHOWN), Image.NEAREST).save(new, "PNG")
-        new.replace(OUT / f"{name}.png")
+        new.replace(out)
 
 
 def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    wanted = {}
-    if pixel_style():
-        for name in names():
-            drawn = DRAWN / f"{name}.png"
-            path = drawn if drawn.exists() else source(name)
-            if path:
-                wanted[name] = path
-    for old in OUT.iterdir():
-        if old.suffix != ".png" or old.stem not in wanted:
-            old.unlink()
-    todo = [(n, p) for n, p in wanted.items()
-            if not (OUT / f"{n}.png").exists() or (OUT / f"{n}.png").stat().st_mtime < p.stat().st_mtime]
+    if not pixel_style():
+        return
+    todo = []
+    for folder, (found, links) in (("apps", apps()), ("mimetypes", files())):
+        out = OUT / folder
+        out.mkdir(parents=True, exist_ok=True)
+        for old in out.iterdir():
+            if old.suffix != ".png" or old.stem not in (links if old.is_symlink() else found):
+                old.unlink()
+        for name, path in found.items():
+            drawn, png = DRAWN / f"{name}.png", out / f"{name}.png"
+            path = drawn if drawn.exists() else path
+            if not png.exists() or png.stat().st_mtime < path.stat().st_mtime:
+                todo.append((png, path))
+        for name, to in links.items():
+            link = out / f"{name}.png"
+            if not link.is_symlink() or os.readlink(link) != f"{to}.png":
+                link.unlink(missing_ok=True)
+                link.symlink_to(f"{to}.png")
     if todo:
         with ProcessPoolExecutor() as pool:
-            list(pool.map(make, *zip(*todo)))
+            list(pool.map(make, *zip(*todo), chunksize=4))
 
 
 if __name__ == "__main__":
