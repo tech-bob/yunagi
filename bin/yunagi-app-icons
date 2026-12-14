@@ -7,7 +7,9 @@ pixel: both, made on this computer from the icons there are (Papirus, or the app
 soft: the file types, Papirus' symbols on a flat, rounded page; the apps have their usual icons.
 
 They are in Yunagi-Papirus-Dark/pixel and /soft and stay there when another style is chosen,
-but the theme's index leaves them out, so choosing pixel again takes no time.
+but the theme's index leaves them out, so choosing pixel again takes no time. With Plasma
+installed the soft file types are made for Yunagi Soft too, and Yunagi Pixel gets its own apps
+and file types, made from Breeze.
 """
 import io
 import os
@@ -22,6 +24,8 @@ STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state")) / "yunagi"
 DATA = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share"))
 SHARED = [Path(d) for d in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if d]
 OUT = DATA / "icons/Yunagi-Papirus-Dark"
+PLASMA = DATA / "icons/Yunagi-Icons-Pixel"
+BREEZE = Path("/usr/share/icons/breeze-dark")
 DRAWN = Path(__file__).resolve().parent.parent / "default/icons/pixel"
 GRID, CELL, SHOWN = 32, 16, 8
 EDGE = (14, 17, 24)
@@ -53,17 +57,25 @@ def names():
     return out
 
 
-def source(name):
-    """The app's usual icon: Papirus' first, then the app's own, the largest."""
+def source(name, breeze):
+    """The app's usual icon: Papirus' (or Breeze's) first, then the app's own, the largest."""
     bases = [DATA / "icons", *(d / "icons" for d in SHARED)]
-    places = [b / t / "64x64/apps" for b in bases for t in ("Papirus-Dark", "Papirus")]
-    places += [b / "hicolor" / s / "apps" for s in ("scalable", "512x512", "256x256", "128x128", "64x64", "48x48") for b in bases]
+    papirus = [b / t / "64x64/apps" for b in bases for t in ("Papirus-Dark", "Papirus")]
+    places = papirus
+    if breeze:
+        places = [BREEZE / d for d in ("apps/64", "apps/48", "preferences/32", "apps/32", "categories/32", "places/64")]
+    places = places + [b / "hicolor" / s / "apps" for s in ("scalable", "512x512", "256x256", "128x128", "64x64", "48x48") for b in bases]
     places += [d / "pixmaps" for d in SHARED]
+    if breeze:
+        places += papirus
     for p in places:
         for end in (".svg", ".png"):
             f = p / (name + end)
             if f.is_file():
                 return f
+        # Symbols (system-log-out) stay as Breeze has them
+        if breeze and p == BREEZE / "places/64" and any(BREEZE.glob(f"*/*/{name}.svg")):
+            return None
     return None
 
 
@@ -82,9 +94,15 @@ def pixelate(path):
     box = im.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
     if not box:
         return None
-    im = im.crop(box)
-    w, h = (max(1, round(v * (GRID - 2) / max(im.size))) for v in im.size)
-    im = im.resize((w * CELL, h * CELL), Image.LANCZOS)
+    if path.parent == BREEZE / "mimetypes/32":
+        # Drawn on our grid already
+        box = (box[0] // CELL * CELL, box[1] // CELL * CELL, -(-box[2] // CELL) * CELL, -(-box[3] // CELL) * CELL)
+        im = im.crop(box)
+        w, h = (v // CELL for v in im.size)
+    else:
+        im = im.crop(box)
+        w, h = (max(1, round(v * (GRID - 2) / max(im.size))) for v in im.size)
+        im = im.resize((w * CELL, h * CELL), Image.LANCZOS)
     alpha, colour = im.getchannel("A").load(), im.convert("RGB").quantize(10).convert("RGB").load()
     left, top, cells = (GRID - w) // 2, (GRID - h) // 2, {}
     for y in range(h):
@@ -103,22 +121,22 @@ def pixelate(path):
     return out
 
 
-def apps():
+def apps(breeze):
     found = {}
     for name in names():
-        path = source(name)
+        path = source(name, breeze)
         if path:
             found[name] = path
     return found, {}
 
 
-def files():
-    """Papirus' file types; most names are links to another."""
+def files(breeze):
+    """Papirus' (or Breeze's) file types; most names are links to another."""
     found, links = {}, {}
-    for base in SHARED:
+    for base in [BREEZE / "mimetypes/32"] if breeze else [b / "icons/Papirus/64x64/mimetypes" for b in SHARED]:
         first = {}
         # The drawings themselves before the links to them
-        for f in sorted((base / "icons/Papirus/64x64/mimetypes").glob("*.svg"), key=lambda f: (f.is_symlink(), f.name)):
+        for f in sorted(base.glob("*.svg"), key=lambda f: (f.is_symlink(), f.name)):
             real = f.resolve()
             if real in first:
                 links[f.stem] = first[real]
@@ -181,15 +199,14 @@ def make(out, path):
         new.replace(out)
 
 
-def main():
-    look = style()
+def update(look, theme, breeze=False):
     end = ".png" if look == "pixel" else ".svg"
     todo = []
     for folder, icons in (("apps", apps), ("mimetypes", files)):
         if look == "soft" and folder == "apps":
             continue
-        found, links = icons()
-        out = OUT / look / folder
+        found, links = icons(breeze)
+        out = theme / folder
         out.mkdir(parents=True, exist_ok=True)
         for old in out.iterdir():
             if old.suffix != end or old.stem not in (links if old.is_symlink() else found):
@@ -200,7 +217,8 @@ def main():
                 new.write_text(soft(path.read_text()))
                 continue
             drawn = DRAWN / f"{name}.png"
-            path = drawn if drawn.exists() else path
+            if drawn.exists() and not (breeze and folder == "mimetypes"):
+                path = drawn
             if not new.exists() or new.stat().st_mtime < path.stat().st_mtime:
                 todo.append((new, path))
         for name, to in links.items():
@@ -211,6 +229,14 @@ def main():
     if todo:
         with ProcessPoolExecutor() as pool:
             list(pool.map(make, *zip(*todo), chunksize=4))
+
+
+def main():
+    plasma = BREEZE.exists() and Path("/usr/bin/plasmashell").exists()
+    for look in {style(), "soft"} if plasma else {style()}:
+        update(look, OUT / look)
+    if plasma:
+        update("pixel", PLASMA, breeze=True)
 
 
 if __name__ == "__main__":

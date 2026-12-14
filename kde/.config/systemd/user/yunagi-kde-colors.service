@@ -1,5 +1,5 @@
 [Unit]
-Description=Yunagi: kitty, the bar and btop in KDE's colour scheme
+Description=Yunagi: kitty, the bar, btop and the folders in KDE's colour scheme
 
 [Service]
 Type=oneshot

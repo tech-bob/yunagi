@@ -30,7 +30,6 @@ for (let s = 0; s < screenCount; s++) {
     if (s === 0) ai.globalShortcut = "Meta+U";
     // Power and Battery always shown: the mouse's battery (UPower), as in Hyprland's bar
     const tray = p.addWidget("org.kde.plasma.systemtray");
-    const items = desktopById(tray.readConfig("SystrayContainmentId"));
-    items.currentConfigGroup = ["General"];
-    items.writeConfig("shownItems", ["org.kde.plasma.battery"]);
+    tray.currentConfigGroup = ["General"];
+    tray.writeConfig("shownItems", ["org.kde.plasma.battery"]);
 }

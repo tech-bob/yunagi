@@ -7,7 +7,7 @@ yunagi-theme set THEME           yunagi (colours from the wallpaper) or one in d
                                  or /home/delat/yunagi/themes (made with AI, shared with the AI account)
 yunagi-theme picture THEME       the theme's own picture, if it has one
 yunagi-theme kde THEME           the theme as a KDE colour scheme, applied in Plasma (not the picture)
-yunagi-theme kde                 kitty, the bar and btop in the theme of KDE's current colour scheme
+yunagi-theme kde                 kitty, the bar, btop and the folders in the theme of KDE's current colour scheme
 yunagi-theme kde --all           every theme as a KDE colour scheme, for Settings → Colours, and the
                                  theme pictures and ~/Pictures/wallpapers in KDE's wallpaper list;
                                  nothing applied
@@ -235,6 +235,11 @@ def hypr(c):
     subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
 
 
+def folders():
+    """The folders in the new colour."""
+    subprocess.run([os.path.join(os.path.dirname(os.path.realpath(__file__)), "yunagi-icon-colors")], check=False)
+
+
 def set_theme(name):
     if name not in themes():
         raise SystemExit(f"Unknown theme: {name}. Themes: {', '.join(themes())}")
@@ -262,8 +267,7 @@ def set_theme(name):
     write(STATE / "theme", name + "\n")
     subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
     subprocess.run(["pkill", "-USR2", "-x", "btop"], check=False)
-    # Folders in the new colour
-    subprocess.run([os.path.join(os.path.dirname(os.path.realpath(__file__)), "yunagi-icon-colors")], check=False)
+    folders()
 
 
 def set_own_wallpaper(path):
@@ -300,6 +304,7 @@ def main(args):
         write(STATE / "theme", name + "\n")
         subprocess.run(["pkill", "-USR1", "-x", "kitty"], check=False)
         subprocess.run(["pkill", "-USR2", "-x", "btop"], check=False)
+        folders()
         print(name)
     elif len(args) == 2 and args[0] == "kde":
         if args[1] not in themes()[1:]:
