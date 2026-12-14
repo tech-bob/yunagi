@@ -184,6 +184,10 @@ fi
 
 # Yunagi lives in ~/.local/share/yunagi; the files in ~/.config are the user's own copies
 share="$home/.local/share/yunagi"
+# Run from that copy with Yunagi (1.0 or later) already set up: the first yunagi-update after
+# an ISO install. As in later updates, only files you do not have are added
+keep=no
+[ "$repo" = "$share" ] && [ -L "$home/.config/quickshell" ] && keep=yes
 if [ "$repo" != "$share" ]; then
     as_user mkdir -p "$(dirname "$share")"
     as_user rm -rf "$share"
@@ -208,7 +212,8 @@ done
 # so not for --config-only as the user)
 if [ "$config_only" = no ] || [ "$EUID" -eq 0 ]; then as_root bash "$repo/shared-media.sh" "$user"; fi
 
-# Copy the config into the home directory; existing files that differ are backed up
+# Copy the config into the home directory; existing files that differ are backed up,
+# or left alone with keep
 backup="$home/.yunagi-backup-$(date +%F-%H%M%S)"
 while IFS= read -r -d '' f; do
     rel=${f#*/}  # home/… or kde/…
@@ -220,6 +225,7 @@ while IFS= read -r -d '' f; do
         if [ -L "$p" ] && [[ $(readlink "$p") == *yunagi/home/* ]]; then as_user rm "$p"; fi
         p=$(dirname "$p")
     done
+    [ "$keep" = yes ] && [ -e "$dst" ] && continue
     if [ -e "$dst" ] && ! cmp -s "$f" "$dst"; then
         as_user mkdir -p "$backup/$(dirname "$rel")"
         as_user mv "$dst" "$backup/$rel"
@@ -273,6 +279,7 @@ fi
 as_user sh -c 'python3 -m venv "$HOME/.local/lib/yunagi-tte" && "$HOME/.local/lib/yunagi-tte/bin/pip" install -q terminaltexteffects==0.15.0' \
     || echo "TerminalTextEffects not installed; the screensaver shows the logo without effects"
 
+if [ "$keep" = no ]; then  # the theme chosen since stays
 as_user matugen image "$home/Pictures/wallpapers/stars.jpg" \
     -m dark -t scheme-vibrant --source-color-index 0
 
@@ -284,5 +291,10 @@ as_user "$share/bin/yunagi-icon-colors" || true
 as_user $gs set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark
 as_user $gs set org.gnome.desktop.interface cursor-theme Yunagi
 as_user $gs set org.gnome.desktop.interface cursor-size "$(cat "$home/.local/state/yunagi/pointer-size" 2>/dev/null || echo 32)"
+else
+"$share/bin/yunagi-icon-colors" || true
+[ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" != "'Papirus-Dark'" ] ||
+    gsettings set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark
+fi # keep
 
 [ "$config_only" = yes ] && echo "Done." || echo "Done. Reboot to log in."
