@@ -1,0 +1,36 @@
+# The colour scheme Yunagi KDE for kitty, the bar, btop and the folders (yunagi-theme kde).
+# In a folder of its own: only KDE has it, it is not in yunagi-theme list.
+mode = "dark"
+
+accent = "#5d88ca"
+selection = "#2b5278"
+muted = "#4f5b6b"
+
+# The Yunagi mark's gradient (bar and About), three stops
+mark = ["#d3dae3", "#5d88ca", "#466799"]
+
+background = "#141a21"
+dark_background = "#10151a"
+darker_background = "#0c1014"
+lighter_background = "#212b36"
+
+foreground = "#d3dae3"
+dark_foreground = "#9298a5"
+light_foreground = "#b7bfca"
+bright_foreground = "#f2f5f8"
+
+red = "#e05561"
+yellow = "#e5b567"
+orange = "#f67400"
+green = "#3fb871"
+cyan = "#4fb3c4"
+blue = "#5d88ca"
+magenta = "#a77bc9"
+brown = "#a1795a"
+
+bright_red = "#ee7f89"
+bright_yellow = "#f2cd8e"
+bright_green = "#6dd397"
+bright_cyan = "#7fcedb"
+bright_blue = "#8badde"
+bright_magenta = "#c39fdd"
