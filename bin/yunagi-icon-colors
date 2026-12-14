@@ -6,10 +6,14 @@ accent, for this account and without touching /usr. From 32 px the usual folders
 trash are Yunagi's own: soft or pixel (Appearance → Icons, ~/.local/state/yunagi/icons);
 the smaller ones and folders with other marks are Papirus', recoloured. With soft the
 file types, and with pixel the apps too, are in the same style (yunagi-app-icons).
+
+With Plasma installed also Yunagi Soft and Yunagi Pixel, for System Settings → Icons: the
+same folders, file types and apps, with Breeze Dark for the rest.
 """
 import json
 import os
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -20,6 +24,8 @@ ICONS = Path(os.environ.get("XDG_DATA_HOME", HOME / ".local/share")) / "icons"
 PAPIRUS = Path("/usr/share/icons/Papirus")
 THEME = "Yunagi-Papirus-Dark"
 STYLES = ("soft", "pixel")
+BREEZE = Path("/usr/share/icons/breeze-dark")
+PLASMA = {"soft": "Yunagi-Icons-Soft", "pixel": "Yunagi-Icons-Pixel"}
 
 
 def scheme():
@@ -93,7 +99,7 @@ def folders(colour):
             sections.append(f"[{name}]\nContext={context}\nSize=64\nMinSize=16\nMaxSize=512\nType=Scalable")
     (theme / "index.theme").write_text(
         "[Icon Theme]\nName=Yunagi-Papirus-Dark\nComment=Papirus-Dark with folders in the theme's colour\n"
-        "Inherits=Papirus-Dark\n"
+        "Inherits=Papirus-Dark\nHidden=true\n"
         f"Directories={','.join(dirs)}\n\n" + "\n\n".join(sections) + "\n")
 
 
@@ -116,6 +122,7 @@ SYMBOLS = {
     "music": f'<path d="M-2.800 4.600V-4.600L5.400-6.400V2.800" {LINE}"2.200"/><circle cx="-4.900" cy="4.800" r="2.500" fill="@D"/><circle cx="3.300" cy="3" r="2.500" fill="@D"/>',
     "videos": '<path d="M-4-5.500V5.500L5.500 0Z" fill="@D" stroke="@D" stroke-width="2.400" stroke-linejoin="round"/>',
     "templates": f'<path d="M-6 6 -5 2 3.500-6.500 6.500-3.500 -2 5ZM1-4 4-1" {LINE}"2"/>',
+    "projects": '<path d="M-5.500-5V5.500M0-5V.500M5.500-5V3" fill="none" stroke="@D" stroke-linecap="round" stroke-width="3.400"/>',
     "public": f'<circle r="6.800" {LINE}"2"/><path d="M-6.500 0H6.500M0-6.500C-4-2.500-4 2.500 0 6.500 4 2.500 4-2.500 0-6.500" {LINE}"1.700"/>',
 }
 
@@ -147,6 +154,7 @@ PIXEL_SYMBOLS = {
     "music": ["..#######", "..#######", "..#.....#", "..#.....#", "..#.....#", "###...###", "###...###"],
     "videos": ["##......", "####....", "######..", "########", "######..", "####....", "##......"],
     "templates": ["......#.", ".....###", "....###.", "...###..", "..###...", ".###....", "#.#.....", "##......"],
+    "projects": ["##########", "..........", "##..##..##", "##..##..##", "##..##..##", "##......##", "##........", "##........"],
     "public": ["..###.##..", "..###.##..", "..###.##..", "..........", ".#####.##.", "#######.##", "#######.##"],
 }
 
@@ -219,6 +227,7 @@ NAMES = {
     "music": "folder-music folder-sound",
     "videos": "folder-videos folder-video",
     "templates": "folder-templates",
+    "projects": "folder-projects folder-project",
     "public": "folder-publicshare folder-public",
     "trash": "user-trash",
     "trash-full": "user-trash-full",
@@ -234,18 +243,61 @@ def palette():
     }
 
 
+def draw(places, look, colours):
+    for key, names in NAMES.items():
+        body = re.sub("@([A-Za-z])", lambda m: colours[m[1]], DRAWINGS[look][key])
+        for name in names.split():
+            (places / f"{name}.svg").write_text(
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">{body}</svg>')
+
+
 def own(theme):
     """Yunagi's folders over Papirus', where there are pixels enough for them."""
     colours = palette()
-    drawings = DRAWINGS[style()]
     for places in theme.glob("*/places"):
-        if int(places.parent.name.split("x")[0]) < 32:
-            continue
-        for key, names in NAMES.items():
-            body = re.sub("@([A-Za-z])", lambda m: colours[m[1]], drawings[key])
-            for name in names.split():
-                (places / f"{name}.svg").write_text(
-                    f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">{body}</svg>')
+        if int(places.parent.name.split("x")[0]) >= 32:
+            draw(places, style(), colours)
+
+
+def breeze(theme, mine):
+    """Links to the Breeze icons our names would hide, and the index sections for them. KDE
+    shortens a name it does not find (audio-volume-high, audio, audio-x-generic) before it
+    looks in the theme that is inherited; and below 32 px Breeze's own are used."""
+    shutil.rmtree(theme / "breeze", ignore_errors=True)
+    sections = []
+    for m in re.finditer(r"^\[([^\]\n@]+/[^\]\n@]+)\]\n((?:\w+=.*\n)+)", (BREEZE / "index.theme").read_text(), re.M):
+        small = int(re.search(r"^Size=(\d+)", m[2], re.M)[1]) < 32
+        names = []
+        for f in (BREEZE / m[1]).glob("*.svg"):
+            parts = f.stem.split("-")
+            shorter = {"-".join(parts[:i]) for i in range(1, len(parts))} | {f"{parts[0]}-x-generic"}
+            if small if f.stem in mine else shorter & mine:
+                names.append(f)
+        if names:
+            (theme / "breeze" / m[1]).mkdir(parents=True)
+            for f in names:
+                (theme / "breeze" / m[1] / f.name).symlink_to(f)
+            sections.append(f"[breeze/{m[1]}]\n{m[2]}")
+    return sections
+
+
+def plasma():
+    """Both styles as themes of their own, from 32 px, over Breeze Dark."""
+    colours = palette()
+    for look, name in PLASMA.items():
+        theme = ICONS / name
+        (theme / "places").mkdir(parents=True, exist_ok=True)
+        draw(theme / "places", look, colours)
+        own = {"places": "Places", "mimetypes": "MimeTypes"} | ({"apps": "Applications"} if look == "pixel" else {})
+        if look == "soft" and not (theme / "mimetypes").is_symlink():
+            (theme / "mimetypes").symlink_to(f"../{THEME}/soft/mimetypes")
+        sections = [f"[{d}]\nSize=64\nContext={c}\nType=Scalable\nMinSize=32\nMaxSize=512\n" for d, c in own.items()]
+        sections += breeze(theme, {f.stem for d in own for f in (theme / d).glob("*")})
+        (theme / "index.theme").write_text(
+            f"[Icon Theme]\nName=Yunagi {look.capitalize()}\nComment=Breeze Dark with Yunagi's folders and file types\n"
+            "Inherits=breeze-dark\nFollowsColorScheme=true\n"
+            f"Directories={','.join(s[1:s.index(']')] for s in sections)}\n\n" + "\n".join(sections))
+        os.utime(theme)
 
 
 def refresh():
@@ -253,11 +305,14 @@ def refresh():
     if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
         return  # No session and no windows: the AI account in yunagi-update
     key = ["org.gnome.desktop.interface", "icon-theme"]
-    now = subprocess.run(["gsettings", "get", *key], capture_output=True, text=True, check=False).stdout
-    if now.strip() == f"'{THEME}'":
-        subprocess.run(["gsettings", "set", *key, "Papirus-Dark"], check=False)
+    now = subprocess.run(["gsettings", "get", *key], capture_output=True, text=True, check=False).stdout.strip().strip("'")
+    if now == THEME or now in PLASMA.values():
+        subprocess.run(["gsettings", "set", *key, "Papirus-Dark" if now == THEME else BREEZE.name], check=False)
         time.sleep(0.2)
-        subprocess.run(["gsettings", "set", *key, THEME], check=False)
+        subprocess.run(["gsettings", "set", *key, now], check=False)
+    if os.environ.get("XDG_CURRENT_DESKTOP") == "KDE":
+        subprocess.run(["dbus-send", "--session", "--type=signal", "/KIconLoader",
+                        "org.kde.KIconLoader.iconChanged", "int32:0"], check=False)
 
 
 def main():
@@ -265,6 +320,8 @@ def main():
         folders(scheme()[0])
         own(ICONS / THEME)
         subprocess.run([Path(__file__).resolve().parent / "yunagi-app-icons"], check=False)
+        if BREEZE.exists() and Path("/usr/bin/plasmashell").exists():
+            plasma()
     # Newer than any cache, so lookups see the change
     if (ICONS / THEME).exists():
         os.utime(ICONS / THEME)
