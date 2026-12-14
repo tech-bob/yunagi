@@ -4,11 +4,14 @@
 # (Breeze with opaque popups, so the app launcher is as dark as the scheme) and the Kuro splash.
 # --once: only the first time (Plasma's autostart after an install with --kde); later logins
 # keep what you have chosen since.
-# Every login: the AI usage robot is put into panels from before it existed, once.
+# Every login: new apps get their icon in Yunagi Pixel, and the AI usage robot is put into
+# panels from before it existed, once.
 set -eu
 state=${XDG_STATE_HOME:-$HOME/.local/state}/yunagi
 done=$state/plasma-setup
 ai=$state/plasma-ai-widget
+# New apps get their icon in Yunagi Pixel
+"$HOME/.local/bin/yunagi-icon-colors" || true
 [ "${1:-}" = --once ] && [ -e "$done" ] && [ -e "$ai" ] && exit 0
 # Plasma's shell is up a moment after the autostart begins
 for _ in $(seq 30); do
@@ -51,6 +54,8 @@ style=$HOME/.local/share/plasma/desktoptheme/yunagi
 mkdir -p "$style/translucent/dialogs"
 cp /usr/share/plasma/desktoptheme/default/opaque/dialogs/background.svgz "$style/translucent/dialogs/"
 plasma-apply-colorscheme YunagiKDE >/dev/null
+# kitty, the bar, btop and the folders follow the colour scheme chosen in Settings
+systemctl --user enable -q --now yunagi-kde-colors.path || true
 # The same picture as Hyprland's (hyprpaper.conf)
 wallpaper=$(sed -n 's/^[[:space:]]*preload[[:space:]]*=[[:space:]]*//p' "$HOME/.config/hypr/hyprpaper.conf" 2>/dev/null | head -1)
 case $wallpaper in "~/"*) wallpaper=$HOME/${wallpaper#\~/} ;; esac

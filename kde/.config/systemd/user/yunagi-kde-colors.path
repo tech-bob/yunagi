@@ -1,5 +1,5 @@
 [Unit]
-Description=Yunagi: kitty, the bar and btop follow KDE's colour scheme
+Description=Yunagi: kitty, the bar, btop and the folders follow KDE's colour scheme
 
 [Path]
 PathChanged=%h/.config/kdeglobals
