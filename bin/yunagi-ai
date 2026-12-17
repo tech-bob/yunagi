@@ -223,7 +223,7 @@ usage_units() {
     printf '[Unit]\nDescription=AI usage for the Yunagi bar\nAfter=network-online.target\n\n[Service]\nType=oneshot\n%sExecStart=/usr/local/bin/yunagi-ai-usage\n' "${1:+$1$'\n'}"
 }
 usage_timer() {
-    printf '[Unit]\nDescription=AI usage for the Yunagi bar, every 5 minutes\n\n[Timer]\nOnBootSec=1min\nOnUnitActiveSec=5min\n\n[Install]\nWantedBy=timers.target\n'
+    printf '[Unit]\nDescription=AI usage for the Yunagi bar, every 5 minutes\n\n[Timer]\nOnCalendar=*:0/5\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n'
 }
 
 # The usage timer in your own account: your agents, or as the admin your Grok Bot
@@ -475,5 +475,16 @@ case ${1:-} in
         trap 'printf "\n\e[31mFailed\e[0m — press Enter to close"; read -r _' ERR
         do_item "${@:2}"
         printf '\n\e[32mDone\e[0m — press Enter to close'; read -r _ ;;
+    timers)
+        # The usage timers that exist, rewritten from usage_timer (yunagi-update)
+        u=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/yunagi-ai-usage.timer
+        if [ -f "$u" ]; then
+            usage_timer >"$u"
+            systemctl --user daemon-reload; systemctl --user restart yunagi-ai-usage.timer
+        fi
+        if [ -f /etc/systemd/system/yunagi-ai-usage.timer ]; then
+            usage_timer | sudo tee /etc/systemd/system/yunagi-ai-usage.timer >/dev/null
+            sudo systemctl daemon-reload; sudo systemctl restart yunagi-ai-usage.timer
+        fi ;;
     *) echo "usage: yunagi-ai status | do ITEM [NAME] | theme AGENT STYLE TEXT | menu | agents | install|login|start AGENT | usage" >&2; exit 1 ;;
 esac
