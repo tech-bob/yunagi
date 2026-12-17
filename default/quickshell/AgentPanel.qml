@@ -5,6 +5,7 @@ import QtQuick
 
 // The agents panel under the robot: Claude Code, Codex and Grok CLI in the AI account.
 // Install, sign in (open the link, type the code) and start them, with their usage.
+// Grok Bot, the admin's own app, only with its usage.
 // yunagi-ai does the work as the AI account (sudo -n, /etc/sudoers.d/yunagi-ai).
 PanelWindow {
     id: win
@@ -12,7 +13,7 @@ PanelWindow {
     signal closeRequested()
 
     readonly property string helper: "/usr/local/bin/yunagi-ai"
-    readonly property var names: ({ claude: "Claude Code", codex: "Codex", grok: "Grok CLI" })
+    readonly property var names: ({ claude: "Claude Code", codex: "Codex", grok: "Grok CLI", grokbot: "Grok Bot" })
     property var status: ({})            // yunagi-ai status
     property var agents: ({})            // yunagi-ai agents
     property string busy: ""             // the agent being installed
@@ -177,13 +178,15 @@ PanelWindow {
         }
 
         Repeater {
-            model: win.ready ? ["claude", "codex", "grok"] : []
+            model: (win.ready ? ["claude", "codex", "grok"] : [])
+                .concat(AiUsage.agents.some(a => a.id === "grokbot") ? ["grokbot"] : [])
 
             Column {
                 id: agentCol
                 required property string modelData
                 readonly property var st: win.agents[modelData] || {}
                 readonly property bool signingThis: win.signing === modelData
+                readonly property bool usageOnly: modelData === "grokbot"
                 // Its usage from yunagi-ai-usage, when signed in
                 readonly property var usage: AiUsage.agents.find(a => a.id === modelData) || null
                 width: col.width
@@ -209,7 +212,7 @@ PanelWindow {
                                 : ""
                             FileView {
                                 id: iconFile
-                                path: Qt.resolvedUrl("agents/" + agentCol.modelData + ".svg").toString().replace("file://", "")
+                                path: Qt.resolvedUrl("agents/" + (agentCol.usageOnly ? "grok" : agentCol.modelData) + ".svg").toString().replace("file://", "")
                                 blockLoading: true
                             }
                         }
@@ -235,6 +238,7 @@ PanelWindow {
 
                     // Install → Sign in → Start
                     Rectangle {
+                        visible: !agentCol.usageOnly
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         width: actText.implicitWidth + 28
@@ -276,7 +280,7 @@ PanelWindow {
 
                 // Usage under the agent: a thin bar per window, how much is used and when it resets
                 Repeater {
-                    model: agentCol.st.signedIn && !agentCol.signingThis && agentCol.usage ? agentCol.usage.limits || [] : []
+                    model: (agentCol.usageOnly || agentCol.st.signedIn) && !agentCol.signingThis && agentCol.usage ? agentCol.usage.limits || [] : []
 
                     Item {
                         required property var modelData
