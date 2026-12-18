@@ -113,7 +113,22 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Alt+Space` | Dictation: press, speak, press again (or hold while speaking, chosen in its panel), and the text is pasted (Voxtype, Whisper on this computer; the arrow left of the tray folds out its panel) |
 | `Ctrl` twice | Find the pointer |
 
-Every bind is listed in the menu under Settings → Keybinds (`Super+K`).
+Open Settings → Keybinds (`Super+K`) and press `Tab` or `Shift+Tab` to switch
+between Desktop, Neovim and tmux. Search by action or key. Desktop shows the
+current Hyprland bindings. Neovim and tmux show selected defaults.
+In tmux, `Ctrl+b → c` means press `Ctrl+b`, release it, then press `c`.
+`Alt+t` toggles the tmux popup directly. `Ctrl+/` opens Neovim's own terminal.
+
+To list personal shortcuts first, create `~/.config/yunagi/keybinds.json`.
+This file only changes the list. Define the mappings in Neovim separately.
+
+```json
+{
+  "neovim": [
+    { "label": "Close file", "value": "ö" }
+  ]
+}
+```
 
 ### Neovim and tmux
 

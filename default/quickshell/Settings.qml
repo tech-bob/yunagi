@@ -66,6 +66,57 @@ Scope {
 
     // Keybinds page: rows from hyprctl binds -j, read when the page opens
     property var keybinds: []
+    readonly property var shortcutTabs: ["Desktop", "Neovim", "tmux"]
+    property int shortcutIndex: 0
+    readonly property string shortcutTab: shortcutTabs[shortcutIndex]
+    property var personalKeys: []
+    function readPersonalKeys(text) {
+        try {
+            const rows = JSON.parse(text).neovim;
+            if (!Array.isArray(rows)) return [];
+            return rows.filter(row => typeof row?.label === "string" && row.label.trim()
+                && typeof row.value === "string" && row.value.trim())
+                .map(row => ({ label: row.label.trim(), value: row.value.trim(), info: true }));
+        } catch (e) {
+            return [];
+        }
+    }
+    FileView {
+        id: personalKeyFile
+        path: Quickshell.env("HOME") + "/.config/yunagi/keybinds.json"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.personalKeys = root.readPersonalKeys(text())
+        onLoadFailed: root.personalKeys = []
+    }
+    // A selection from Yunagi's default config and LazyVim, not the user's live mappings.
+    readonly property var neovimKeys: [
+        ["Start page", "Space h"], ["Neovim terminal", "Ctrl + /"],
+        ["Floating explorer", "Space e"], ["Explorer sidebar", "Space E"],
+        ["Find files", "Space f f"], ["Search project", "Space s g"],
+        ["Recent files", "Space f r"], ["Search in explorer", "/"],
+        ["Focus window or tmux pane", "Alt + h / j / k / l"], ["Focus window or tmux pane", "Alt + ← ↓ ↑ →"],
+        ["Explorer to left tmux pane", "Alt + h"], ["Explorer to file", "Alt + l"],
+        ["Insert before cursor", "i"], ["Leave insert mode", "jk or Esc"],
+        ["Save file", "Ctrl + s"], ["Quit window", ":q Enter"],
+        ["Undo", "u"], ["Redo", "Ctrl + r"],
+        ["Copy line", "yy"], ["Delete line", "dd"],
+        ["Paste after cursor", "p"], ["Select text", "v"],
+        ["Search in file", "/"], ["Next or previous match", "n / N"]
+    ].map(pair => ({ label: pair[0], value: pair[1], info: true }))
+    readonly property var tmuxKeys: [
+        ["Toggle floating terminal", "Alt + t"], ["Zoom or restore pane", "Ctrl + b → z"],
+        ["Focus pane or Neovim window", "Alt + h / j / k / l"], ["Focus pane or Neovim window", "Alt + ← ↓ ↑ →"],
+        ["Split left and right", "Ctrl + b → %"], ["Split top and bottom", 'Ctrl + b → "'],
+        ["New window", "Ctrl + b → c"], ["Choose window", "Ctrl + b → w"],
+        ["Previous window", "Ctrl + b → p"], ["Next window", "Ctrl + b → n"],
+        ["Enter copy mode", "Ctrl + b → ["], ["Paste buffer", "Ctrl + b → ]"],
+        ["Choose session", "Ctrl + b → s"], ["Detach from session", "Ctrl + b → d"]
+    ].map(pair => ({ label: pair[0], value: pair[1], info: true }))
+    readonly property var shortcutRows: shortcutTab === "Neovim" ? personalKeys.concat(neovimKeys)
+        : shortcutTab === "tmux" ? tmuxKeys : keybinds
+
     readonly property string title: ({
         root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", pointer: "Pointer", screen: "Screen", lock: "Lock screen", sounds: "Sounds", config: "Config",
         keyboard: "Keyboard", mouse: "Mouse & touchpad", git: "Git", system: "System", ai: "AI", aiapps: "AI apps", aiusage: "Usage", keybinds: "Keybinds", ssh: "SSH",
@@ -173,7 +224,7 @@ Scope {
             { head: "Input" },
             { label: "Keyboard", detail: "Layout and key repeat", icon: "\uf11c", page: "keyboard" },
             { label: "Mouse & touchpad", detail: "Speed, scrolling and tapping", icon: "\uf245", page: "mouse" },
-            { label: "Keybinds", detail: "Every shortcut · Super+K", icon: "\udb80\udf0c", page: "keybinds" },
+            { label: "Keybinds", detail: "Desktop, Neovim and tmux · Super+K", icon: "\udb80\udf0c", page: "keybinds" },
             { head: "Accounts" },
             { label: "Git", detail: "Name and email for commits", icon: "\uf1d3", page: "git" },
             { label: "SSH", detail: "The SSH agent and new keys", icon: "\uf084", page: "ssh" }
@@ -240,7 +291,7 @@ Scope {
             { label: "Email", key: "git_email", kind: "text", value: settings.git_email || "—" }
         ];
         if (page === "input") return [];
-        if (page === "keybinds") return keybinds;
+        if (page === "keybinds") return shortcutRows;
         if (page === "ssh") return [
             sshStatus.agent
                 ? { label: "SSH agent", detail: "On: keys you add with ssh-add are kept", icon: "\uf011", value: "Turn off", sshDo: ["disable"] }
@@ -324,9 +375,20 @@ Scope {
             { label: "Config", detail: "Edit configuration files", icon: "\uf121", page: "config" }
         ];
     }
-    readonly property var shown: page === "input" ? [] : entries.filter(row => row.head ? query.trim() === ""
-                                                                         : row.label.toLowerCase().includes(query.trim().toLowerCase()))
-        .concat(appMatches)
+    readonly property var shownShortcuts: {
+        if (page !== "keybinds") return [];
+        const q = query.trim().toLowerCase();
+        if (!q) return shortcutRows;
+        const keys = q.replace(/\s/g, "");
+        return shortcutRows.filter(row => row.label.toLowerCase().includes(q)
+            || row.value.toLowerCase().replace(/\s/g, "").includes(keys));
+    }
+    readonly property var shown: {
+        if (page === "input") return [];
+        if (page === "keybinds") return shownShortcuts;
+        const q = query.trim().toLowerCase();
+        return entries.filter(row => row.head ? !q : row.label.toLowerCase().includes(q)).concat(appMatches);
+    }
     // Searching on the first page also finds apps, ranked as in the launcher
     readonly property var appMatches: {
         const q = query.trim().toLowerCase();
@@ -426,6 +488,10 @@ Scope {
     }
 
     function navigate(next) {
+        if (next === "keybinds") {
+            shortcutIndex = 0;
+            personalKeyFile.reload();
+        }
         page = next;
         dragKey = "";
         pointer = Qt.point(-1, -1);
@@ -669,7 +735,7 @@ Scope {
         // Fades and grows in, and glides to each page's height, as the app launcher
         Rectangle {
             id: card
-            width: Math.min(460, parent.width - 48)
+            width: Math.min(root.page === "keybinds" ? 960 : 460, parent.width - 48)
             height: content.height + 48
             anchors.centerIn: parent
             opacity: root.open ? 1 : 0
@@ -698,11 +764,12 @@ Scope {
                 width: parent.width - 48
                 spacing: 14
 
-                Row {
+                Item {
                     width: parent.width
-                    spacing: 10
+                    height: tabs.visible ? tabs.height : 20
                     // The Yunagi mark on the first page, a back arrow below it
                     Item {
+                        anchors.verticalCenter: parent.verticalCenter
                         width: 20
                         height: 20
                         Mark {
@@ -727,10 +794,44 @@ Scope {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
+                        x: 30
+                        visible: !tabs.visible || content.width >= 300
                         text: root.title
                         color: Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 15
+                    }
+                    Row {
+                        id: tabs
+                        anchors.right: parent.right
+                        visible: root.page === "keybinds"
+                        spacing: 4
+                        Repeater {
+                            model: root.shortcutTabs
+                            Rectangle {
+                                required property int index
+                                required property string modelData
+                                readonly property bool active: root.shortcutIndex === index
+                                width: Math.min(84, (content.width - (content.width >= 300 ? 112 : 40)) / root.shortcutTabs.length)
+                                height: 28
+                                radius: Colors.r(8)
+                                color: active ? Colors.secondaryContainer : tabMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: parent.modelData
+                                    color: parent.active ? Colors.primary : Colors.textDim
+                                    font.family: Colors.mono
+                                    font.pixelSize: 13
+                                }
+                                MouseArea {
+                                    id: tabMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.shortcutIndex = parent.index
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -742,7 +843,8 @@ Scope {
                     Text {
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.page === "input" ? root.optionTitle + "…" : root.page === "root" ? "Search settings and apps…" : "Search settings…"
+                        text: root.page === "input" ? root.optionTitle + "…" : root.page === "root" ? "Search settings and apps…"
+                            : root.page === "keybinds" ? "Search actions or keys…" : "Search settings…"
                         color: Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 14
@@ -764,6 +866,11 @@ Scope {
                             if (root.page === "input" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) root.saveInput();
                             else if (event.key === Qt.Key_Escape) root.back();
                             else if (event.key === Qt.Key_Backspace && text === "") root.back();
+                            else if (root.page === "keybinds" && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+                                const count = root.shortcutTabs.length;
+                                const step = event.key === Qt.Key_Backtab ? -1 : 1;
+                                root.shortcutIndex = (root.shortcutIndex + step + count) % count;
+                            }
                             else if (root.page === "keybinds" && (event.key === Qt.Key_Down || event.key === Qt.Key_Up))
                                 rowsView.contentY = Math.max(0, Math.min(rowsView.contentHeight - rowsView.height,
                                                                           rowsView.contentY + (event.key === Qt.Key_Down ? 76 : -76)));
@@ -793,6 +900,12 @@ Scope {
                     Connections {
                         target: root
                         function onPageChanged() { rowsView.contentY = 0; }
+                        function onShownChanged() {
+                            if (root.page === "keybinds") {
+                                rowsView.cancelFlick();
+                                rowsView.contentY = 0;
+                            }
+                        }
                     }
 
                 Column {
@@ -805,8 +918,13 @@ Scope {
                         topPadding: 6
                         bottomPadding: 6
                     }
+                    KeybindGrid {
+                        visible: root.page === "keybinds"
+                        width: content.width
+                        shortcuts: root.shownShortcuts
+                    }
                     Repeater {
-                        model: root.shown
+                        model: root.page === "keybinds" ? [] : root.shown
                         Rectangle {
                             id: entry
                             required property var modelData
@@ -970,7 +1088,8 @@ Scope {
                     }
                     Text {
                         visible: root.shown.length === 0 && root.page !== "aiusage"
-                        text: root.page === "root" ? "Nothing matches" : "No matching settings"
+                        text: root.page === "root" ? "Nothing matches"
+                            : root.page === "keybinds" ? "No matching shortcuts" : "No matching settings"
                         color: Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 14
@@ -1002,7 +1121,8 @@ Scope {
                         : sel && sel.detail && !sel.info ? sel.detail
                         : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
                         : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
-                        : root.page === "keybinds" ? "Type to search   ·   ↑ ↓ scroll   ·   Esc back"
+                        : root.page === "keybinds" ? "Tab switch · ↑ ↓ scroll · Esc back"
+                            + (root.shortcutTab === "Neovim" && width > 390 ? (root.personalKeys.length ? " · Personal + defaults" : " · Yunagi defaults") : "")
                         : root.page === "ai" || root.page === "aiapps" ? "Enter opens a terminal for it   ·   Esc back"
                         : root.page === "aiusage" ? "Updates every 5 minutes   ·   Esc back"
                         : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
