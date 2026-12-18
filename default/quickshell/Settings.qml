@@ -127,7 +127,12 @@ Scope {
             { label: "AI", detail: "Agents, desktop apps and the shared terminal", icon: "\uee0d", page: "ai" },
             { label: "Appearance", detail: "Theme, style, font and sizes", icon: "\udb80\udfd8", page: "appearance" },
             { label: "Settings", detail: "Screen, lock screen, sounds, input, git and SSH", icon: "\uf1de", page: "prefs" },
-            { label: "System", detail: "Devices, this computer and config files", icon: "\uf013", page: "system" }
+            { label: "System", detail: "Devices, this computer and config files", icon: "\uf013", page: "system" },
+            { label: "Update Yunagi", detail: "From GitHub; your own config stays", icon: "\uf021",
+              // Closes when done; stays open on an error until Enter
+              run: ["kitty", "--class", "bar-tui", "-o", "confirm_os_window_close=0", "-e", "bash", "-c",
+                    "\"$0\" || read -rp $'\\nUpdate failed. Enter closes. '",
+                    Quickshell.env("HOME") + "/.local/bin/yunagi-update"] }
         ];
         if (page === "appearance") return [
             { label: "Theme", detail: "Colours of the bar, menus, terminal, apps and window borders", icon: "\uf1fc",
@@ -316,12 +321,7 @@ Scope {
             { label: "Network", detail: "Connections: Wi-Fi, wired, VPN, IP and DNS", icon: "\uf1eb", run: ["nm-connection-editor"] },
             { head: "This computer" },
             { label: "System information", detail: "Hardware", icon: "\uf05a", target: "info" },
-            { label: "Config", detail: "Edit configuration files", icon: "\uf121", page: "config" },
-            { label: "Update Yunagi", detail: "From GitHub; your own config stays", icon: "\uf021",
-              // Closes when done; stays open on an error until Enter
-              run: ["kitty", "--class", "bar-tui", "-o", "confirm_os_window_close=0", "-e", "bash", "-c",
-                    "\"$0\" || read -rp $'\\nUpdate failed. Enter closes. '",
-                    Quickshell.env("HOME") + "/.local/bin/yunagi-update"] }
+            { label: "Config", detail: "Edit configuration files", icon: "\uf121", page: "config" }
         ];
     }
     readonly property var shown: page === "input" ? [] : entries.filter(row => row.head ? query.trim() === ""

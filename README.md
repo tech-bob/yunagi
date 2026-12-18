@@ -4,7 +4,7 @@ A desktop for Arch Linux: Hyprland with a custom Quickshell shell. Packages come
 only from Arch's official repositories; the AUR is opt-in through the Packages
 tool (`yunagi-pkg`).
 
-Version **1.7.4**. See [`TODO.md`](TODO.md) for what comes next.
+Version **1.7.5**. See [`TODO.md`](TODO.md) for what comes next.
 
 ## Installation
 
@@ -52,7 +52,7 @@ copies you own; files they replace are moved to `~/.yunagi-backup-<date>`.
 
 ### Updating
 
-`yunagi-update`, or **Update Yunagi** in the menu: moves to the latest release
+`yunagi-update`, or **Update Yunagi** in the main menu: moves to the latest release
 (tag `v*`) on GitHub, installs new
 packages and the system files, adds config files that are new and restarts the bar.
 Your own config is left alone: a file you already have is never replaced. The AI
