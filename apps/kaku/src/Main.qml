@@ -399,29 +399,29 @@ ApplicationWindow {
                 spacing: 10
                 Layout.alignment: Qt.AlignRight
                 AskButton {
-                    id: dontSaveButton
-                    text: "Don't save"
+                    id: saveButton
+                    text: "Save"
                     KeyNavigation.tab: cancelButton
-                    KeyNavigation.backtab: saveButton
+                    KeyNavigation.backtab: dontSaveButton
                     KeyNavigation.right: cancelButton
-                    onClicked: { const i = win.asking; unsaved.close(); win.dropTab(i); }
+                    onClicked: { const i = win.asking; unsaved.close(); win.save(i, () => win.dropTab(i)); }
                 }
                 AskButton {
                     id: cancelButton
                     text: "Cancel"
-                    KeyNavigation.tab: saveButton
-                    KeyNavigation.backtab: dontSaveButton
-                    KeyNavigation.left: dontSaveButton
-                    KeyNavigation.right: saveButton
+                    KeyNavigation.tab: dontSaveButton
+                    KeyNavigation.backtab: saveButton
+                    KeyNavigation.left: saveButton
+                    KeyNavigation.right: dontSaveButton
                     onClicked: { win.quitting = false; unsaved.close(); }
                 }
                 AskButton {
-                    id: saveButton
-                    text: "Save"
-                    KeyNavigation.tab: dontSaveButton
+                    id: dontSaveButton
+                    text: "Don't save"
+                    KeyNavigation.tab: saveButton
                     KeyNavigation.backtab: cancelButton
                     KeyNavigation.left: cancelButton
-                    onClicked: { const i = win.asking; unsaved.close(); win.save(i, () => win.dropTab(i)); }
+                    onClicked: { const i = win.asking; unsaved.close(); win.dropTab(i); }
                 }
             }
         }
