@@ -50,6 +50,21 @@ Scope {
         Quickshell.execDetached(["sh", "-c", "$HOME/.local/bin/yunagi-dictation lang " + l]);
     }
 
+    // toggle: Alt+Space starts and stops; hold: talk while holding it
+    property string mode: ""
+    Process {
+        command: ["sh", "-c", "$HOME/.local/bin/yunagi-dictation mode"]
+        running: root.open
+        stdout: StdioCollector {
+            onStreamFinished: root.mode = text.trim()
+        }
+    }
+
+    function setMode(m) {
+        mode = m;
+        Quickshell.execDetached(["sh", "-c", "$HOME/.local/bin/yunagi-dictation mode " + m]);
+    }
+
     // --- The glow ---------------------------------------------------------------
 
     Variants {
@@ -167,52 +182,44 @@ Scope {
                 width: parent.width
                 spacing: 6
 
-                Repeater {
-                    model: [
-                        { id: "sv", label: "Svenska", model: "KB-Whisper" },
-                        { id: "en", label: "English", model: "Whisper turbo" }
-                    ]
+                PanelChoice {
+                    label: "Svenska"
+                    sub: "KB-Whisper"
+                    on: root.lang === "sv"
+                    onPicked: root.setLang("sv")
+                }
 
-                    Rectangle {
-                        required property var modelData
-                        readonly property bool on: root.lang === modelData.id
-                        width: (col.width - 6) / 2
-                        height: 54
-                        radius: 0
-                        color: on ? Colors.surfaceContainerHighest : (langMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent")
-                        border.color: on ? Colors.primary : Colors.outlineVariant
-                        border.width: 1
+                PanelChoice {
+                    label: "English"
+                    sub: "Whisper turbo"
+                    on: root.lang === "en"
+                    onPicked: root.setLang("en")
+                }
+            }
 
-                        Column {
-                            anchors.centerIn: parent
-                            spacing: 4
+            Divider {}
 
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: modelData.label
-                                color: parent.parent.on ? Colors.text : Colors.textDim
-                                font.family: Colors.mono
-                                font.pixelSize: 13
-                                font.weight: Font.Bold
-                            }
+            SectionHead {
+                label: "ALT+SPACE"
+                value: ""
+            }
 
-                            Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
-                                text: modelData.model
-                                color: parent.parent.on ? Colors.primary : Colors.textDim
-                                font.family: Colors.mono
-                                font.pixelSize: 11
-                            }
-                        }
+            Row {
+                width: parent.width
+                spacing: 6
 
-                        MouseArea {
-                            id: langMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.setLang(modelData.id)
-                        }
-                    }
+                PanelChoice {
+                    label: "Press"
+                    sub: "again to stop"
+                    on: root.mode === "toggle"
+                    onPicked: root.setMode("toggle")
+                }
+
+                PanelChoice {
+                    label: "Hold"
+                    sub: "while talking"
+                    on: root.mode === "hold"
+                    onPicked: root.setMode("hold")
                 }
             }
 
