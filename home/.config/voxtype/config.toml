@@ -1,0 +1,32 @@
+# Voxtype: dictation with Alt+Space (yunagi-dictation). Language and model are set
+# in the bar's dictation panel; all settings: /usr/local/bin/voxtype config
+state_file = "auto"
+
+[hotkey]
+enabled = false
+
+[audio]
+device = "default"
+
+[whisper]
+model = "ggml-large-v3-turbo-q5_0.bin"
+language = "en"
+translate = false
+
+# Into the clipboard (and Super+V's history), then pasted: Ctrl+V in programs,
+# Ctrl+Shift+V in terminals
+[output]
+mode = "paste"
+paste_keys = "auto"
+fallback_to_clipboard = true
+
+[output.notification]
+on_transcription = false
+on_no_speech = true
+
+# The glow along the bottom of the screen is Yunagi's own (Dictation.qml)
+[osd]
+enabled = false
+
+[tray]
+enabled = false

@@ -54,6 +54,8 @@ Scope {
     readonly property var marks: ["diamant", "labyrint"]
     property int markIdx: 0
     property bool stayAwake: false
+    // The dictation microphone on the right of the bar, before the tray, folded out with the arrow
+    property bool dictShown: false
     property bool night: false
     property bool dnd: false
 
@@ -529,6 +531,42 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
+                    // Dictation: hidden until the arrow folds it out
+                    Text {
+                        visible: root.dictShown
+                        text: "󰍬"
+                        color: root.activePanel === "dictation" ? Colors.primary : Colors.textDim
+                        font.family: Colors.mono
+                        font.pixelSize: 13
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.togglePanel("dictation", bar.screen)
+                        }
+                    }
+
+                    Text {
+                        text: root.dictShown ? "󰅂" : "󰅁"
+                        color: Colors.textDim
+                        font.family: Colors.mono
+                        font.pixelSize: 13
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                root.dictShown = !root.dictShown;
+                                if (!root.dictShown && root.activePanel === "dictation")
+                                    root.closeAll();
+                            }
+                        }
+                    }
+
                     Repeater {
                         model: SystemTray.items
 
@@ -836,6 +874,13 @@ Scope {
         onCloseRequested: root.closeAll()
         centered: root.panelCentered
         onAdjusted: pct => osd.brightness(pct)
+    }
+
+    Dictation {
+        open: root.activePanel === "dictation"
+        screen: root.popScreen
+        audio: audio
+        onCloseRequested: root.closeAll()
     }
 
     Osd {

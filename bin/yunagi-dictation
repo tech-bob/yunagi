@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Dictation with Voxtype (MIT, Whisper on this machine; no audio leaves it)
+#
+#   yunagi-dictation install      as root: Voxtype's release binary in /usr/local/bin
+#   yunagi-dictation toggle       Alt+Space: start or stop; the first time downloads the model
+#   yunagi-dictation start        starts the daemon when the model is there (at login)
+#   yunagi-dictation lang [sv|en] prints or sets the language; Swedish uses KB-Whisper
+#
+# The setting is ~/.config/voxtype/config.toml; models in ~/.local/share/voxtype/models.
+set -euo pipefail
+
+version=1.3.2
+sha256=af83626d73f98b3e23933954d0076a27e3949559f3d7e0267300f9bc2b8f883c
+config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
+models="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
+
+model_file() {
+    case $1 in
+        sv) echo kb-whisper-medium-q5_0.bin ;;
+        *) echo ggml-large-v3-turbo-q5_0.bin ;;
+    esac
+}
+model_url() {
+    case $1 in
+        sv) echo https://huggingface.co/KBLab/kb-whisper-medium/resolve/main/ggml-model-q5_0.bin ;;
+        *) echo https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin ;;
+    esac
+}
+lang() { sed -n 's/^language = "\(.*\)"/\1/p' "$config" 2>/dev/null | head -1; }
+running() { pgrep -xu "$USER" voxtype >/dev/null; }
+
+start() {
+    command -v voxtype >/dev/null || return 0
+    [ -f "$models/$(model_file "$(lang)")" ] || return 0
+    running || setsid -f voxtype -q >/dev/null 2>&1
+}
+
+# The model, about 550 MB, downloaded the first time it is needed
+fetch() {
+    local l f
+    l=$(lang)
+    f=$models/$(model_file "$l")
+    [ -f "$f" ] && return 0
+    notify-send -a Dictation "Dictation" "Downloading the speech model (about 550 MB)…"
+    mkdir -p "$models"
+    if curl -fsSL -o "$f.part" "$(model_url "$l")"; then
+        mv "$f.part" "$f"
+        notify-send -a Dictation "Dictation" "Ready. Alt+Space starts and stops."
+    else
+        rm -f "$f.part"
+        notify-send -a Dictation "Dictation" "The speech model could not be downloaded."
+        return 1
+    fi
+}
+
+case ${1:-} in
+    install)
+        tmp=$(mktemp)
+        trap 'rm -f "$tmp"' EXIT
+        curl -fsSL -o "$tmp" "https://github.com/peteonrails/voxtype/releases/download/v$version/voxtype-$version-linux-x86_64-vulkan"
+        echo "$sha256  $tmp" | sha256sum -c --quiet
+        install -Dm755 "$tmp" /usr/local/bin/voxtype
+        ;;
+    toggle)
+        if ! command -v voxtype >/dev/null; then
+            notify-send -a Dictation "Dictation" "Voxtype is not installed: sudo ~/.local/bin/yunagi-dictation install"
+            exit 1
+        fi
+        if running; then
+            voxtype record toggle
+        else
+            # Downloads take a while: Alt+Space again once it says ready
+            fetch || exit 1
+            start
+            for _ in $(seq 50); do
+                [ "$(cat "$XDG_RUNTIME_DIR/voxtype/state" 2>/dev/null)" = idle ] && break
+                sleep 0.1
+            done
+            voxtype record start
+        fi
+        ;;
+    start) start ;;
+    lang)
+        if [ -z "${2:-}" ]; then lang; exit; fi
+        case $2 in sv|en) ;; *) echo "sv or en" >&2; exit 1 ;; esac
+        sed -i -e "s/^language = .*/language = \"$2\"/" \
+               -e "s/^model = .*/model = \"$(model_file "$2")\"/" "$config"
+        if running; then
+            pkill -xu "$USER" voxtype || true
+            while running; do sleep 0.1; done
+            start
+        fi
+        ;;
+    *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac
