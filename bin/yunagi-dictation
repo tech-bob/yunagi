@@ -2,17 +2,22 @@
 # Dictation with Voxtype (MIT, Whisper on this machine; no audio leaves it)
 #
 #   yunagi-dictation install      as root: Voxtype's release binary in /usr/local/bin
-#   yunagi-dictation toggle       Alt+Space: start or stop; the first time downloads the model
+#   yunagi-dictation press        Alt+Space pressed: starts, or stops when pressing to toggle;
+#                                 the first time downloads the model
+#   yunagi-dictation release      Alt+Space released: stops when holding to talk
+#   yunagi-dictation mode [toggle|hold]  prints or sets how Alt+Space works
 #   yunagi-dictation start        starts the daemon when the model is there (at login)
 #   yunagi-dictation lang [sv|en] prints or sets the language; Swedish uses KB-Whisper
 #
-# The setting is ~/.config/voxtype/config.toml; models in ~/.local/share/voxtype/models.
+# The setting is ~/.config/voxtype/config.toml; models in ~/.local/share/voxtype/models;
+# the mode in ~/.local/state/yunagi/dictation-mode.
 set -euo pipefail
 
 version=1.3.2
 sha256=af83626d73f98b3e23933954d0076a27e3949559f3d7e0267300f9bc2b8f883c
 config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 models="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
+modefile="${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/dictation-mode"
 
 model_file() {
     case $1 in
@@ -28,6 +33,8 @@ model_url() {
 }
 lang() { sed -n 's/^language = "\(.*\)"/\1/p' "$config" 2>/dev/null | head -1; }
 running() { pgrep -xu "$USER" voxtype >/dev/null; }
+mode() { [ "$(cat "$modefile" 2>/dev/null)" = hold ] && echo hold || echo toggle; }
+state() { cat "$XDG_RUNTIME_DIR/voxtype/state" 2>/dev/null; }
 
 start() {
     command -v voxtype >/dev/null || return 0
@@ -45,7 +52,7 @@ fetch() {
     mkdir -p "$models"
     if curl -fsSL -o "$f.part" "$(model_url "$l")"; then
         mv "$f.part" "$f"
-        notify-send -a Dictation "Dictation" "Ready. Alt+Space starts and stops."
+        notify-send -a Dictation "Dictation" "Ready: Alt+Space to talk."
     else
         rm -f "$f.part"
         notify-send -a Dictation "Dictation" "The speech model could not be downloaded."
@@ -61,23 +68,31 @@ case ${1:-} in
         echo "$sha256  $tmp" | sha256sum -c --quiet
         install -Dm755 "$tmp" /usr/local/bin/voxtype
         ;;
-    toggle)
+    press|toggle)
         if ! command -v voxtype >/dev/null; then
             notify-send -a Dictation "Dictation" "Voxtype is not installed: sudo ~/.local/bin/yunagi-dictation install"
             exit 1
         fi
-        if running; then
-            voxtype record toggle
-        else
-            # Downloads take a while: Alt+Space again once it says ready
-            fetch || exit 1
+        if ! running; then
+            # After a download the key is long released: Alt+Space again once it says ready
+            [ -f "$models/$(model_file "$(lang)")" ] || { fetch; exit; }
             start
             for _ in $(seq 50); do
-                [ "$(cat "$XDG_RUNTIME_DIR/voxtype/state" 2>/dev/null)" = idle ] && break
+                [ "$(state)" = idle ] && break
                 sleep 0.1
             done
-            voxtype record start
         fi
+        if [ "$(mode)" = hold ]; then voxtype record start; else voxtype record toggle; fi
+        ;;
+    release)
+        [ "$(mode)" = hold ] && [ "$(state)" = recording ] && voxtype record stop
+        exit 0
+        ;;
+    mode)
+        if [ -z "${2:-}" ]; then mode; exit; fi
+        case $2 in toggle|hold) ;; *) echo "toggle or hold" >&2; exit 1 ;; esac
+        mkdir -p "$(dirname "$modefile")"
+        echo "$2" >"$modefile"
         ;;
     start) start ;;
     lang)
@@ -91,5 +106,5 @@ case ${1:-} in
             start
         fi
         ;;
-    *) sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

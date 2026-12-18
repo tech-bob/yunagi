@@ -352,7 +352,21 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.swap({ direction = "down" }
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call settings toggle"), { description = "Menu" })
 hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(menu), { description = "Apps" })
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call settings keybinds"), { description = "Keybinds" })
-hl.bind("ALT + Space", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-dictation toggle"), { description = "Dictation: start, and stop to type the text" })
+-- Dictation: press and release both go to yunagi-dictation, which knows whether Alt+Space is
+-- pressed to start and stop or held to talk (the dictation panel). The release is read from
+-- the key events: a release bind misses it when Alt goes up before Space
+local dictating = false
+hl.bind("ALT + Space", function ()
+    dictating = true
+    hl.exec_cmd("$HOME/.local/bin/yunagi-dictation press")
+end, { description = "Dictation: press to start and stop, or hold to talk" })
+hl.on("input.keyboard.key", function (code, _, state)
+    -- Space (65) or the left Alt (64) let go
+    if dictating and state == 0 and (code == 65 or code == 64) then
+        dictating = false
+        hl.exec_cmd("$HOME/.local/bin/yunagi-dictation release")
+    end
+end)
 hl.bind("Control_L", function ()
     local pointer = hl.get_cursor_pos()
     hl.exec_cmd(("qs ipc call cursorlocator tap %d %d"):format(math.floor(pointer.x), math.floor(pointer.y)))
