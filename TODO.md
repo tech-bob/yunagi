@@ -19,6 +19,9 @@
 - **Neovim default** (bob 2026-12-12): close to plain LazyVim, with Yunagi's look, the floating
   terminal and explorer, and `Alt` navigation; `jk` and Swedish spelling go. When bob is
   happy with his own setup.
+- **Keybinds (`Super+K`) in two parts** (bob 2026-12-14): one for the desktop itself, as today,
+  and one for Neovim. Tidy the page too: long descriptions run into the keys (Move window to
+  workspace, Workspace to the left monitor).
 - **Guide: changing Neovim** (bob 2026-12-12): which file in `~/.config/nvim` holds what (keys,
   options, plugins, look), how to add your own and how to get Yunagi's default back.
 - **Dotfiles setup** (bob 2026-12-12): a ready-made one for others to take over: their own

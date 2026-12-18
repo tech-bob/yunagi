@@ -2,8 +2,8 @@
 # yunagi-update — updates Yunagi to the latest release (tag v*) on GitHub
 #
 # ~/.local/share/yunagi becomes a git clone the first time (installs from the ISO have
-# no git): the old copy is kept beside it and install.sh runs once, backing up config
-# that differs. After that: git pull, then whatever changed since the last update that
+# no git): the old copy is kept beside it and install.sh runs once, leaving your
+# config alone. After that: git pull, then whatever changed since the last update that
 # finished: new packages, the system files, the packages tool, config files that are
 # new in Yunagi (your own copies are left alone), and a restart of the bar.
 # The AI account's copy and config are updated as well (--user-only, run as it).
@@ -135,6 +135,7 @@ fi
 if changed bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage; then
     say "AI scripts"
     sudo install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
+    /usr/local/bin/yunagi-ai timers
 fi
 if changed bin/yunagi-snapshots boot/snapshots && [ -x /usr/local/bin/yunagi-snapshots ]; then
     say "Snapshots"
