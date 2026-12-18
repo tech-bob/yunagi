@@ -177,6 +177,12 @@ if changed yunagi-pkg; then
     sudo gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 fi
 
+# Voxtype for dictation, when missing or another version
+if [ "$(voxtype --version 2>/dev/null)" != "voxtype $(sed -n 's/^version=//p' bin/yunagi-dictation)" ]; then
+    say "Dictation (Voxtype)"
+    sudo bash bin/yunagi-dictation install || true
+fi
+
 # Yunagi's pointers
 # In ~/.local/share/icons: Hyprland finds pointers only there (see install.sh)
 if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then

@@ -39,6 +39,9 @@ brightnessctl
 ddcutil
 i2c-tools
 libnotify
+# Dictation (Voxtype): typing at the cursor, and Whisper on the graphics card
+wtype
+vulkan-icd-loader
 
 # Login
 sddm

@@ -66,6 +66,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("wl-paste --watch cliphist store")
   -- Bluetooth pairing from the panel: headphones and the like have no PIN
   hl.exec_cmd("bt-agent -c NoInputNoOutput")
+  -- Dictation: Voxtype keeps the speech model loaded, once it has been downloaded
+  hl.exec_cmd("$HOME/.local/bin/yunagi-dictation start")
 end)
 
 
@@ -350,6 +352,7 @@ hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.swap({ direction = "down" }
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call settings toggle"), { description = "Menu" })
 hl.bind(mainMod .. " + CTRL + Space", hl.dsp.exec_cmd(menu), { description = "Apps" })
 hl.bind(mainMod .. " + K", hl.dsp.exec_cmd("qs ipc call settings keybinds"), { description = "Keybinds" })
+hl.bind("ALT + Space", hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-dictation toggle"), { description = "Dictation: start, and stop to type the text" })
 hl.bind("Control_L", function ()
     local pointer = hl.get_cursor_pos()
     hl.exec_cmd(("qs ipc call cursorlocator tap %d %d"):format(math.floor(pointer.x), math.floor(pointer.y)))

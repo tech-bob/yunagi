@@ -1,9 +1,9 @@
 # Next
 
-- **Dictation, local** (bob 2026-12-18, first): Voxtype (MIT, whisper.cpp, push-to-talk on
-  Wayland) so no audio leaves the machine. As in Omarchy: a key such as `Alt+Space`, a glowing
-  animation along the bottom of the window while speaking (our own in Quickshell), and a bar
-  panel with on/off, language, microphone, the latest dictation and history.
+- **Dictation in KDE** (bob 2026-12-18): Hyprland has it (yunagi-dictation, Dictation.qml).
+  In KDE: the daemon in autostart, `Alt+Space` in kglobalshortcutsrc (taken from KRunner, which
+  keeps `Alt+F2`), text only into the clipboard (wtype does not work in KWin), the glow as a small
+  Quickshell file of its own, and a Plasma widget like the AI usage one to change the language.
 - **SSH agent status in Settings:** Have `yunagi-ssh status` check
   `systemctl --user is-active --quiet gcr-ssh-agent.socket`. If another agent
   provides `SSH_AUTH_SOCK` while GCR is off, the menu should still show “Turn on”.

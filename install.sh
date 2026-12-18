@@ -140,6 +140,9 @@ else
 fi
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage
+# Dictation (Alt+Space): Voxtype's binary; the speech model downloads on first use
+as_root bash bin/yunagi-dictation install ||
+    echo "Voxtype not installed; later: sudo ~/.local/bin/yunagi-dictation install"
 
 # Login: SDDM with the Yunagi theme, active from the next boot
 # Files of your own there (theme.conf.user, a video) stay
