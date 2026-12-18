@@ -1,5 +1,12 @@
 # Next
 
+- **Dictation, local** (bob 2026-12-18, first): Voxtype (MIT, whisper.cpp, push-to-talk on
+  Wayland) so no audio leaves the machine. As in Omarchy: a key such as `Alt+Space`, a glowing
+  animation along the bottom of the window while speaking (our own in Quickshell), and a bar
+  panel with on/off, language, microphone, the latest dictation and history.
+- **SSH agent status in Settings:** Have `yunagi-ssh status` check
+  `systemctl --user is-active --quiet gcr-ssh-agent.socket`. If another agent
+  provides `SSH_AUTH_SOCK` while GCR is off, the menu should still show “Turn on”.
 - **Snapshots page in Settings:** list, start and roll back snapshots without the terminal.
 - **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
   login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
@@ -19,9 +26,6 @@
 - **Neovim default** (bob 2026-12-12): close to plain LazyVim, with Yunagi's look, the floating
   terminal and explorer, and `Alt` navigation; `jk` and Swedish spelling go. When bob is
   happy with his own setup.
-- **Keybinds (`Super+K`) in two parts** (bob 2026-12-14): one for the desktop itself, as today,
-  and one for Neovim. Tidy the page too: long descriptions run into the keys (Move window to
-  workspace, Workspace to the left monitor).
 - **Guide: changing Neovim** (bob 2026-12-12): which file in `~/.config/nvim` holds what (keys,
   options, plugins, look), how to add your own and how to get Yunagi's default back.
 - **Dotfiles setup** (bob 2026-12-12): a ready-made one for others to take over: their own
