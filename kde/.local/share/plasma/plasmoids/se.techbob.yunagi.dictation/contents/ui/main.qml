@@ -6,8 +6,9 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
 
 // Dictation (yunagi-dictation) in Plasma's panel: its shortcut, Alt+Space, starts and stops;
-// the microphone is the accent colour while it listens and yellow while it writes; the popup
-// picks the language. The text goes to the clipboard (wtype cannot paste in KWin).
+// the microphone is green while it listens, yellow while it writes and grey otherwise; a click
+// opens the popup, which picks the language. The text goes to the clipboard (wtype cannot
+// paste in KWin).
 PlasmoidItem {
     id: root
 
@@ -16,7 +17,11 @@ PlasmoidItem {
     property string lang: ""
     readonly property bool listening: vstate === "recording"
     readonly property bool writing: vstate === "transcribing"
+    readonly property color tint: listening ? Kirigami.Theme.positiveTextColor
+                                : writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
     readonly property string mono: Kirigami.Theme.fixedWidthFont.family
+    // Set by the shortcut: Plasma opens the popup on it, which is closed again at once
+    property bool fromShortcut: false
 
     readonly property string stateCmd: "sh -c 'cat \"$XDG_RUNTIME_DIR/voxtype/state\" 2>/dev/null; true'"
     readonly property string langCmd: "sh -c '$HOME/.local/bin/yunagi-dictation lang'"
@@ -35,6 +40,8 @@ PlasmoidItem {
         target: Plasmoid
         function onActivated() {
             root.run("toggle");
+            if (root.expanded) root.expanded = false;
+            else root.fromShortcut = true;
         }
     }
 
@@ -57,7 +64,14 @@ PlasmoidItem {
         triggeredOnStart: true
         onTriggered: exec.connectSource(root.stateCmd)
     }
-    onExpandedChanged: if (expanded) exec.connectSource(langCmd)
+    onExpandedChanged: {
+        if (expanded && fromShortcut) {
+            fromShortcut = false;
+            expanded = false;
+        } else if (expanded) {
+            exec.connectSource(langCmd);
+        }
+    }
 
     compactRepresentation: MouseArea {
         Layout.minimumWidth: height
@@ -69,8 +83,7 @@ PlasmoidItem {
             height: width
             source: "audio-input-microphone-symbolic"
             isMask: true
-            color: root.listening ? Kirigami.Theme.highlightColor
-                 : root.writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+            color: root.tint
         }
     }
 
@@ -90,8 +103,7 @@ PlasmoidItem {
             }
             Text {
                 text: root.listening ? "LISTENING" : root.writing ? "WRITING" : "ALT+SPACE TO TALK"
-                color: root.listening ? Kirigami.Theme.highlightColor
-                     : root.writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor
+                color: root.listening || root.writing ? root.tint : Kirigami.Theme.disabledTextColor
                 font.family: root.mono
                 font.pixelSize: 12
             }
