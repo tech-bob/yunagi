@@ -151,7 +151,10 @@ pick_keyboard() {
     # Esc in the list keeps the current layout
     kb_pick=$( { cut -d'|' -f1 <<<"$keyboards"; echo "Other…"; } | gum choose --header "Keyboard") || return 0
     if [ "$kb_pick" = "Other…" ]; then
-        kb_console=$(localectl list-keymaps | gum filter --header "Keyboard" --placeholder "Type to search, e.g. sv-latin1") || return 0
+        kb=$(localectl list-keymaps | gum filter --header "Keyboard" --placeholder "Type to search, e.g. sv-latin1") || return 0
+        # Return with no match: the layout stays
+        [ -n "$kb" ] || return 0
+        kb_console=$kb
         # Console keymap to X11 layout: the part before the first - or _, with the usual exceptions
         kb_xkb=${kb_console%%[-_]*}
         case $kb_xkb in sv) kb_xkb=se ;; uk) kb_xkb=gb ;; esac
@@ -266,7 +269,11 @@ while :; do
     pick_keyboard
 
     header
-    timezone=$(timedatectl list-timezones | gum filter --header "Timezone" --placeholder "Type a city, e.g. Stockholm")
+    # Return with no match gives nothing: asked again
+    timezone=
+    while [ -z "$timezone" ]; do
+        timezone=$(timedatectl list-timezones | gum filter --header "Timezone" --placeholder "Type a city, e.g. Stockholm")
+    done
 
     header
     while :; do
