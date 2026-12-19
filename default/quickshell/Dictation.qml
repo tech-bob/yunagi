@@ -165,7 +165,7 @@ Scope {
             spacing: 12
 
             PanelHeader {
-                icon: "󰍬"
+                icon: "󱑽"
                 title: "Dictation"
                 mood: root.listening ? "LISTENING" : root.writing ? "WRITING" : "ALT+SPACE TO TALK"
                 hasSwitch: false
