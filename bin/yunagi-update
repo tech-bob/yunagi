@@ -76,9 +76,8 @@ trap '[ $? -eq 0 ] && update_ai' EXIT
 
 done_at() { mkdir -p "${state%/*}"; git -C "$share" rev-parse HEAD >"$state"; }
 
-# The desktops chosen at install; installs from before the file: Hyprland, and KDE if Plasma is there
-desktops=$(cat /etc/yunagi/desktops 2>/dev/null || { echo hyprland; pacman -Q plasma-desktop &>/dev/null && echo kde || true; })
-[[ " $(echo $desktops) " == *" kde "* ]] && kde=yes || kde=no
+# The desktops chosen at install
+grep -qw kde /etc/yunagi/desktops 2>/dev/null && kde=yes || kde=no
 
 if [ ! -d "$share/.git" ]; then
     say "First update: $share becomes a git clone"
@@ -209,8 +208,6 @@ if [ ${#apps[@]} -gt 0 ]; then
     say "Apps: ${apps[*]}"
     sudo sh apps/build.sh "${apps[@]}"
 fi
-# Their own clone from before they were in this repo
-rm -rf "$HOME/.local/share/yunagi-apps"
 
 # Shared media in /home/delat, for you and the AI account
 if [ ! -L "$HOME/Pictures/wallpapers" ] || changed shared-media.sh home/Pictures; then
