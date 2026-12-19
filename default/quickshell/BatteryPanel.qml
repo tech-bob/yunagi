@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
-import Quickshell.Wayland
 import QtQuick
 
 // Battery state and power profiles.
@@ -52,34 +51,11 @@ Scope {
         : batCharging ? (duration(dev.timeToFull) ? duration(dev.timeToFull) + " to full" : "Charging")
         : (duration(dev.timeToEmpty) ? duration(dev.timeToEmpty) + " left" : "")
 
-    PanelWindow {
-        id: batPanel
+    BarPanel {
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: batCol.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: true
-        }
-        margins {
-            top: Colors.panelTop
-            right: 10
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
-        }
+        onCloseRequested: root.closeRequested()
+        implicitHeight: batCol.implicitHeight + 32
 
         Column {
             id: batCol
@@ -89,51 +65,18 @@ Scope {
             anchors.margins: 16
             spacing: 12
 
-            // Header: icon, name, mood; the percentage large on the right
-            Item {
-                width: parent.width
-                height: 40
-
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 14
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.batCharging && !root.batFull ? "󰂄"
-                            : root.batPct <= 20 ? "󰁻" : root.batPct <= 40 ? "󰁾" : root.batPct <= 70 ? "󰂀" : "󰁹"
-                        color: root.batColor
-                        font.family: Colors.mono
-                        font.pixelSize: 24
-                    }
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-
-                        Text {
-                            text: "Battery"
-                            color: Colors.text
-                            font.family: Colors.mono
-                            font.pixelSize: 17
-                            font.weight: Font.Bold
-                        }
-
-                        Text {
-                            text: root.batFull ? "TOPPED UP"
-                                : root.batCharging ? "SLURPING POWER"
-                                : root.batPct > 60 ? "PLENTY LEFT"
-                                : root.batPct > 30 ? "CRUISING"
-                                : root.batPct > 15 ? "RUNNING LOW"
-                                : "FIND A PLUG"
-                            color: Colors.primary
-                            font.family: Colors.mono
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.5
-                        }
-                    }
-                }
+            PanelHeader {
+                icon: root.batCharging && !root.batFull ? "󰂄"
+                    : root.batPct <= 20 ? "󰁻" : root.batPct <= 40 ? "󰁾" : root.batPct <= 70 ? "󰂀" : "󰁹"
+                iconColor: root.batColor
+                title: "Battery"
+                mood: root.batFull ? "TOPPED UP"
+                    : root.batCharging ? "SLURPING POWER"
+                    : root.batPct > 60 ? "PLENTY LEFT"
+                    : root.batPct > 30 ? "CRUISING"
+                    : root.batPct > 15 ? "RUNNING LOW"
+                    : "FIND A PLUG"
+                hasSwitch: false
 
                 Text {
                     anchors.right: parent.right

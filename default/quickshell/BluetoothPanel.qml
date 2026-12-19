@@ -2,7 +2,6 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Io
 import Quickshell.Services.UPower
-import Quickshell.Wayland
 import QtQuick
 
 // Bluetooth adapter, paired and nearby devices.
@@ -70,29 +69,16 @@ Scope {
         }
     }
 
-    PanelWindow {
+    BarPanel {
         id: btPanel
         readonly property var adapter: Bluetooth.defaultAdapter
         readonly property bool btOn: adapter ? adapter.enabled : false
         readonly property var devs: adapter ? adapter.devices.values : []
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: btCol.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: !root.centered
-        }
-        margins {
-            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
-            right: 10
-        }
+        onCloseRequested: root.closeRequested()
+        placement: root.centered ? BarPanel.Center : BarPanel.TopRight
+        implicitHeight: btCol.implicitHeight + 32
 
         Binding {
             target: btPanel.adapter
@@ -106,14 +92,6 @@ Scope {
             property: "pairable"
             value: root.open && btPanel.btOn
             when: btPanel.adapter !== null
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
         }
 
         Column {

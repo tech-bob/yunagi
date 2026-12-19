@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 
 // The clock app under the alarm in the bar: timers, a stopwatch and reminders.
@@ -248,27 +247,13 @@ Scope {
         }
     }
 
-    PanelWindow {
+    BarPanel {
         visible: root.open
+        screen: root.screen
+        onCloseRequested: root.closeRequested()
+        placement: BarPanel.TopCenter
         implicitWidth: 400
         implicitHeight: col.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
-        screen: root.screen
-
-        anchors.top: true
-        margins.top: Colors.panelTop
-
-        PanelBackground {}
-
-        Item {
-            anchors.fill: parent
-            focus: root.open
-            Keys.onEscapePressed: root.closeRequested()
-        }
 
         Column {
             id: col

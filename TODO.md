@@ -22,6 +22,11 @@
 
 # Later, maybe
 
+- **Share the Packages build script** if the build steps change again. Move the
+  common steps from `install.sh` and `bin/yunagi-update` into `yunagi-pkg/build.sh`.
+  Keep the prebuilt ISO binary and run Cargo without root during updates.
+  The benefit is one place to maintain the build, with little change in total lines.
+
 - **Image install** (bob 2026-11-30, on hold 2026-12-02): build.sh pacstraps Arch and Yunagi
   into a folder and packs it as `system.tar.zst` on the ISO; the installer partitions, unpacks
   it and then sets only user, password, hostname, timezone, keyboard, fstab, Limine and the

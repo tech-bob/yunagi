@@ -3,6 +3,7 @@ import QtQuick
 Item {
     id: ph
     property string icon: ""
+    property color iconColor: Colors.text
     // A picture instead of the glyph (e.g. the robot)
     property string iconSource: ""
     property string title: ""
@@ -33,7 +34,7 @@ Item {
             visible: ph.iconSource === ""
             anchors.verticalCenter: parent.verticalCenter
             text: ph.icon
-            color: Colors.text
+            color: ph.iconColor
             font.family: Colors.mono
             font.pixelSize: 24
         }

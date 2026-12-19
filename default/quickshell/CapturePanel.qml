@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 
 // Screenshots and screen recording: the capture panel and the recording picker.
@@ -70,21 +69,14 @@ Scope {
     }
 
     // Screen recording picker (Omarchy style)
-    PanelWindow {
+    BarPanel {
         visible: root.recordOpen
+        screen: root.screen
+        placement: BarPanel.TopCenter
+        onCloseRequested: root.closeRequested()
         implicitWidth: 420
         implicitHeight: recCol.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
-        screen: root.screen
-
-        // Under the clock, as the reminders
-        anchors.top: true
-        margins.top: Colors.panelTop
-
-        PanelBackground {}
+        keyTarget: recCol
 
         Column {
             id: recCol
@@ -93,12 +85,10 @@ Scope {
             anchors.top: parent.top
             anchors.margins: 16
             spacing: 4
-            focus: root.recordOpen
             Keys.onUpPressed: root.recPickSel = (root.recPickSel + root.recPicks.length - 1) % root.recPicks.length
             Keys.onDownPressed: root.recPickSel = (root.recPickSel + 1) % root.recPicks.length
             Keys.onReturnPressed: root.recPick(root.recPickSel)
             Keys.onEnterPressed: root.recPick(root.recPickSel)
-            Keys.onEscapePressed: root.closeRequested()
             Keys.onTabPressed: root.recRegion = !root.recRegion
             Keys.onLeftPressed: root.recRegion = false
             Keys.onRightPressed: root.recRegion = true
@@ -191,31 +181,12 @@ Scope {
         }
     }
 
-    PanelWindow {
+    BarPanel {
         visible: root.captureOpen
-        implicitWidth: 380
-        implicitHeight: capCol.implicitHeight + 20
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.captureOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-        }
-        margins {
-            top: Colors.panelTop
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: root.captureOpen
-            Keys.onEscapePressed: root.closeRequested()
-        }
+        placement: BarPanel.TopCenter
+        onCloseRequested: root.closeRequested()
+        implicitHeight: capCol.implicitHeight + 20
 
         Column {
             id: capCol

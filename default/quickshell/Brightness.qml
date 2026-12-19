@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 
 // Brightness (backlight or DDC), GTK text size, monitor scale and refresh rate.
@@ -251,33 +250,12 @@ Scope {
         }
     }
 
-    PanelWindow {
+    BarPanel {
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: briCol.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: !root.centered
-        }
-        margins {
-            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
-            right: 10
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
-        }
+        onCloseRequested: root.closeRequested()
+        placement: root.centered ? BarPanel.Center : BarPanel.TopRight
+        implicitHeight: briCol.implicitHeight + 32
 
         Column {
             id: briCol
@@ -291,49 +269,15 @@ Scope {
             anchors.margins: 16
             spacing: 12
 
-            // Header
-            Item {
-                width: parent.width
-                height: 40
-
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 14
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: "󰍹"
-                        color: Colors.text
-                        font.family: Colors.mono
-                        font.pixelSize: 24
-                    }
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-
-                        Text {
-                            text: "Display"
-                            color: Colors.text
-                            font.family: Colors.mono
-                            font.pixelSize: 17
-                            font.weight: Font.Bold
-                        }
-
-                        Text {
-                            text: !briCol.hasBri ? "LOOKING SHARP"
-                                : briCol.bri <= 20 ? "NIGHT OWL"
-                                : briCol.bri <= 50 ? "SOFT GLOW"
-                                : briCol.bri <= 80 ? "DAYLIGHT"
-                                : "SUN BLAST"
-                            color: Colors.primary
-                            font.family: Colors.mono
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.5
-                        }
-                    }
-                }
+            PanelHeader {
+                icon: "󰍹"
+                title: "Display"
+                mood: !briCol.hasBri ? "LOOKING SHARP"
+                    : briCol.bri <= 20 ? "NIGHT OWL"
+                    : briCol.bri <= 50 ? "SOFT GLOW"
+                    : briCol.bri <= 80 ? "DAYLIGHT"
+                    : "SUN BLAST"
+                hasSwitch: false
 
                 Text {
                     anchors.right: parent.right
