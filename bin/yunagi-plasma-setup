@@ -2,14 +2,14 @@
 # yunagi-plasma-setup [--once]: Yunagi's look in Plasma. The panel (kde/panel/yunagi.js) on
 # every screen, Hyprland's wallpaper, the colour scheme Yunagi KDE, the Plasma style Yunagi
 # (Breeze with opaque popups, so the app launcher is as dark as the scheme) and the Kuro splash.
-# --once: only the first time (Plasma's autostart after an install with --kde); later logins
-# keep what you have chosen since.
+# --once: only while install.sh's marker plasma-pending is there (the first KDE login after
+# an install with --kde); it goes once done, and later logins keep what you have chosen.
 # Every login: new apps get their icon in Yunagi Pixel.
 set -eu
-done=${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/plasma-setup
+pending=${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/plasma-pending
 # New apps get their icon in Yunagi Pixel
 "$HOME/.local/bin/yunagi-icon-colors" || true
-[ "${1:-}" = --once ] && [ -e "$done" ] && exit 0
+[ "${1:-}" = --once ] && [ ! -e "$pending" ] && exit 0
 # Plasma's shell is up a moment after the autostart begins
 for _ in $(seq 30); do
     qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
@@ -35,4 +35,4 @@ kwriteconfig6 --file ksplashrc --group KSplash --key Engine KSplashQML
 kwriteconfig6 --file ksplashrc --group KSplash --key Theme a2n.kuro
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
     "$(cat "$HOME/.local/share/yunagi/kde/panel/yunagi.js")" >/dev/null
-mkdir -p "${done%/*}" && touch "$done"
+rm -f "$pending"

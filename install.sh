@@ -36,6 +36,10 @@ while [ $# -gt 0 ]; do
     shift
 done
 home=$(getent passwd "$user" | cut -d: -f6)
+# The first install on this system: /etc/yunagi/desktops is written by it (below). Defaults that
+# are yours afterwards (firewall, lockout, login theme, Plasma's look) are set only then
+first=no
+[ -e /etc/yunagi/desktops ] || first=yes
 
 if [ "$EUID" -eq 0 ]; then
     chroot=yes
@@ -90,9 +94,9 @@ pkgs "${lists[@]}"
 # Boot: Ion for existing Limine installs (Limine menu and Plymouth splash).
 as_root python3 boot/configure.py
 
-# Firewall and lockout only on the first install (/etc/yunagi/desktops is written below);
-# later runs and updates leave them and the firewall service as they are
-if [ ! -e /etc/yunagi/desktops ]; then
+# Firewall and lockout only on the first install; later runs and updates leave them and the
+# firewall service as they are
+if [ "$first" = yes ]; then
     install_default nftables /etc/nftables.conf
     install_default pam /etc/security/faillock.conf
     svc_enable nftables
@@ -143,7 +147,8 @@ as_root bash bin/yunagi-dictation install $([ "$kde" = yes ] && echo --kde) ||
 # Files of your own there (theme.conf.user, a video) stay
 as_root install -d /usr/share/sddm/themes/yunagi
 as_root cp -r sddm/yunagi/. /usr/share/sddm/themes/yunagi/
-as_root install -Dm644 sddm/sddm.conf.d/yunagi.conf /etc/sddm.conf.d/yunagi.conf
+# The theme chosen: Yunagi's on the first install, yours afterwards
+[ "$first" = yes ] && as_root install -Dm644 sddm/sddm.conf.d/yunagi.conf /etc/sddm.conf.d/yunagi.conf
 as_root systemctl enable sddm
 # The desktops for yunagi-update, and the session SDDM offers first (it remembers the last one)
 printf 'hyprland%s\n' "$([ "$kde" = yes ] && echo ' kde')" | as_root install -Dm644 /dev/stdin /etc/yunagi/desktops
@@ -230,6 +235,8 @@ done < <(find home -type f -print0
 # Quickshell (bar and menus) runs from Yunagi's copy, so updates reach it
 as_user ln -sfn "$share/default/quickshell" "$home/.config/quickshell"
 as_user mkdir -p "$home/.local/state/yunagi"
+# Plasma's look (yunagi-plasma-setup) at the first KDE login after the first install
+[ "$kde" = yes ] && [ "$first" = yes ] && [ "$config_only" = no ] && as_user touch "$home/.local/state/yunagi/plasma-pending"
 
 # The scripts are links into Yunagi's copy as well (yunagi-ai and its usage timer are in
 # /usr/local/bin, where the AI account reaches them); older copies go to the backup

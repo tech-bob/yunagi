@@ -155,7 +155,6 @@ if changed sddm; then
     # Files of your own there (theme.conf.user, a video) stay
     sudo install -d /usr/share/sddm/themes/yunagi
     sudo cp -r sddm/yunagi/. /usr/share/sddm/themes/yunagi/
-    sudo install -Dm644 sddm/sddm.conf.d/yunagi.conf /etc/sddm.conf.d/yunagi.conf
 fi
 
 # The packages tool; Rust stays only if it was already installed
@@ -230,11 +229,6 @@ done < <(find home -type f -print0
 [ "$kde" = yes ] && "$share/bin/yunagi-theme" kde --all >/dev/null
 # KDE: kitty, the bar, btop and the folders follow the colour scheme chosen in Settings
 [ "$kde" = yes ] && { systemctl --user enable -q --now yunagi-kde-colors.path 2>/dev/null || true; }
-
-# Plasma setup (panel, colours, style, splash) is for new installs: what you have stays
-if [ "$kde" = yes ] && [ ! -e "$HOME/.local/state/yunagi/plasma-setup" ]; then
-    mkdir -p "$HOME/.local/state/yunagi" && touch "$HOME/.local/state/yunagi/plasma-setup"
-fi
 
 # TerminalTextEffects for the screensaver, if this install does not have it yet
 if [ ! -x "$HOME/.local/lib/yunagi-tte/bin/tte" ]; then
