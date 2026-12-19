@@ -8,7 +8,7 @@ import org.kde.kirigami as Kirigami
 // Dictation (yunagi-dictation) in Plasma's panel: the microphone is green while it listens,
 // yellow while it writes and grey otherwise. The popup and Alt+Space use the same toggle.
 // Alt+Space is yunagi-dictation.desktop's, not the widget's: Plasma opens a widget's popup on
-// its shortcut. The text goes to the clipboard (wtype cannot paste in KWin).
+// its shortcut. The text is pasted through eitype (KDE's portal for input).
 PlasmoidItem {
     id: root
 
@@ -134,7 +134,7 @@ PlasmoidItem {
 
         Text {
             Layout.fillWidth: true
-            text: "Alt+Space starts and stops. The text goes to the clipboard: paste it with Ctrl+V. "
+            text: "Alt+Space starts and stops, and the text is pasted where you write. "
                 + "Speech is turned into text on this computer."
             color: Kirigami.Theme.disabledTextColor
             font.family: root.mono
