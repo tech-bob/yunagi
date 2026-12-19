@@ -15,20 +15,12 @@ HOME = Path.home()
 SSH = HOME / ".ssh"
 
 
-def sock():
-    """The agent's socket: the session's, else gcr's own."""
-    s = os.environ.get("SSH_AUTH_SOCK", "")
-    if s and Path(s).is_socket():
-        return s
-    gcr = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")) / "gcr/ssh"
-    return str(gcr) if gcr.is_socket() else ""
-
-
 CONF = HOME / ".config/environment.d/90-gcr-ssh-agent.conf"
 
 
 def status():
-    print(json.dumps({"agent": bool(sock())}))
+    active = subprocess.run(["systemctl", "--user", "is-active", "--quiet", "gcr-ssh-agent.socket"]).returncode == 0
+    print(json.dumps({"agent": active}))
 
 
 def done(ok):

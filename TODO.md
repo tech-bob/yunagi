@@ -1,8 +1,5 @@
 # Next
 
-- **SSH agent status in Settings:** Have `yunagi-ssh status` check
-  `systemctl --user is-active --quiet gcr-ssh-agent.socket`. If another agent
-  provides `SSH_AUTH_SOCK` while GCR is off, the menu should still show “Turn on”.
 - **Snapshots page in Settings:** list, start and roll back snapshots without the terminal.
 - **SDDM on Wayland:** the login screen draws with its own Xorg, which stays running after
   login (about 80 MB). `DisplayServer=wayland` with a small compositor for the greeter
@@ -14,8 +11,6 @@
   Yunagi, as the choice of desktop, switching user and the login theme would have to be rebuilt.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
-- **KDE** beside Hyprland (`--kde`, in the installer as Yunagi + KDE; GNOME and Minimal
-  are gone). KDE without Hyprland is not offered.
 - **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
   their #; tables line up only when the file pads them. glow renders the same files well
   (case4-plan.md).
