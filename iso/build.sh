@@ -11,7 +11,7 @@ here=$PWD
 repo=$(dirname "$here")
 
 [ "$EUID" -eq 0 ] || exec sudo "$0" "$@"
-# Kaku, Kazu and Utsu are built here, so installing needs no compiler
+# The Qt apps are built here, so installing needs no compiler
 command -v cmake >/dev/null || { echo "Building the ISO needs cmake: sudo pacman -S cmake" >&2; exit 1; }
 
 offline=no
@@ -36,8 +36,7 @@ cp -r airootfs/. "$prof/airootfs/"
 mkdir -p "$prof/airootfs/usr/share/yunagi"
 git -c safe.directory='*' -C "$repo" archive HEAD | tar -x -C "$prof/airootfs/usr/share/yunagi"
 
-# Kaku, Kazu and Utsu built here; install.sh copies apps/dist in and needs no cmake or gcc
-# on the installed system
+# The four Qt apps are built here. apps/install.sh installs them without a compiler.
 apps_dir=$prof/airootfs/usr/share/yunagi/apps
 cmake -S "$apps_dir" -B "$work/apps-build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$work/apps-build" -j"$(nproc)"
@@ -46,7 +45,14 @@ for a in kaku kazu utsu miru; do install -Dm755 "$work/apps-build/$a/$a" "$apps_
 # Packages tool, built here so installing needs neither Rust nor the network
 cargo_user=${SUDO_USER:-root}
 sudo -u "$cargo_user" -H cargo build --release --manifest-path "$repo/yunagi-pkg/Cargo.toml" --target-dir "$repo/yunagi-pkg/target"
-install -Dm755 "$repo/yunagi-pkg/target/release/yunagi-pkg" "$prof/airootfs/usr/share/yunagi/yunagi-pkg/yunagi-pkg"
+install -Dm755 "$repo/yunagi-pkg/target/release/yunagi-pkg" "$apps_dir/dist/yunagi-pkg"
+
+# Publish these files alongside the ISO so updates use the same binaries.
+if [ "$offline" = no ]; then
+    archive="yunagi-apps-$(cat "$apps_dir/../VERSION")-x86_64.tar.zst"
+    tar --zstd -cf "$out/$archive" -C "$apps_dir/dist" kaku kazu utsu miru yunagi-pkg
+    (cd "$out" && sha256sum "$archive" > "$archive.sha256")
+fi
 
 # Offline: a local repository with everything archinstall and install.sh install,
 # dependencies included (an empty package database makes pacman fetch them all)
@@ -80,7 +86,7 @@ sed -i \
     -e 's|^iso_label=.*|iso_label="YUNAGI_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"|' \
     -e 's|^iso_publisher=.*|iso_publisher="techbob <https://github.com/tech-bob/yunagi>"|' \
     -e 's|^iso_application=.*|iso_application="Yunagi install medium"|' \
-    -e 's|^file_permissions=(|file_permissions=(\n  ["/usr/local/bin/yunagi-install"]="0:0:755"\n  ["/usr/share/yunagi/bin/"]="0:0:755"\n  ["/usr/share/yunagi/install.sh"]="0:0:755"\n  ["/usr/share/yunagi/yunagi-pkg/yunagi-pkg"]="0:0:755"|' \
+    -e 's|^file_permissions=(|file_permissions=(\n  ["/usr/local/bin/yunagi-install"]="0:0:755"\n  ["/usr/share/yunagi/bin/"]="0:0:755"\n  ["/usr/share/yunagi/install.sh"]="0:0:755"|' \
     "$prof/profiledef.sh"
 # No kernel or systemd text between the boot menu and the installer
 # copytoram=n: run from the stick instead of copying the whole image to RAM first

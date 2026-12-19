@@ -159,19 +159,13 @@ if changed sddm; then
     sudo install -Dm644 sddm/sddm.conf.d/yunagi.conf /etc/sddm.conf.d/yunagi.conf
 fi
 
-# The packages tool; Rust stays only if it was already installed
-if changed yunagi-pkg; then
-    say "Packages tool"
-    had_rust=$(pacman -Q rust 2>/dev/null || true)
-    sudo pacman -S --needed --noconfirm rust
-    build=$(mktemp -d)
-    CARGO_HOME="$build/cargo" cargo build --release --manifest-path yunagi-pkg/Cargo.toml --target-dir "$build/target"
-    sudo install -Dm755 "$build/target/release/yunagi-pkg" /usr/local/bin/yunagi-pkg
-    rm -rf "$build"
-    [ -n "$had_rust" ] || sudo pacman -Rns --noconfirm rust
-    sudo install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
-    sudo install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalable/apps/yunagi-pkg.svg
-    sudo gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+# Kaku, Kazu, Utsu, Miru and Packages: the release's prebuilt bundle, the same as the ISO's.
+# Without it the apps stay as they are, and the next update tries again
+apps_pending=${state%/*}/apps-pending
+if changed apps yunagi-pkg sounds/screenshot.oga || [ -e "$apps_pending" ] || [ ! -x /usr/local/bin/kaku ]; then
+    say "Apps: Kaku, Kazu, Utsu, Miru and Packages"
+    if bash apps/release.sh; then rm -f "$apps_pending"
+    else mkdir -p "${apps_pending%/*}"; touch "$apps_pending"; echo "The apps stay as they are; the next update tries again."; fi
 fi
 
 # Voxtype for dictation, when missing or another version
@@ -197,11 +191,6 @@ if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
     fi
 fi
 
-# Kaku, Kazu and Utsu (apps/): built when they change
-if changed apps || [ ! -x /usr/local/bin/kaku ]; then
-    say "Apps: Kaku, Kazu, Utsu and Miru"
-    sudo sh apps/build.sh
-fi
 # Their own clone from before they were in this repo
 rm -rf "$HOME/.local/share/yunagi-apps"
 

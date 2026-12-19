@@ -2,7 +2,7 @@
 iso/work/
 iso/out/
 
-# Kaku, Kazu and Utsu built by the ISO build
+# Qt apps built for the ISO
 apps/dist/
 
 # Rust build output
