@@ -102,8 +102,9 @@ else notify-send -a Yunagi "$name" "$out"; fi', "sh", name, manual ? "manual" : 
     // A network that does not broadcast its name; without a password it is an open network
     function hiddenConnect(ssid, password) {
         hiddenOpen = false;
-        Quickshell.execDetached(["sh", "-c", 'ssid=$1; set -- device wifi connect "$ssid" hidden yes
-[ -n "$2" ] && set -- "$@" password "$2"
+        Quickshell.execDetached(["sh", "-c", 'ssid=$1; password=$2
+set -- device wifi connect "$ssid" hidden yes
+[ -n "$password" ] && set -- "$@" password "$password"
 if out=$(nmcli "$@" 2>&1); then notify-send -a Yunagi "$ssid" "Connected."
 else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
     }
@@ -226,6 +227,34 @@ else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
         onTriggered: {
             nmMonitor.running = true;
             vpnList.running = true;
+        }
+    }
+
+    component NetButton: Rectangle {
+        id: button
+        required property string label
+        property bool primary: false
+        signal clicked()
+
+        width: 90
+        height: 30
+        opacity: enabled ? 1 : 0.5
+        color: primary ? Colors.primary : "transparent"
+        border.color: primary ? Colors.primary : Colors.outlineVariant
+        border.width: 1
+
+        Text {
+            anchors.centerIn: parent
+            text: button.label
+            color: button.primary ? Colors.surface : Colors.textDim
+            font.family: Colors.mono
+            font.pixelSize: 13
+            font.weight: Font.DemiBold
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: button.clicked()
         }
     }
 
@@ -494,43 +523,25 @@ else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
 
                             Row {
                                 spacing: 6
-                                Repeater {
-                                    model: ["Apply", "Cancel", "Disconnect"]
-                                    Rectangle {
-                                        required property string modelData
-                                        readonly property bool primary: modelData === "Apply"
-                                        width: 90
-                                        height: 30
-                                        color: primary ? Colors.primary : "transparent"
-                                        border.color: primary ? Colors.primary : Colors.outlineVariant
-                                        border.width: 1
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: parent.modelData
-                                            color: parent.primary ? Colors.surface : Colors.textDim
-                                            font.family: Colors.mono
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                        }
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: {
-                                                if (parent.modelData === "Disconnect") {
-                                                    root.editName = "";
-                                                    disconnectCmd.command = ["nmcli", "connection", "down", "id", conn.modelData.name];
-                                                    disconnectCmd.running = true;
-                                                    return;
-                                                }
-                                                if (!parent.primary) {
-                                                    root.editToggle(conn.modelData.name);
-                                                    return;
-                                                }
-                                                conn.problem = root.editProblem(conn.manual, addr.text.trim(), gw.text.trim(), dns.text.trim());
-                                                if (conn.problem === "")
-                                                    root.editApply(conn.modelData.name, conn.manual, addr.text.trim(), gw.text.trim(), dns.text.trim());
-                                            }
-                                        }
+                                NetButton {
+                                    label: "Apply"
+                                    primary: true
+                                    onClicked: {
+                                        conn.problem = root.editProblem(conn.manual, addr.text.trim(), gw.text.trim(), dns.text.trim());
+                                        if (conn.problem === "")
+                                            root.editApply(conn.modelData.name, conn.manual, addr.text.trim(), gw.text.trim(), dns.text.trim());
+                                    }
+                                }
+                                NetButton {
+                                    label: "Cancel"
+                                    onClicked: root.editToggle(conn.modelData.name)
+                                }
+                                NetButton {
+                                    label: "Disconnect"
+                                    onClicked: {
+                                        root.editName = "";
+                                        disconnectCmd.command = ["nmcli", "connection", "down", "id", conn.modelData.name];
+                                        disconnectCmd.running = true;
                                     }
                                 }
                             }
@@ -664,37 +675,15 @@ else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
 
                     Row {
                         spacing: 6
-                        Repeater {
-                            model: ["Connect", "Cancel"]
-                            Rectangle {
-                                required property string modelData
-                                readonly property bool primary: modelData === "Connect"
-                                readonly property bool ready: hidName.text.trim() !== "" && (hidPsk.text === "" || hidPsk.text.length >= 8)
-                                width: 90
-                                height: 30
-                                opacity: primary && !ready ? 0.5 : 1
-                                color: primary ? Colors.primary : "transparent"
-                                border.color: primary ? Colors.primary : Colors.outlineVariant
-                                border.width: 1
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: parent.modelData
-                                    color: parent.primary ? Colors.surface : Colors.textDim
-                                    font.family: Colors.mono
-                                    font.pixelSize: 13
-                                    font.weight: Font.DemiBold
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (!parent.primary)
-                                            root.hiddenOpen = false;
-                                        else if (parent.ready)
-                                            root.hiddenConnect(hidName.text.trim(), hidPsk.text);
-                                    }
-                                }
-                            }
+                        NetButton {
+                            label: "Connect"
+                            primary: true
+                            enabled: hidName.text.trim() !== "" && (hidPsk.text === "" || hidPsk.text.length >= 8)
+                            onClicked: root.hiddenConnect(hidName.text.trim(), hidPsk.text)
+                        }
+                        NetButton {
+                            label: "Cancel"
+                            onClicked: root.hiddenOpen = false
                         }
                     }
                 }
