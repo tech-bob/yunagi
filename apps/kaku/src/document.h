@@ -3,6 +3,7 @@
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QTimer>
+#include <QTextDocument>
 #include <QQuickTextDocument>
 #include <QtQml/qqmlregistration.h>
 
@@ -40,6 +41,11 @@ public:
     Q_INVOKABLE static int replaceAll(QQuickTextDocument *doc, const QString &text,
                                       const QString &with);
     Q_INVOKABLE static bool exists(const QString &path);
+    // Reading mode: the Markdown rendered into doc, in the theme's colours. look: mono, text,
+    // dim, accent, line, codeBackground
+    Q_INVOKABLE static void showMarkdown(QQuickTextDocument *doc, const QString &text,
+                                         const QVariantMap &look);
+    static void renderMarkdown(QTextDocument *doc, const QString &text, const QVariantMap &look);
 
     // Unsaved text kept on disk while editing, so a crash or a logout loses nothing
     Q_INVOKABLE void keep(const QString &text);

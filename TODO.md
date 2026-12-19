@@ -11,9 +11,6 @@
   Yunagi, as the choice of desktop, switching user and the login theme would have to be rebuilt.
 - **Firewall:** nftables stays the default (Settings → Config → Firewall). Try
   firewalld in a VM from the ISO; if it fits, offer it as an option.
-- **Kaku: Markdown rendering** (bob 2026-12-06): code fences show their ``` and headings
-  their #; tables line up only when the file pads them. glow renders the same files well
-  (case4-plan.md).
 - **Neovim default** (bob 2026-12-12): close to plain LazyVim, with Yunagi's look, the floating
   terminal and explorer, and `Alt` navigation; `jk` and Swedish spelling go. When bob is
   happy with his own setup.

@@ -12,6 +12,7 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QTextTable>
 #include <QUrl>
 
 Document::Document(QObject *parent)
@@ -187,6 +188,161 @@ int Document::replaceAll(QQuickTextDocument *doc, const QString &text, const QSt
 bool Document::exists(const QString &path)
 {
     return QFileInfo::exists(path);
+}
+
+void Document::showMarkdown(QQuickTextDocument *target, const QString &text, const QVariantMap &look)
+{
+    if (target)
+        renderMarkdown(target->textDocument(), text, look);
+}
+
+void Document::renderMarkdown(QTextDocument *doc, const QString &text, const QVariantMap &look)
+{
+    const QString mono = look.value(QStringLiteral("mono")).toString();
+    const QColor textColor = look.value(QStringLiteral("text")).value<QColor>();
+    const QColor dim = look.value(QStringLiteral("dim")).value<QColor>();
+    const QColor accent = look.value(QStringLiteral("accent")).value<QColor>();
+    const QColor line = look.value(QStringLiteral("line")).value<QColor>();
+    const QColor codeBg = look.value(QStringLiteral("codeBackground")).value<QColor>();
+    const qreal base = doc->defaultFont().pointSizeF();
+
+    doc->setMarkdown(text);
+
+    // Character formats per fragment, gathered first and applied after, so the walk is not
+    // changed under it
+    QList<QPair<QPair<int, int>, QTextCharFormat>> spans;
+    struct Run { int start, end; QStringList lines; };
+    QList<Run> codeRuns;
+    for (QTextBlock b = doc->begin(); b.isValid(); b = b.next()) {
+        const QTextBlockFormat bf = b.blockFormat();
+        // Code blocks in a box of their own, below
+        if (bf.nonBreakableLines() || bf.hasProperty(QTextFormat::BlockCodeFence)) {
+            if (!codeRuns.isEmpty() && codeRuns.last().end + 1 == b.position()) {
+                codeRuns.last().end = b.position() + b.length() - 1;
+                codeRuns.last().lines << b.text();
+            } else {
+                codeRuns.append({b.position(), b.position() + b.length() - 1, {b.text()}});
+            }
+            continue;
+        }
+        const int level = bf.headingLevel();
+        const bool quote = bf.property(QTextFormat::BlockQuoteLevel).toInt() > 0;
+        for (auto it = b.begin(); !it.atEnd(); ++it) {
+            const QTextFragment frag = it.fragment();
+            const QTextCharFormat old = frag.charFormat();
+            QTextCharFormat f = old;
+            if (level > 0) {
+                // Qt's own heading sizes are small; the size set here instead
+                static const qreal scale[] = {1.7, 1.4, 1.2, 1.05, 1.0, 1.0};
+                f.clearProperty(QTextFormat::FontSizeAdjustment);
+                f.setFontPointSize(base * scale[qMin(level, 6) - 1]);
+                f.setFontWeight(QFont::Bold);
+                f.setForeground(level <= 2 ? accent : textColor);
+            }
+            if (quote) {
+                f.setForeground(dim);
+                f.setFontItalic(true);
+            }
+            if (old.fontFixedPitch() || old.fontFamilies().toStringList().contains(QStringLiteral("monospace"))) {
+                f.setFontFamilies({mono});
+                f.setBackground(codeBg);
+            }
+            if (old.isAnchor())
+                f.setForeground(accent);
+            spans.append({{frag.position(), frag.position() + frag.length()}, f});
+        }
+    }
+    QTextCursor c(doc);
+    for (const auto &s : spans) {
+        c.setPosition(s.first.first);
+        c.setPosition(s.first.second, QTextCursor::KeepAnchor);
+        c.setCharFormat(s.second);
+    }
+
+    // Spacing between paragraphs and a line under the big headings
+    for (QTextBlock b = doc->begin(); b.isValid(); b = b.next()) {
+        QTextBlockFormat bf = b.blockFormat();
+        const int level = bf.headingLevel();
+        if (level > 0) {
+            bf.setTopMargin(base * (level <= 2 ? 1.6 : 1.2));
+            bf.setBottomMargin(base * 0.5);
+        } else if (bf.property(QTextFormat::BlockQuoteLevel).toInt() > 0) {
+            bf.setLeftMargin(base * 2);
+        }
+        c.setPosition(b.position());
+        c.setBlockFormat(bf);
+    }
+
+    // Code blocks: the lines moved into a padded box, from the last so positions stay right
+    QTextFrameFormat box;
+    box.setBackground(codeBg);
+    box.setPadding(base);
+    box.setMargin(base * 0.6);
+    box.setBorder(0);
+    QTextCharFormat codeChar;
+    codeChar.setFontFamilies({mono});
+    codeChar.setFontPointSize(base * 0.92);
+    codeChar.setForeground(textColor);
+    for (auto r = codeRuns.crbegin(); r != codeRuns.crend(); ++r) {
+        c.setPosition(r->start);
+        c.setPosition(r->end, QTextCursor::KeepAnchor);
+        QTextFrame *frame = c.insertFrame(box);
+        for (auto it = frame->begin(); !it.atEnd(); ++it) {
+            QTextBlock b = it.currentBlock();
+            QTextBlockFormat bf = b.blockFormat();
+            bf.setTopMargin(0);
+            bf.setBottomMargin(0);
+            QTextCursor bc(b);
+            bc.setBlockFormat(bf);
+            bc.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+            bc.mergeCharFormat(codeChar);
+        }
+        // insertFrame leaves an empty line above the box
+        QTextBlock above = doc->findBlock(frame->firstPosition() - 1);
+        if (above.length() == 1 && above.previous().isValid()) {
+            c.setPosition(above.position());
+            c.deletePreviousChar();
+        }
+    }
+
+    // Tables: thin lines in the theme, room in the cells, the header row bold
+    for (QTextFrame *frame : doc->rootFrame()->childFrames()) {
+        auto *table = qobject_cast<QTextTable *>(frame);
+        if (!table)
+            continue;
+        QTextTableFormat tf = table->format();
+        tf.setBorder(1);
+        tf.setBorderBrush(line);
+        tf.setBorderStyle(QTextFrameFormat::BorderStyle_Solid);
+        tf.setBorderCollapse(true);
+        tf.setCellPadding(base * 0.5);
+        tf.setCellSpacing(0);
+        tf.setMargin(base * 0.6);
+        table->setFormat(tf);
+        // Every cell without paragraph margins (Qt gives the first cell after a code block
+        // some), the header row bold
+        QTextCharFormat head;
+        head.setFontWeight(QFont::Bold);
+        for (int row = 0; row < table->rows(); ++row) {
+            for (int col = 0; col < table->columns(); ++col) {
+                const QTextTableCell cell = table->cellAt(row, col);
+                QTextCursor cc = cell.firstCursorPosition();
+                // and an empty line before it
+                if (cc.block().length() == 1 && cc.block().next().position() < cell.lastPosition()) {
+                    cc.deleteChar();
+                    cc = cell.firstCursorPosition();
+                }
+                QTextBlockFormat bf = cc.blockFormat();
+                bf.setTopMargin(0);
+                bf.setBottomMargin(0);
+                cc.setPosition(cell.lastCursorPosition().position(), QTextCursor::KeepAnchor);
+                cc.mergeBlockFormat(bf);
+                if (row == 0)
+                    cc.mergeCharFormat(head);
+            }
+        }
+    }
+    doc->setModified(false);
 }
 
 // What the file looks like after this editor read or wrote it; changes from that are someone else's

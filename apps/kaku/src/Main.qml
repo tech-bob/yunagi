@@ -228,6 +228,7 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+-"; onActivated: win.setSize(win.size - 1) }
     Shortcut { sequence: "Ctrl+0"; onActivated: win.setSize(win.defaultSize) }
     Shortcut { sequence: "Alt+C"; onActivated: if (win.current) win.current.code = !win.current.code }
+    Shortcut { sequence: "Alt+R"; onActivated: if (win.current && win.current.markdown) win.current.reading = !win.current.reading }
     Repeater {
         model: 9
         Item {
@@ -706,6 +707,14 @@ ApplicationWindow {
                 font.family: Theme.mono
                 font.pixelSize: win.px(14)
                 rightPadding: 10
+            }
+            Chip {
+                visible: win.current !== null && win.current.markdown
+                text: "Read"
+                font.pixelSize: win.px(14)
+                on: win.current !== null && win.current.reading
+                tip: "Reading mode for this tab: the Markdown rendered,\nheadings, code and tables without their marks  ·  Alt+R"
+                onClicked: if (win.current) win.current.reading = !win.current.reading
             }
             Chip {
                 text: "Code"
