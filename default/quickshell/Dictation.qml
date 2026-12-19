@@ -129,32 +129,11 @@ Scope {
 
     // --- The panel ----------------------------------------------------------------
 
-    PanelWindow {
+    BarPanel {
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: col.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: true
-        }
-        margins {
-            top: Colors.panelTop
-            right: 10
-        }
-
-        PanelBackground {}
-
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
-        }
+        onCloseRequested: root.closeRequested()
+        implicitHeight: col.implicitHeight + 32
 
         Column {
             id: col

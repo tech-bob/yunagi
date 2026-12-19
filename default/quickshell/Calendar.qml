@@ -1,12 +1,10 @@
 import Quickshell
-import Quickshell.Wayland
 import QtQuick
 
-PanelWindow {
+BarPanel {
     id: calWin
 
     property date calMonth: new Date()
-    signal closeRequested()
 
     onVisibleChanged: if (visible) calMonth = new Date()
 
@@ -38,22 +36,9 @@ PanelWindow {
     readonly property real k: 1.4
     implicitWidth: 440 * calWin.k
     implicitHeight: calCol.implicitHeight + 28 * calWin.k
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    focusable: true
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.layer: WlrLayer.Overlay
-
-    anchors {
-        top: true
-    }
-    margins {
-        top: Colors.panelTop
-    }
-
-    PanelBackground {
-        radius: Colors.r(16 * calWin.k)
-    }
+    placement: BarPanel.TopCenter
+    backgroundRadius: Colors.r(16 * calWin.k)
+    keyTarget: calCol
 
     SystemClock {
         id: calClock
@@ -67,12 +52,10 @@ PanelWindow {
         anchors.top: parent.top
         anchors.margins: 14 * calWin.k
         spacing: 10 * calWin.k
-        focus: true
         Keys.onLeftPressed: calWin.calStep(-1)
         Keys.onRightPressed: calWin.calStep(1)
         Keys.onUpPressed: calWin.calStep(-1)
         Keys.onDownPressed: calWin.calStep(1)
-        Keys.onEscapePressed: calWin.closeRequested()
 
         Item {
             width: parent.width

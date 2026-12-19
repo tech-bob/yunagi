@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
-import Quickshell.Wayland
 import QtQuick
 
 // Default sink and source, device lists and the audio panel.
@@ -163,34 +162,12 @@ Scope {
         objects: root.sinks.concat(root.mics, [root.sink, root.mic].filter(n => n))
     }
 
-    PanelWindow {
-        id: volPanel
+    BarPanel {
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: volCol.implicitHeight + 32
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: !root.centered
-        }
-        margins {
-            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
-            right: 10
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
-        }
+        onCloseRequested: root.closeRequested()
+        placement: root.centered ? BarPanel.Center : BarPanel.TopRight
+        implicitHeight: volCol.implicitHeight + 32
 
         PwNodePeakMonitor {
             id: micPeak
@@ -206,74 +183,16 @@ Scope {
             anchors.margins: 16
             spacing: 12
 
-            // Header: icon, title, mood, mute switch
-            Item {
-                width: parent.width
-                height: 40
-
-                Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 14
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.volMuted ? "󰝟" : "󰕾"
-                        color: Colors.text
-                        font.family: Colors.mono
-                        font.pixelSize: 24
-                    }
-
-                    Column {
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: 2
-
-                        Text {
-                            text: "Audio"
-                            color: Colors.text
-                            font.family: Colors.mono
-                            font.pixelSize: 17
-                            font.weight: Font.Bold
-                        }
-
-                        Text {
-                            text: root.volMuted ? "SILENCE"
-                                : root.volPct <= 25 ? "QUIET HOURS"
-                                : root.volPct <= 55 ? "EASY LISTENING"
-                                : root.volPct <= 85 ? "TURNED UP"
-                                : "FULL BLAST"
-                            color: Colors.primary
-                            font.family: Colors.mono
-                            font.pixelSize: 11
-                            font.weight: Font.Bold
-                            font.letterSpacing: 1.5
-                        }
-                    }
-                }
-
-                Rectangle {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 44
-                    height: 24
-                    radius: 0
-                    color: root.volMuted ? Colors.surfaceContainerHighest : Colors.primary
-
-                    Rectangle {
-                        x: root.volMuted ? 3 : parent.width - width - 3
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 18
-                        height: 18
-                        radius: 0
-                        color: root.volMuted ? Colors.textDim : Colors.surface
-                        Behavior on x { NumberAnimation { duration: 120 } }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.toggleMute()
-                    }
-                }
+            PanelHeader {
+                icon: root.volMuted ? "󰝟" : "󰕾"
+                title: "Audio"
+                mood: root.volMuted ? "SILENCE"
+                    : root.volPct <= 25 ? "QUIET HOURS"
+                    : root.volPct <= 55 ? "EASY LISTENING"
+                    : root.volPct <= 85 ? "TURNED UP"
+                    : "FULL BLAST"
+                on: !root.volMuted
+                onToggled: root.toggleMute()
             }
 
             Divider {}

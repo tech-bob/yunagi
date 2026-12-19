@@ -1,16 +1,13 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
 
 // The agents panel under the robot: Claude Code, Codex and Grok CLI in the AI account.
 // Install, sign in (open the link, type the code) and start them, with their usage.
 // Grok Bot, the admin's own app, only with its usage.
 // yunagi-ai does the work as the AI account (sudo -n, /etc/sudoers.d/yunagi-ai).
-PanelWindow {
+BarPanel {
     id: win
-
-    signal closeRequested()
 
     readonly property string helper: "/usr/local/bin/yunagi-ai"
     readonly property var names: ({ claude: "Claude Code", codex: "Codex", grok: "Grok CLI", grokbot: "Grok Bot" })
@@ -103,28 +100,6 @@ PanelWindow {
 
     implicitWidth: 420
     implicitHeight: col.implicitHeight + 32
-    color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
-    focusable: true
-    WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    WlrLayershell.layer: WlrLayer.Overlay
-
-    // Top right, under the robot, as the other panels of the bar's right side
-    anchors {
-        top: true
-        right: true
-    }
-    margins {
-        top: Colors.panelTop
-        right: 10
-    }
-
-    PanelBackground {}
-
-    Item {
-        focus: true
-        Keys.onEscapePressed: win.closeRequested()
-    }
 
     Column {
         id: col

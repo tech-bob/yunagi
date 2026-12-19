@@ -1,8 +1,6 @@
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import QtQuick
-import QtQuick.Effects
 
 Scope {
     id: root
@@ -710,447 +708,411 @@ Scope {
         }
     }
 
-    PanelWindow {
-        visible: root.screen !== null && (root.open || card.opacity > 0)
-        screen: root.screen
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.namespace: "yunagi-settings"
-        anchors { top: true; bottom: true; left: true; right: true }
+    MenuWindow {
+        id: settingsMenu
+        open: root.open
+        targetScreen: root.screen
+        menuName: "yunagi-settings"
+        onCloseRequested: root.open = false
+        closeOnPress: false
+        menuScale: root.menuSize
+        card.width: Math.min(root.page === "keybinds" ? 960 : 460, settingsMenu.width - 48)
+        card.height: content.height + 48
+        card.clip: true
+        card.gradient: null
+        card.color: Qt.alpha(Colors.surface, Colors.menuAlpha)
+        card.radius: Colors.r(18)
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: root.open = false
-        }
+        Column {
+            id: content
+            x: 24
+            y: 24
+            width: parent.width - 48
+            spacing: 14
 
-        RectangularShadow {
-            anchors.fill: card
-            opacity: card.opacity
-            scale: card.scale
-            offset: Qt.vector2d(0, 12)
-            radius: card.radius
-            blur: 48
-            color: Qt.rgba(0, 0, 0, 0.45)
-        }
-
-        // Fades and grows in, and glides to each page's height, as the app launcher
-        Rectangle {
-            id: card
-            width: Math.min(root.page === "keybinds" ? 960 : 460, parent.width - 48)
-            height: content.height + 48
-            anchors.centerIn: parent
-            opacity: root.open ? 1 : 0
-            scale: (root.open ? 1 : 0.96) * root.menuSize
-            clip: true
-            Behavior on opacity {
-                NumberAnimation { duration: 220; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
-            }
-            Behavior on scale {
-                NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
-            }
-            Behavior on height {
-                NumberAnimation { duration: 300; easing.type: Easing.BezierSpline; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] }
-            }
-            color: Qt.alpha(Colors.surface, Colors.menuAlpha)
-            radius: Colors.r(18)
-            border.color: Colors.frame
-            border.width: Colors.frameWidth
-
-            MouseArea { anchors.fill: parent }
-
-            Column {
-                id: content
-                x: 24
-                y: 24
-                width: parent.width - 48
-                spacing: 14
-
+            Item {
+                width: parent.width
+                height: tabs.visible ? tabs.height : 20
+                // The Yunagi mark on the first page, a back arrow below it
                 Item {
-                    width: parent.width
-                    height: tabs.visible ? tabs.height : 20
-                    // The Yunagi mark on the first page, a back arrow below it
-                    Item {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 20
-                        height: 20
-                        Mark {
-                            visible: root.page === "root"
-                            anchors.fill: parent
-                            sourceSize: Qt.size(40, 40)
-                        }
-                        Text {
-                            visible: root.page !== "root"
-                            anchors.fill: parent
-                            text: "\uf104"
-                            color: Colors.primary
-                            font.family: Colors.mono
-                            font.pixelSize: 20
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.back()
-                        }
-                    }
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: 30
-                        visible: !tabs.visible || content.width >= 300
-                        text: root.title
-                        color: Colors.textDim
-                        font.family: Colors.mono
-                        font.pixelSize: 15
-                    }
-                    Row {
-                        id: tabs
-                        anchors.right: parent.right
-                        visible: root.page === "keybinds"
-                        spacing: 4
-                        Repeater {
-                            model: root.shortcutTabs
-                            Rectangle {
-                                required property int index
-                                required property string modelData
-                                readonly property bool active: root.shortcutIndex === index
-                                width: Math.min(84, (content.width - (content.width >= 300 ? 112 : 40)) / root.shortcutTabs.length)
-                                height: 28
-                                radius: Colors.r(8)
-                                color: active ? Colors.secondaryContainer : tabMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: parent.modelData
-                                    color: parent.active ? Colors.primary : Colors.textDim
-                                    font.family: Colors.mono
-                                    font.pixelSize: 13
-                                }
-                                MouseArea {
-                                    id: tabMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.shortcutIndex = parent.index
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: 40
-                    radius: Colors.r(10)
-                    color: Colors.surfaceContainer
-                    Text {
-                        x: 14
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: root.page === "input" ? root.optionTitle + "…" : root.page === "root" ? "Search settings and apps…"
-                            : root.page === "keybinds" ? "Search actions or keys…" : "Search settings…"
-                        color: Colors.textDim
-                        font.family: Colors.mono
-                        font.pixelSize: 14
-                        visible: search.text === ""
-                    }
-                    TextInput {
-                        id: search
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 20
+                    height: 20
+                    Mark {
+                        visible: root.page === "root"
                         anchors.fill: parent
-                        anchors.margins: 12
-                        verticalAlignment: TextInput.AlignVCenter
-                        color: Colors.text
-                        selectionColor: Colors.secondaryContainer
+                        sourceSize: Qt.size(40, 40)
+                    }
+                    Text {
+                        visible: root.page !== "root"
+                        anchors.fill: parent
+                        text: "\uf104"
+                        color: Colors.primary
                         font.family: Colors.mono
-                        font.pixelSize: 14
-                        clip: true
-                        focus: true
-                        onTextChanged: { root.query = text; root.selected = root.firstRow(); }
-                        Keys.onPressed: event => {
-                            if (root.page === "input" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) root.saveInput();
-                            else if (event.key === Qt.Key_Escape) root.back();
-                            else if (event.key === Qt.Key_Backspace && text === "") root.back();
-                            else if (root.page === "keybinds" && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
-                                const count = root.shortcutTabs.length;
-                                const step = event.key === Qt.Key_Backtab ? -1 : 1;
-                                root.shortcutIndex = (root.shortcutIndex + step + count) % count;
-                            }
-                            else if (root.page === "keybinds" && (event.key === Qt.Key_Down || event.key === Qt.Key_Up))
-                                rowsView.contentY = Math.max(0, Math.min(rowsView.contentHeight - rowsView.height,
-                                                                          rowsView.contentY + (event.key === Qt.Key_Down ? 76 : -76)));
-                            else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
-                                root.selected = root.nextRow(root.selected, 1);
-                            else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
-                                root.selected = root.nextRow(root.selected, -1);
-                            else if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right) && root.shown[root.selected]?.kind === "slider") {
-                                const row = root.shown[root.selected];
-                                root.setSlider(row, row.num + (event.key === Qt.Key_Right ? 0.1 : -0.1));
-                            }
-                            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                                root.activate(root.shown[root.selected]);
-                            else return;
-                            event.accepted = true;
-                        }
+                        font.pixelSize: 20
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root.back()
                     }
                 }
-
-                Flickable {
-                    id: rowsView
-                    width: parent.width
-                    height: Math.min(rows.implicitHeight, (root.screen ? root.screen.height : 1080) - 300)
-                    contentHeight: rows.implicitHeight
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    Connections {
-                        target: root
-                        function onPageChanged() { rowsView.contentY = 0; }
-                        function onShownChanged() {
-                            if (root.page === "keybinds") {
-                                rowsView.cancelFlick();
-                                rowsView.contentY = 0;
-                            }
-                        }
-                    }
-
-                Column {
-                    id: rows
-                    width: parent.width
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 30
+                    visible: !tabs.visible || content.width >= 300
+                    text: root.title
+                    color: Colors.textDim
+                    font.family: Colors.mono
+                    font.pixelSize: 15
+                }
+                Row {
+                    id: tabs
+                    anchors.right: parent.right
+                    visible: root.page === "keybinds"
                     spacing: 4
-                    AiUsageList {
-                        visible: root.page === "aiusage"
-                        width: parent.width
-                        topPadding: 6
-                        bottomPadding: 6
-                    }
-                    KeybindGrid {
-                        visible: root.page === "keybinds"
-                        width: content.width
-                        shortcuts: root.shownShortcuts
-                    }
                     Repeater {
-                        model: root.page === "keybinds" ? [] : root.shown
+                        model: root.shortcutTabs
                         Rectangle {
-                            id: entry
-                            required property var modelData
                             required property int index
-                            readonly property bool current: root.selected === index && !modelData.info && !modelData.head
-                            width: content.width
-                            height: modelData.head ? (index === 0 ? 22 : 34) : modelData.picture ? 74 : modelData.info && !modelData.detail ? 34 : modelData.info ? 64 : 48
-                            radius: Colors.r(10)
-                            color: current ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0)
-                            Behavior on color { ColorAnimation { duration: 150 } }
-                            opacity: modelData.disabled ? 0.4 : 1
-
+                            required property string modelData
+                            readonly property bool active: root.shortcutIndex === index
+                            width: Math.min(84, (content.width - (content.width >= 300 ? 112 : 40)) / root.shortcutTabs.length)
+                            height: 28
+                            radius: Colors.r(8)
+                            color: active ? Colors.secondaryContainer : tabMouse.containsMouse ? Colors.surfaceContainerHigh : "transparent"
                             Text {
-                                visible: !!entry.modelData.head
-                                x: 14
-                                anchors.bottom: parent.bottom
-                                anchors.bottomMargin: 4
-                                text: (entry.modelData.head || "").toUpperCase()
-                                color: Colors.textDim
-                                font.family: Colors.mono
-                                font.pixelSize: 11
-                                font.weight: Font.Bold
-                                font.letterSpacing: 1
-                            }
-                            Image {
-                                visible: !!entry.modelData.picture
-                                x: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 96
-                                height: 54
-                                source: entry.modelData.picture || ""
-                                sourceSize: Qt.size(192, 108)
-                                fillMode: Image.PreserveAspectCrop
-                                asynchronous: true
-                                clip: true
-                            }
-                            Image {
-                                visible: !!entry.modelData.appIcon
-                                x: 13
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 18
-                                height: 18
-                                sourceSize: Qt.size(36, 36)
-                                source: entry.modelData.appIcon || ""
-                                asynchronous: true
-                            }
-                            Text {
-                                visible: !entry.modelData.head && !entry.modelData.picture && !entry.modelData.appIcon
-                                x: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: entry.modelData.icon || (entry.modelData.info ? "" : "\uf105")
-                                color: entry.current ? Colors.primary : Colors.text
-                                font.family: Colors.mono
-                                font.pixelSize: 16
-                            }
-                            Column {
-                                visible: !entry.modelData.head
-                                x: entry.modelData.picture ? 124 : entry.modelData.info && !entry.modelData.icon ? 14 : 44
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 3
-                                Text {
-                                    // Room for the value on the right
-                                    width: Math.min(implicitWidth, entry.width - parent.x - 100)
-                                    elide: Text.ElideRight
-                                    text: entry.modelData.label || ""
-                                    color: entry.current ? Colors.primary : Colors.text
-                                    font.family: Colors.mono
-                                    font.pixelSize: 15
-                                }
-                                Text {
-                                    visible: !!entry.modelData.detail && !!entry.modelData.info
-                                    text: entry.modelData.detail || ""
-                                    color: Colors.textDim
-                                    font.family: Colors.mono
-                                    font.pixelSize: 12
-                                }
-                            }
-                            Text {
-                                visible: !entry.modelData.head
-                                anchors.right: parent.right
-                                anchors.rightMargin: entry.modelData.kind === "slider" ? 204 : 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: entry.modelData.kind === "slider"
-                                    ? root.signed(root.dragKey === entry.modelData.key ? root.dragValue : entry.modelData.num)
-                                    : entry.modelData.value !== undefined ? entry.modelData.value : "›"
-                                color: entry.current || entry.modelData.value === "On" || entry.modelData.value === "Ready" ? Colors.primary : Colors.textDim
+                                anchors.centerIn: parent
+                                text: parent.modelData
+                                color: parent.active ? Colors.primary : Colors.textDim
                                 font.family: Colors.mono
                                 font.pixelSize: 13
                             }
                             MouseArea {
-                                enabled: !entry.modelData.head && !entry.modelData.info
+                                id: tabMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: entry.modelData.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                onPositionChanged: mouse => {
-                                    const p = mapToGlobal(mouse.x, mouse.y);
-                                    if (root.pointer.x >= 0 && (p.x !== root.pointer.x || p.y !== root.pointer.y))
-                                        root.selected = entry.index;
-                                    root.pointer = p;
-                                }
-                                onClicked: root.activate(entry.modelData)
-                            }
-                            // Drag or click to set; ← → on the keyboard step by 0.1
-                            Item {
-                                id: slider
-                                visible: entry.modelData.kind === "slider"
-                                readonly property var row: entry.modelData
-                                readonly property real at: row.kind === "slider"
-                                    ? ((root.dragKey === row.key ? root.dragValue : row.num) - row.min) / (row.max - row.min) : 0
-                                anchors.right: parent.right
-                                anchors.rightMargin: 14
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 180
-                                height: 22
-                                Rectangle {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width
-                                    height: 4
-                                    color: Colors.outlineVariant
-                                    Rectangle {
-                                        width: parent.width * slider.at
-                                        height: parent.height
-                                        color: entry.current ? Colors.primary : Colors.text
-                                    }
-                                }
-                                // Mark at the default (0)
-                                Rectangle {
-                                    visible: slider.row.min < 0
-                                    x: slider.width * (0 - slider.row.min) / (slider.row.max - slider.row.min) - 1
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 2
-                                    height: 10
-                                    color: Colors.textDim
-                                }
-                                Rectangle {
-                                    x: (slider.width - width) * slider.at
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 14
-                                    height: 14
-                                    color: entry.current ? Colors.primary : Colors.text
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    anchors.margins: -6
-                                    cursorShape: Qt.PointingHandCursor
-                                    function valueAt(x) {
-                                        const r = slider.row;
-                                        const v = r.min + Math.max(0, Math.min(1, (x - 6) / slider.width)) * (r.max - r.min);
-                                        return Math.round(v * 10) / 10;
-                                    }
-                                    onPressed: mouse => { root.selected = entry.index; root.dragKey = slider.row.key; root.dragValue = valueAt(mouse.x); }
-                                    onPositionChanged: mouse => { if (pressed) root.dragValue = valueAt(mouse.x); }
-                                    // The dragged value stays shown until the saved settings come back
-                                    onReleased: {
-                                        if (root.dragValue === slider.row.num) root.dragKey = "";
-                                        else root.setSlider(slider.row, root.dragValue);
-                                    }
-                                }
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.shortcutIndex = parent.index
                             }
                         }
                     }
-                    Text {
-                        visible: root.shown.length === 0 && root.page !== "aiusage"
-                        text: root.page === "root" ? "Nothing matches"
-                            : root.page === "keybinds" ? "No matching shortcuts" : "No matching settings"
-                        color: Colors.textDim
-                        font.family: Colors.mono
-                        font.pixelSize: 14
-                        height: 48
-                        verticalAlignment: Text.AlignVCenter
-                    }
                 }
-                }
+            }
 
+            Rectangle {
+                width: parent.width
+                height: 40
+                radius: Colors.r(10)
+                color: Colors.surfaceContainer
                 Text {
-                    width: parent.width
-                    visible: root.error !== ""
-                    text: root.error
-                    color: "#f87171"
-                    font.family: Colors.mono
-                    font.pixelSize: 13
-                    wrapMode: Text.Wrap
-                }
-                Rectangle { width: parent.width; height: 1; color: Qt.alpha(Colors.outlineVariant, 0.6) }
-                Item {
-                    width: parent.width
-                    height: footer.implicitHeight
-                Text {
-                    id: footer
-                    width: parent.width - 30
-                    elide: Text.ElideRight
-                    readonly property var sel: root.shown[root.selected]
-                    text: backend.running ? "Loading…"
-                        : sel && sel.detail && !sel.info ? sel.detail
-                        : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
-                        : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
-                        : root.page === "keybinds" ? "Tab switch · ↑ ↓ scroll · Esc back"
-                            + (root.shortcutTab === "Neovim" && width > 390 ? (root.personalKeys.length ? " · Personal + defaults" : " · Yunagi defaults") : "")
-                        : root.page === "ai" || root.page === "aiapps" ? "Enter opens a terminal for it   ·   Esc back"
-                        : root.page === "aiusage" ? "Updates every 5 minutes   ·   Esc back"
-                        : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
-                        : "↑ ↓ navigate   ·   Enter select   ·   Esc back"
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: root.page === "input" ? root.optionTitle + "…" : root.page === "root" ? "Search settings and apps…"
+                        : root.page === "keybinds" ? "Search actions or keys…" : "Search settings…"
                     color: Colors.textDim
                     font.family: Colors.mono
-                    font.pixelSize: 12
+                    font.pixelSize: 14
+                    visible: search.text === ""
                 }
-                // Power menu, as in the app launcher
-                Text {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "\uf011"
-                    color: powerHover.hovered ? Colors.primary : Colors.textDim
+                TextInput {
+                    id: search
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    verticalAlignment: TextInput.AlignVCenter
+                    color: Colors.text
+                    selectionColor: Colors.secondaryContainer
                     font.family: Colors.mono
-                    font.pixelSize: 18
-                    HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler {
-                        onTapped: {
-                            root.open = false;
-                            Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle"]);
+                    font.pixelSize: 14
+                    clip: true
+                    focus: true
+                    onTextChanged: { root.query = text; root.selected = root.firstRow(); }
+                    Keys.onPressed: event => {
+                        if (root.page === "input" && (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) root.saveInput();
+                        else if (event.key === Qt.Key_Escape) root.back();
+                        else if (event.key === Qt.Key_Backspace && text === "") root.back();
+                        else if (root.page === "keybinds" && (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)) {
+                            const count = root.shortcutTabs.length;
+                            const step = event.key === Qt.Key_Backtab ? -1 : 1;
+                            root.shortcutIndex = (root.shortcutIndex + step + count) % count;
+                        }
+                        else if (root.page === "keybinds" && (event.key === Qt.Key_Down || event.key === Qt.Key_Up))
+                            rowsView.contentY = Math.max(0, Math.min(rowsView.contentHeight - rowsView.height,
+                                                                      rowsView.contentY + (event.key === Qt.Key_Down ? 76 : -76)));
+                        else if (event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
+                            root.selected = root.nextRow(root.selected, 1);
+                        else if (event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
+                            root.selected = root.nextRow(root.selected, -1);
+                        else if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right) && root.shown[root.selected]?.kind === "slider") {
+                            const row = root.shown[root.selected];
+                            root.setSlider(row, row.num + (event.key === Qt.Key_Right ? 0.1 : -0.1));
+                        }
+                        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                            root.activate(root.shown[root.selected]);
+                        else return;
+                        event.accepted = true;
+                    }
+                }
+            }
+
+            Flickable {
+                id: rowsView
+                width: parent.width
+                height: Math.min(rows.implicitHeight, (root.screen ? root.screen.height : 1080) - 300)
+                contentHeight: rows.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                Connections {
+                    target: root
+                    function onPageChanged() { rowsView.contentY = 0; }
+                    function onShownChanged() {
+                        if (root.page === "keybinds") {
+                            rowsView.cancelFlick();
+                            rowsView.contentY = 0;
                         }
                     }
                 }
+
+            Column {
+                id: rows
+                width: parent.width
+                spacing: 4
+                AiUsageList {
+                    visible: root.page === "aiusage"
+                    width: parent.width
+                    topPadding: 6
+                    bottomPadding: 6
                 }
+                KeybindGrid {
+                    visible: root.page === "keybinds"
+                    width: content.width
+                    shortcuts: root.shownShortcuts
+                }
+                Repeater {
+                    model: root.page === "keybinds" ? [] : root.shown
+                    Rectangle {
+                        id: entry
+                        required property var modelData
+                        required property int index
+                        readonly property bool current: root.selected === index && !modelData.info && !modelData.head
+                        width: content.width
+                        height: modelData.head ? (index === 0 ? 22 : 34) : modelData.picture ? 74 : modelData.info && !modelData.detail ? 34 : modelData.info ? 64 : 48
+                        radius: Colors.r(10)
+                        color: current ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0)
+                        Behavior on color { ColorAnimation { duration: 150 } }
+                        opacity: modelData.disabled ? 0.4 : 1
+
+                        Text {
+                            visible: !!entry.modelData.head
+                            x: 14
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 4
+                            text: (entry.modelData.head || "").toUpperCase()
+                            color: Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                            font.letterSpacing: 1
+                        }
+                        Image {
+                            visible: !!entry.modelData.picture
+                            x: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 96
+                            height: 54
+                            source: entry.modelData.picture || ""
+                            sourceSize: Qt.size(192, 108)
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            clip: true
+                        }
+                        Image {
+                            visible: !!entry.modelData.appIcon
+                            x: 13
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            sourceSize: Qt.size(36, 36)
+                            source: entry.modelData.appIcon || ""
+                            asynchronous: true
+                        }
+                        Text {
+                            visible: !entry.modelData.head && !entry.modelData.picture && !entry.modelData.appIcon
+                            x: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: entry.modelData.icon || (entry.modelData.info ? "" : "\uf105")
+                            color: entry.current ? Colors.primary : Colors.text
+                            font.family: Colors.mono
+                            font.pixelSize: 16
+                        }
+                        Column {
+                            visible: !entry.modelData.head
+                            x: entry.modelData.picture ? 124 : entry.modelData.info && !entry.modelData.icon ? 14 : 44
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 3
+                            Text {
+                                // Room for the value on the right
+                                width: Math.min(implicitWidth, entry.width - parent.x - 100)
+                                elide: Text.ElideRight
+                                text: entry.modelData.label || ""
+                                color: entry.current ? Colors.primary : Colors.text
+                                font.family: Colors.mono
+                                font.pixelSize: 15
+                            }
+                            Text {
+                                visible: !!entry.modelData.detail && !!entry.modelData.info
+                                text: entry.modelData.detail || ""
+                                color: Colors.textDim
+                                font.family: Colors.mono
+                                font.pixelSize: 12
+                            }
+                        }
+                        Text {
+                            visible: !entry.modelData.head
+                            anchors.right: parent.right
+                            anchors.rightMargin: entry.modelData.kind === "slider" ? 204 : 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: entry.modelData.kind === "slider"
+                                ? root.signed(root.dragKey === entry.modelData.key ? root.dragValue : entry.modelData.num)
+                                : entry.modelData.value !== undefined ? entry.modelData.value : "›"
+                            color: entry.current || entry.modelData.value === "On" || entry.modelData.value === "Ready" ? Colors.primary : Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 13
+                        }
+                        MouseArea {
+                            enabled: !entry.modelData.head && !entry.modelData.info
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: entry.modelData.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
+                            onPositionChanged: mouse => {
+                                const p = mapToGlobal(mouse.x, mouse.y);
+                                if (root.pointer.x >= 0 && (p.x !== root.pointer.x || p.y !== root.pointer.y))
+                                    root.selected = entry.index;
+                                root.pointer = p;
+                            }
+                            onClicked: root.activate(entry.modelData)
+                        }
+                        // Drag or click to set; ← → on the keyboard step by 0.1
+                        Item {
+                            id: slider
+                            visible: entry.modelData.kind === "slider"
+                            readonly property var row: entry.modelData
+                            readonly property real at: row.kind === "slider"
+                                ? ((root.dragKey === row.key ? root.dragValue : row.num) - row.min) / (row.max - row.min) : 0
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 180
+                            height: 22
+                            Rectangle {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width
+                                height: 4
+                                color: Colors.outlineVariant
+                                Rectangle {
+                                    width: parent.width * slider.at
+                                    height: parent.height
+                                    color: entry.current ? Colors.primary : Colors.text
+                                }
+                            }
+                            // Mark at the default (0)
+                            Rectangle {
+                                visible: slider.row.min < 0
+                                x: slider.width * (0 - slider.row.min) / (slider.row.max - slider.row.min) - 1
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 2
+                                height: 10
+                                color: Colors.textDim
+                            }
+                            Rectangle {
+                                x: (slider.width - width) * slider.at
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 14
+                                height: 14
+                                color: entry.current ? Colors.primary : Colors.text
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                cursorShape: Qt.PointingHandCursor
+                                function valueAt(x) {
+                                    const r = slider.row;
+                                    const v = r.min + Math.max(0, Math.min(1, (x - 6) / slider.width)) * (r.max - r.min);
+                                    return Math.round(v * 10) / 10;
+                                }
+                                onPressed: mouse => { root.selected = entry.index; root.dragKey = slider.row.key; root.dragValue = valueAt(mouse.x); }
+                                onPositionChanged: mouse => { if (pressed) root.dragValue = valueAt(mouse.x); }
+                                // The dragged value stays shown until the saved settings come back
+                                onReleased: {
+                                    if (root.dragValue === slider.row.num) root.dragKey = "";
+                                    else root.setSlider(slider.row, root.dragValue);
+                                }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    visible: root.shown.length === 0 && root.page !== "aiusage"
+                    text: root.page === "root" ? "Nothing matches"
+                        : root.page === "keybinds" ? "No matching shortcuts" : "No matching settings"
+                    color: Colors.textDim
+                    font.family: Colors.mono
+                    font.pixelSize: 14
+                    height: 48
+                    verticalAlignment: Text.AlignVCenter
+                }
+            }
+            }
+
+            Text {
+                width: parent.width
+                visible: root.error !== ""
+                text: root.error
+                color: "#f87171"
+                font.family: Colors.mono
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+            }
+            Rectangle { width: parent.width; height: 1; color: Qt.alpha(Colors.outlineVariant, 0.6) }
+            Item {
+                width: parent.width
+                height: footer.implicitHeight
+            Text {
+                id: footer
+                width: parent.width - 30
+                elide: Text.ElideRight
+                readonly property var sel: root.shown[root.selected]
+                text: backend.running ? "Loading…"
+                    : sel && sel.detail && !sel.info ? sel.detail
+                    : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
+                    : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
+                    : root.page === "keybinds" ? "Tab switch · ↑ ↓ scroll · Esc back"
+                        + (root.shortcutTab === "Neovim" && width > 390 ? (root.personalKeys.length ? " · Personal + defaults" : " · Yunagi defaults") : "")
+                    : root.page === "ai" || root.page === "aiapps" ? "Enter opens a terminal for it   ·   Esc back"
+                    : root.page === "aiusage" ? "Updates every 5 minutes   ·   Esc back"
+                    : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
+                    : "↑ ↓ navigate   ·   Enter select   ·   Esc back"
+                color: Colors.textDim
+                font.family: Colors.mono
+                font.pixelSize: 12
+            }
+            // Power menu, as in the app launcher
+            Text {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                text: "\uf011"
+                color: powerHover.hovered ? Colors.primary : Colors.textDim
+                font.family: Colors.mono
+                font.pixelSize: 18
+                HoverHandler { id: powerHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler {
+                    onTapped: {
+                        root.open = false;
+                        Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle"]);
+                    }
+                }
+            }
             }
         }
     }

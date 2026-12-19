@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
-import Quickshell.Wayland
 import QtQuick
 
 // Wi-Fi, wired and VPN state, and the network panel.
@@ -230,41 +229,20 @@ else notify-send -a Yunagi "$ssid" "$out"; fi', "sh", ssid, password]);
         }
     }
 
-    PanelWindow {
+    BarPanel {
         id: netPanel
         readonly property bool wired: root.wiredDev && root.wiredDev.connected
         visible: root.open
-        implicitWidth: 380
-        implicitHeight: netHead.implicitHeight + Math.min(420, netList.implicitHeight) + 32 + 12 + more.height + 10
-        color: "transparent"
-        exclusionMode: ExclusionMode.Ignore
-        focusable: true
-        WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-        WlrLayershell.layer: WlrLayer.Overlay
         screen: root.screen
-
-        anchors {
-            top: true
-            right: !root.centered
-        }
-        margins {
-            top: root.centered ? Math.max(Colors.panelTop, ((root.screen ? root.screen.height : 1080) - implicitHeight) / 2) : Colors.panelTop
-            right: 10
-        }
+        onCloseRequested: root.closeRequested()
+        placement: root.centered ? BarPanel.Center : BarPanel.TopRight
+        implicitHeight: netHead.implicitHeight + Math.min(420, netList.implicitHeight) + 32 + 12 + more.height + 10
 
         Binding {
             target: root.wifiDev
             property: "scannerEnabled"
             value: root.open
             when: root.wifiDev !== null
-        }
-
-        PanelBackground {}
-
-        // Esc closes it, as a click beside it does
-        Item {
-            focus: true
-            Keys.onEscapePressed: root.closeRequested()
         }
 
         Column {
