@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Dictation with Voxtype (MIT, Whisper on this machine; no audio leaves it)
 #
-#   yunagi-dictation install      as root: Voxtype's release binary in /usr/local/bin
+#   yunagi-dictation install [--kde]  as root: Voxtype's release binary in /usr/local/bin;
+#                                 --kde also eitype, which pastes in KWin (built with cargo)
 #   yunagi-dictation press        Alt+Space pressed: starts, or stops when pressing to toggle;
 #                                 the first time downloads the model
 #   yunagi-dictation release      Alt+Space released: stops when holding to talk
@@ -11,12 +12,13 @@
 #   yunagi-dictation lang [sv|en] prints or sets the language; Swedish uses KB-Whisper
 #
 # The setting is ~/.config/voxtype/config.toml; models in ~/.local/share/voxtype/models;
-# the mode in ~/.local/state/yunagi/dictation-mode. In KDE the text only goes to the
-# clipboard: wtype cannot paste in KWin.
+# the mode in ~/.local/state/yunagi/dictation-mode. The text is pasted: wtype in Hyprland,
+# eitype in KDE (KDE's portal for input); without them it is only in the clipboard.
 set -euo pipefail
 
 version=1.3.2
 sha256=af83626d73f98b3e23933954d0076a27e3949559f3d7e0267300f9bc2b8f883c
+eitype_version=0.2.2
 config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 models="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
 modefile="${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/dictation-mode"
@@ -51,9 +53,7 @@ wait_for() {
 start() {
     command -v voxtype >/dev/null || return 0
     [ -f "$models/$(model_file "$(lang)")" ] || return 0
-    local out=()
-    [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] && out=(--clipboard)
-    running || setsid -f voxtype -q "${out[@]}" >/dev/null 2>&1
+    running || setsid -f voxtype -q >/dev/null 2>&1
 }
 
 # The model, about 550 MB, downloaded the first time it is needed
@@ -76,11 +76,19 @@ fetch() {
 
 case ${1:-} in
     install)
-        tmp=$(mktemp)
-        trap 'rm -f "$tmp"' EXIT
+        tmp=$(mktemp) build=$(mktemp -d)
+        trap 'rm -rf "$tmp" "$build"' EXIT
         curl -fsSL -o "$tmp" "https://github.com/peteonrails/voxtype/releases/download/v$version/voxtype-$version-linux-x86_64-vulkan"
         echo "$sha256  $tmp" | sha256sum -c --quiet
         install -Dm755 "$tmp" /usr/local/bin/voxtype
+        # KDE: eitype from crates.io, as Rust needs it; Rust stays only if it was installed
+        if [ "${2:-}" = --kde ] && [ "$(eitype --version 2>/dev/null)" != "eitype $eitype_version" ]; then
+            had_rust=$(pacman -Q rust 2>/dev/null || true)
+            pacman -S --needed --noconfirm rust
+            CARGO_HOME="$build/cargo" cargo install eitype --version "$eitype_version" --locked --root "$build"
+            install -Dm755 "$build/bin/eitype" /usr/local/bin/eitype
+            [ -n "$had_rust" ] || pacman -Rns --noconfirm rust
+        fi
         ;;
     press|toggle)
         hold=no
@@ -143,5 +151,5 @@ case ${1:-} in
             start
         fi
         ;;
-    *) sed -n '2,16s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,17s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

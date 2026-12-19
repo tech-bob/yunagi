@@ -173,10 +173,11 @@ if changed yunagi-pkg; then
     sudo gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 fi
 
-# Voxtype for dictation, when missing or another version
-if [ "$(voxtype --version 2>/dev/null)" != "voxtype $(sed -n 's/^version=//p' bin/yunagi-dictation)" ]; then
+# Voxtype for dictation, and in KDE eitype, when missing or another version
+if [ "$(voxtype --version 2>/dev/null)" != "voxtype $(sed -n 's/^version=//p' bin/yunagi-dictation)" ] ||
+    { [ "$kde" = yes ] && [ "$(eitype --version 2>/dev/null)" != "eitype $(sed -n 's/^eitype_version=//p' bin/yunagi-dictation)" ]; }; then
     say "Dictation (Voxtype)"
-    sudo bash bin/yunagi-dictation install || true
+    sudo bash bin/yunagi-dictation install $([ "$kde" = yes ] && echo --kde) || true
 fi
 
 # Yunagi's pointers
