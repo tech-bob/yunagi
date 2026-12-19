@@ -30,7 +30,7 @@ PanelWindow {
         startWord = { claude: w[0], codex: w[1], grok: w[2] };
     }
     property string signError: ""
-    readonly property string account: status.self ? "" : (status.account || "")
+    readonly property string account: status.account || ""
     readonly property bool ready: account !== "" && !!status.direct
 
     function refresh() {
