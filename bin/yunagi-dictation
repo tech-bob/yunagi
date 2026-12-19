@@ -20,6 +20,7 @@ sha256=af83626d73f98b3e23933954d0076a27e3949559f3d7e0267300f9bc2b8f883c
 config="${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml"
 models="${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models"
 modefile="${XDG_STATE_HOME:-$HOME/.local/state}/yunagi/dictation-mode"
+held="${XDG_RUNTIME_DIR:-/run/user/$UID}/yunagi-dictation-held"
 
 model_file() {
     case $1 in
@@ -37,6 +38,15 @@ lang() { sed -n 's/^language = "\(.*\)"/\1/p' "$config" 2>/dev/null | head -1; }
 running() { pgrep -xu "$USER" voxtype >/dev/null; }
 mode() { [ "$(cat "$modefile" 2>/dev/null)" = hold ] && echo hold || echo toggle; }
 state() { cat "$XDG_RUNTIME_DIR/voxtype/state" 2>/dev/null; }
+
+wait_for() {
+    local i
+    for ((i=0; i<100; i++)); do
+        [ "$(state)" = "$1" ] && return 0
+        sleep 0.05
+    done
+    return 1
+}
 
 start() {
     command -v voxtype >/dev/null || return 0
@@ -73,6 +83,11 @@ case ${1:-} in
         install -Dm755 "$tmp" /usr/local/bin/voxtype
         ;;
     press|toggle)
+        hold=no
+        if [ "$1" = press ] && [ "$(mode)" = hold ]; then
+            hold=yes
+            echo "$$" >"$held"
+        fi
         if ! command -v voxtype >/dev/null; then
             notify-send -a Dictation "Dictation" "Voxtype is not installed: sudo ~/.local/bin/yunagi-dictation install"
             exit 1
@@ -81,16 +96,34 @@ case ${1:-} in
             # After a download the key is long released: Alt+Space again once it says ready
             [ -f "$models/$(model_file "$(lang)")" ] || { fetch; exit; }
             start
-            for _ in $(seq 50); do
-                [ "$(state)" = idle ] && break
-                sleep 0.1
-            done
+            wait_for idle || exit 1
         fi
-        if [ "$1" = press ] && [ "$(mode)" = hold ]; then voxtype record start; else voxtype record toggle; fi
+        if [ "$hold" = yes ]; then
+            # A release during startup cancels this press, even if a new one follows.
+            # Once start is sent, let Voxtype acknowledge it before release sends stop.
+            exec 9>"$held.lock"
+            flock 9
+            [ "$(cat "$held" 2>/dev/null)" = "$$" ] || exit 0
+            voxtype record start
+            wait_for recording || { voxtype record stop; exit 1; }
+        else
+            voxtype record toggle
+        fi
         ;;
     release)
-        [ "$(mode)" = hold ] && [ "$(state)" = recording ] && voxtype record stop
-        exit 0
+        # Hyprland launches both commands asynchronously. On a tap, release can
+        # run first. Give press a moment to register, never wait on a download.
+        if [ ! -f "$held" ] && [ "$(mode)" = hold ]; then
+            for ((i=0; i<25; i++)); do
+                [ ! -f "$held" ] || break
+                sleep 0.01
+            done
+        fi
+        [ -f "$held" ] || exit 0
+        rm -f "$held"
+        exec 9>"$held.lock"
+        flock 9
+        if [ "$(state)" = recording ]; then voxtype record stop; fi
         ;;
     mode)
         if [ -z "${2:-}" ]; then mode; exit; fi
@@ -102,7 +135,7 @@ case ${1:-} in
     lang)
         if [ -z "${2:-}" ]; then lang; exit; fi
         case $2 in sv|en) ;; *) echo "sv or en" >&2; exit 1 ;; esac
-        sed -i -e "s/^language = .*/language = \"$2\"/" \
+        sed --follow-symlinks -i -e "s/^language = .*/language = \"$2\"/" \
                -e "s/^model = .*/model = \"$(model_file "$2")\"/" "$config"
         if running; then
             pkill -xu "$USER" voxtype || true
