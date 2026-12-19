@@ -4,15 +4,16 @@
 # (Breeze with opaque popups, so the app launcher is as dark as the scheme) and the Kuro splash.
 # --once: only the first time (Plasma's autostart after an install with --kde); later logins
 # keep what you have chosen since.
-# Every login: new apps get their icon in Yunagi Pixel, and the AI usage robot is put into
-# panels from before it existed, once.
+# Every login: new apps get their icon in Yunagi Pixel, and the AI usage robot and dictation
+# are put into panels from before they existed, once.
 set -eu
 state=${XDG_STATE_HOME:-$HOME/.local/state}/yunagi
 done=$state/plasma-setup
 ai=$state/plasma-ai-widget
+dictation=$state/plasma-dictation-widget
 # New apps get their icon in Yunagi Pixel
 "$HOME/.local/bin/yunagi-icon-colors" || true
-[ "${1:-}" = --once ] && [ -e "$done" ] && [ -e "$ai" ] && exit 0
+[ "${1:-}" = --once ] && [ -e "$done" ] && [ -e "$ai" ] && [ -e "$dictation" ] && exit 0
 # Plasma's shell is up a moment after the autostart begins
 for _ in $(seq 30); do
     qdbus6 org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
@@ -20,35 +21,50 @@ for _ in $(seq 30); do
 done
 mkdir -p "$state"
 
-# The robot left of the tray in each panel without one, Meta+U on the first screen's
-# (the AI Usage terminal and its Meta+U go)
+# A widget left of the tray in each panel without one, with a shortcut on the first screen's
+add_widget() {
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+        for (const p of panels()) {
+            if (p.widgets('$1').length) continue;
+            const w = p.addWidget('$1');
+            if (p.screen === 0) w.globalShortcut = '$2';
+        }" >/dev/null
+    # Left of the tray: Plasma appends the new widget to the order after the first script,
+    # so a second one moves it
+    sleep 1
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+        for (const p of panels()) {
+            const w = p.widgets('$1')[0], tray = p.widgets('org.kde.plasma.systemtray')[0];
+            if (!w || !tray) continue;
+            p.currentConfigGroup = ['General'];
+            const ids = p.readConfig('AppletOrder', '').split(';').map(Number).filter(i => i && i != w.id);
+            if (ids.indexOf(tray.id) < 0) continue;
+            ids.splice(ids.indexOf(tray.id), 0, w.id);
+            p.writeConfig('AppletOrder', ids.join(';'));
+        }" >/dev/null
+    # The order is read when the shell starts
+    restart=yes
+}
+restart=no
+
+# The robot, Meta+U (the AI Usage terminal and its Meta+U go)
 if [ ! -e "$ai" ] && [ -e "$done" ]; then
     qdbus6 org.kde.kglobalaccel /kglobalaccel org.kde.KGlobalAccel.unregister \
         yunagi-ai-usage.desktop _launch >/dev/null 2>&1 || true
     rm -f "$HOME/.local/share/applications/yunagi-ai-usage.desktop"
-    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        for (const p of panels()) {
-            if (p.widgets("se.techbob.yunagi.aiusage").length) continue;
-            const w = p.addWidget("se.techbob.yunagi.aiusage");
-            if (p.screen === 0) w.globalShortcut = "Meta+U";
-        }' >/dev/null
-    # Left of the tray: Plasma appends the new widget to the order after the first script,
-    # so a second one moves it
-    sleep 1
-    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
-        for (const p of panels()) {
-            const w = p.widgets("se.techbob.yunagi.aiusage")[0], tray = p.widgets("org.kde.plasma.systemtray")[0];
-            if (!w || !tray) continue;
-            p.currentConfigGroup = ["General"];
-            const ids = p.readConfig("AppletOrder", "").split(";").map(Number).filter(i => i && i != w.id);
-            if (ids.indexOf(tray.id) < 0) continue;
-            ids.splice(ids.indexOf(tray.id), 0, w.id);
-            p.writeConfig("AppletOrder", ids.join(";"));
-        }' >/dev/null
-    # The order is read when the shell starts
-    systemctl --user restart plasma-plasmashell.service
+    add_widget se.techbob.yunagi.aiusage Meta+U
 fi
 touch "$ai"
+
+# Dictation, Alt+Space: taken from KRunner, which keeps Alt+F2 and Search
+if [ ! -e "$dictation" ] && [ -e "$done" ]; then
+    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
+        --method org.kde.KGlobalAccel.setForeignShortcutKeys "['org.kde.krunner.desktop', '_launch', '', '']" \
+        "[([150994993, 0, 0, 0],), ([16777362, 0, 0, 0],)]" >/dev/null || true
+    add_widget se.techbob.yunagi.dictation Alt+Space
+fi
+touch "$dictation"
+[ "$restart" = yes ] && systemctl --user restart plasma-plasmashell.service
 [ "${1:-}" = --once ] && [ -e "$done" ] && exit 0
 style=$HOME/.local/share/plasma/desktoptheme/yunagi
 mkdir -p "$style/translucent/dialogs"

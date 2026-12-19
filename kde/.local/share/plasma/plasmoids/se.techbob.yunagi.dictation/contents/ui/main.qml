@@ -1,0 +1,132 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.plasma5support as P5Support
+import org.kde.kirigami as Kirigami
+
+// Dictation (yunagi-dictation) in Plasma's panel: its shortcut, Alt+Space, starts and stops;
+// the microphone is the accent colour while it listens and yellow while it writes; the popup
+// picks the language. The text goes to the clipboard (wtype cannot paste in KWin).
+PlasmoidItem {
+    id: root
+
+    // idle, recording or transcribing, written by Voxtype's daemon
+    property string vstate: ""
+    property string lang: ""
+    readonly property bool listening: vstate === "recording"
+    readonly property bool writing: vstate === "transcribing"
+    readonly property string mono: Kirigami.Theme.fixedWidthFont.family
+
+    readonly property string stateCmd: "sh -c 'cat \"$XDG_RUNTIME_DIR/voxtype/state\" 2>/dev/null; true'"
+    readonly property string langCmd: "sh -c '$HOME/.local/bin/yunagi-dictation lang'"
+
+    function run(args) {
+        exec.connectSource("sh -c '$HOME/.local/bin/yunagi-dictation " + args + "'");
+    }
+    function setLang(l) {
+        lang = l;
+        run("lang " + l);
+    }
+
+    // The shortcut dictates instead of opening the popup
+    activationTogglesExpanded: false
+    Connections {
+        target: Plasmoid
+        function onActivated() {
+            root.run("toggle");
+        }
+    }
+
+    toolTipMainText: "Dictation"
+    toolTipSubText: listening ? "Listening: Alt+Space to stop" : writing ? "Writing…" : "Alt+Space to talk"
+
+    P5Support.DataSource {
+        id: exec
+        engine: "executable"
+        onNewData: (source, data) => {
+            disconnectSource(source);
+            if (source === root.stateCmd) root.vstate = (data.stdout || "").trim();
+            else if (source === root.langCmd) root.lang = (data.stdout || "").trim();
+        }
+    }
+    Timer {
+        interval: 500
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: exec.connectSource(root.stateCmd)
+    }
+    onExpandedChanged: if (expanded) exec.connectSource(langCmd)
+
+    compactRepresentation: MouseArea {
+        Layout.minimumWidth: height
+        onClicked: root.expanded = !root.expanded
+
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: Math.round(Math.min(parent.width, parent.height) * 0.6)
+            height: width
+            source: "audio-input-microphone-symbolic"
+            isMask: true
+            color: root.listening ? Kirigami.Theme.highlightColor
+                 : root.writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+        }
+    }
+
+    fullRepresentation: ColumnLayout {
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 20
+        spacing: Kirigami.Units.largeSpacing
+
+        RowLayout {
+            Text {
+                Layout.fillWidth: true
+                text: "DICTATION"
+                color: Kirigami.Theme.textColor
+                font.family: root.mono
+                font.pixelSize: 15
+                font.weight: Font.Bold
+                font.letterSpacing: 1
+            }
+            Text {
+                text: root.listening ? "LISTENING" : root.writing ? "WRITING" : "ALT+SPACE TO TALK"
+                color: root.listening ? Kirigami.Theme.highlightColor
+                     : root.writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.disabledTextColor
+                font.family: root.mono
+                font.pixelSize: 12
+            }
+        }
+
+        Text {
+            text: "LANGUAGE"
+            color: Kirigami.Theme.disabledTextColor
+            font.family: root.mono
+            font.pixelSize: 12
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            PlasmaComponents.Button {
+                Layout.fillWidth: true
+                text: "Svenska · KB-Whisper"
+                checked: root.lang === "sv"
+                onClicked: root.setLang("sv")
+            }
+            PlasmaComponents.Button {
+                Layout.fillWidth: true
+                text: "English · Whisper turbo"
+                checked: root.lang === "en"
+                onClicked: root.setLang("en")
+            }
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: "Alt+Space starts and stops. The text goes to the clipboard: paste it with Ctrl+V. "
+                + "Speech is turned into text on this computer."
+            color: Kirigami.Theme.disabledTextColor
+            font.family: root.mono
+            font.pixelSize: 12
+            wrapMode: Text.Wrap
+        }
+    }
+}

@@ -110,7 +110,7 @@ Optional flags (useful from the ISO chroot or scripts):
 | `Super+Shift+T` | Text from the screen: drag over it, and it is copied (Utsu, tesseract) |
 | `Super+Shift+S`, `Shift+Print` | Screenshot of a window you click |
 | `Alt+Shift+S` | Screenshot of a region into /home/delat/screenshots, for the AI account |
-| `Alt+Space` | Dictation: press, speak, press again (or hold while speaking, chosen in its panel), and the text is pasted (Voxtype, Whisper on this computer; the arrow left of the tray folds out its panel) |
+| `Alt+Space` | Dictation: press, speak, press again (or hold while speaking, chosen in its panel), and the text is pasted (Voxtype, Whisper on this computer; the arrow left of the tray folds out its panel). In KDE: press to start and stop, the text goes to the clipboard, and the microphone left of the tray picks the language |
 | `Ctrl` twice | Find the pointer |
 
 Open Settings → Keybinds (`Super+K`) and press `Tab` or `Shift+Tab` to switch
