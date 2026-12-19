@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Dictation
+Comment=Starts and stops dictation; the text goes to the clipboard
+Exec=sh -c "~/.local/bin/yunagi-dictation toggle"
+Icon=audio-input-microphone
+Terminal=false
+NoDisplay=true

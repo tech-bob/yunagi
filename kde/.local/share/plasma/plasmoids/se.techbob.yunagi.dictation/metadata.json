@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "se.techbob.yunagi.dictation",
+        "Name": "Dictation",
+        "Description": "Alt+Space to dictate (Voxtype, Whisper on this computer); the language, as in Yunagi's bar",
+        "Icon": "audio-input-microphone",
+        "Authors": [{ "Name": "techBob" }],
+        "License": "MIT",
+        "Version": "1.0",
+        "Category": "Utilities"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

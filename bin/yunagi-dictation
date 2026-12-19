@@ -5,12 +5,14 @@
 #   yunagi-dictation press        Alt+Space pressed: starts, or stops when pressing to toggle;
 #                                 the first time downloads the model
 #   yunagi-dictation release      Alt+Space released: stops when holding to talk
+#   yunagi-dictation toggle       starts or stops, whatever the mode (KDE: no key release)
 #   yunagi-dictation mode [toggle|hold]  prints or sets how Alt+Space works
 #   yunagi-dictation start        starts the daemon when the model is there (at login)
 #   yunagi-dictation lang [sv|en] prints or sets the language; Swedish uses KB-Whisper
 #
 # The setting is ~/.config/voxtype/config.toml; models in ~/.local/share/voxtype/models;
-# the mode in ~/.local/state/yunagi/dictation-mode.
+# the mode in ~/.local/state/yunagi/dictation-mode. In KDE the text only goes to the
+# clipboard: wtype cannot paste in KWin.
 set -euo pipefail
 
 version=1.3.2
@@ -39,7 +41,9 @@ state() { cat "$XDG_RUNTIME_DIR/voxtype/state" 2>/dev/null; }
 start() {
     command -v voxtype >/dev/null || return 0
     [ -f "$models/$(model_file "$(lang)")" ] || return 0
-    running || setsid -f voxtype -q >/dev/null 2>&1
+    local out=()
+    [[ ${XDG_CURRENT_DESKTOP:-} == *KDE* ]] && out=(--clipboard)
+    running || setsid -f voxtype -q "${out[@]}" >/dev/null 2>&1
 }
 
 # The model, about 550 MB, downloaded the first time it is needed
@@ -82,7 +86,7 @@ case ${1:-} in
                 sleep 0.1
             done
         fi
-        if [ "$(mode)" = hold ]; then voxtype record start; else voxtype record toggle; fi
+        if [ "$1" = press ] && [ "$(mode)" = hold ]; then voxtype record start; else voxtype record toggle; fi
         ;;
     release)
         [ "$(mode)" = hold ] && [ "$(state)" = recording ] && voxtype record stop
@@ -106,5 +110,5 @@ case ${1:-} in
             start
         fi
         ;;
-    *) sed -n '2,14s/^# \{0,1\}//p' "$0"; exit 1 ;;
+    *) sed -n '2,16s/^# \{0,1\}//p' "$0"; exit 1 ;;
 esac

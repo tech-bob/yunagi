@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Yunagi dictation
+Comment=Voxtype for Alt+Space, once the speech model is there
+Exec=sh -c "~/.local/bin/yunagi-dictation start"
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2
