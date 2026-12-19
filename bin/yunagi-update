@@ -258,8 +258,6 @@ done
 
 # Folders in the theme's colour
 "$share/bin/yunagi-icon-colors" || true
-[ "$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null)" = "'Papirus-Dark'" ] \
-    && gsettings set org.gnome.desktop.interface icon-theme Yunagi-Papirus-Dark
 
 done_at
 restart_bar
