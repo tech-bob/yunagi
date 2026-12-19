@@ -26,17 +26,19 @@ desktop file at `/usr/share/applications/yunagi-pkg.desktop`.
 | **Installed** | `1`, or `Tab` | Explicitly installed packages (`pacman -Qe`) |
 | **Search** | `2`, `Tab`, or `/` | Search results from `pacman -Ss` (and `paru -Ss --aur` when AUR is on) |
 
-The header shows **AUR on** (magenta) or **AUR off**. Package details for the
-selected row appear in the right panel (`pacman -Qi` / `pacman -Si` /
-`paru -Si --aur`), fetched after the cursor rests briefly.
+The header shows whether searches include the AUR. Each tab remembers its
+selection and scroll position. Click a tab, a package or the search field to
+select it. The mouse wheel moves through the list or scrolls the details under
+the pointer. Package details load after the selection rests briefly.
 
 ## Keys
 
 | Key | Action |
 |---|---|
-| `/` | Switch to Search and start typing a query |
-| `Enter` | Run the search (while typing) |
-| `Esc` | Cancel typing, or quit when not typing |
+| `/` | Start a new search with a blank field |
+| `Enter` | Edit the last query in Search, or run the search while typing |
+| `Ctrl+U` | Clear the field while typing |
+| `Esc` | Discard edits and keep the last results, or quit when not typing |
 | `i` | Install the selected package if it is not installed |
 | `r` | Remove the selected installed package (`pacman -Rns`) |
 | `u` | Update everything: system and AUR (paru when installed, else pacman), then Yunagi (`yunagi-update`) |
@@ -46,13 +48,15 @@ selected row appear in the right panel (`pacman -Qi` / `pacman -Si` /
 | `2` | Search tab |
 | `j` / `↓` | Move down |
 | `k` / `↑` | Move up |
-| `a` | Enable AUR (only shown / active when AUR is off) |
+| `Page Up` / `Page Down` | Move by a page of packages |
+| `Home` / `End` | First or last package |
+| `←` / `→` | Scroll details up or down |
+| `a` | Set up paru, or toggle AUR search when paru is installed |
 | `q` | Quit |
 | `Ctrl+C` | Quit |
 
-Footer hints mirror these: `/` search, `i` install, `r` remove, `u` update all,
-`s` pacman only, `tab` switch, `q` quit, and `a` enable AUR
-when needed.
+The footer shows actions for the current selection or search field.
+Toggling AUR search only affects searches. Update all still uses paru when installed.
 
 ## Install, remove and update behaviour
 
@@ -79,8 +83,8 @@ sudo pacman -S --needed base-devel git &&
   cd "$d" && makepkg -si
 ```
 
-If `paru` is then on `PATH`, the header shows **AUR on** and later searches
-include AUR results. Status text: `AUR enabled` or `AUR not enabled`.
+With `paru` on `PATH`, AUR search defaults to on. Press `a` to change it.
+Packages remembers this choice in `~/.local/state/yunagi/pkg-aur`.
 
 ## Search ranking
 
