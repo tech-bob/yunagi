@@ -116,7 +116,7 @@ if [ "$(git rev-parse HEAD)" = "$before" ]; then
     echo "Yunagi is up to date ($(cat VERSION))."
     exit 0
 fi
-git log --oneline "$before..HEAD"
+git --no-pager log --oneline "$before..HEAD"
 changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
 
 if [ "$user_only" = yes ]; then :
