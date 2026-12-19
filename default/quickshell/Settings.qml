@@ -112,7 +112,7 @@ Scope {
         ["Enter copy mode", "Ctrl + b → ["], ["Paste buffer", "Ctrl + b → ]"],
         ["Choose session", "Ctrl + b → s"], ["Detach from session", "Ctrl + b → d"]
     ].map(pair => ({ label: pair[0], value: pair[1], info: true }))
-    readonly property var shortcutRows: shortcutTab === "Neovim" ? personalKeys.concat(neovimKeys)
+    readonly property var shortcutRows: shortcutTab === "Neovim" ? neovimKeys
         : shortcutTab === "tmux" ? tmuxKeys : keybinds
 
     readonly property string title: ({
@@ -376,17 +376,19 @@ Scope {
             { label: "Config", detail: "Edit configuration files", icon: "\uf121", page: "config" }
         ];
     }
-    readonly property var shownShortcuts: {
+    function filterShortcuts(shortcuts) {
         if (page !== "keybinds") return [];
         const q = query.trim().toLowerCase();
-        if (!q) return shortcutRows;
+        if (!q) return shortcuts;
         const keys = q.replace(/\s/g, "");
-        return shortcutRows.filter(row => row.label.toLowerCase().includes(q)
+        return shortcuts.filter(row => row.label.toLowerCase().includes(q)
             || row.value.toLowerCase().replace(/\s/g, "").includes(keys));
     }
+    readonly property var shownPersonal: shortcutTab === "Neovim" ? filterShortcuts(personalKeys) : []
+    readonly property var shownShortcuts: filterShortcuts(shortcutRows)
     readonly property var shown: {
         if (page === "input") return [];
-        if (page === "keybinds") return shownShortcuts;
+        if (page === "keybinds") return shownPersonal.concat(shownShortcuts);
         const q = query.trim().toLowerCase();
         return entries.filter(row => row.head ? !q : row.label.toLowerCase().includes(q)).concat(appMatches);
     }
@@ -884,8 +886,21 @@ Scope {
                     topPadding: 6
                     bottomPadding: 6
                 }
+                SectionHead {
+                    visible: root.shownPersonal.length > 0
+                    label: "YOUR KEYBINDS"
+                }
                 KeybindGrid {
-                    visible: root.page === "keybinds"
+                    visible: root.shownPersonal.length > 0
+                    width: content.width
+                    shortcuts: root.shownPersonal
+                }
+                SectionHead {
+                    visible: root.shortcutTab === "Neovim" && root.shownShortcuts.length > 0
+                    label: "YUNAGI DEFAULTS"
+                }
+                KeybindGrid {
+                    visible: root.shownShortcuts.length > 0
                     width: content.width
                     shortcuts: root.shownShortcuts
                 }
@@ -1088,7 +1103,6 @@ Scope {
                     : root.page === "input" ? (root.optionKey === "ai_create" || root.optionKey === "ai_theme" ? "Enter create   ·   Esc back" : "Enter save   ·   Esc back")
                     : ["screen", "lock", "keyboard", "mouse", "git"].includes(root.page) ? "Changes are saved immediately"
                     : root.page === "keybinds" ? "Tab switch · ↑ ↓ scroll · Esc back"
-                        + (root.shortcutTab === "Neovim" && width > 390 ? (root.personalKeys.length ? " · Personal + defaults" : " · Yunagi defaults") : "")
                     : root.page === "ai" || root.page === "aiapps" ? "Enter opens a terminal for it   ·   Esc back"
                     : root.page === "aiusage" ? "Updates every 5 minutes   ·   Esc back"
                     : root.page === "ssh" ? "Enter opens a terminal for it   ·   Esc back"
