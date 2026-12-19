@@ -81,13 +81,17 @@ case ${1:-} in
         curl -fsSL -o "$tmp" "https://github.com/peteonrails/voxtype/releases/download/v$version/voxtype-$version-linux-x86_64-vulkan"
         echo "$sha256  $tmp" | sha256sum -c --quiet
         install -Dm755 "$tmp" /usr/local/bin/voxtype
-        # KDE: eitype from crates.io, as Rust needs it; Rust stays only if it was installed
+        # KDE: eitype from crates.io; Rust and pkgconf (which finds libxkbcommon) only for the
+        # build, unless they were installed. Without it dictation in KDE uses the clipboard
         if [ "${2:-}" = --kde ] && [ "$(eitype --version 2>/dev/null)" != "eitype $eitype_version" ]; then
-            had_rust=$(pacman -Q rust 2>/dev/null || true)
-            pacman -S --needed --noconfirm rust
-            CARGO_HOME="$build/cargo" cargo install eitype --version "$eitype_version" --locked --root "$build"
-            install -Dm755 "$build/bin/eitype" /usr/local/bin/eitype
-            [ -n "$had_rust" ] || pacman -Rns --noconfirm rust
+            had=$(pacman -Qq rust pkgconf 2>/dev/null || true)
+            pacman -S --needed --noconfirm rust pkgconf libxkbcommon
+            if CARGO_HOME="$build/cargo" cargo install eitype --version "$eitype_version" --locked --root "$build"; then
+                install -Dm755 "$build/bin/eitype" /usr/local/bin/eitype
+            else
+                echo "eitype not built; dictation in KDE puts the text in the clipboard"
+            fi
+            for p in rust pkgconf; do echo "$had" | grep -qx "$p" || pacman -Rns --noconfirm "$p" || true; done
         fi
         ;;
     press|toggle)
