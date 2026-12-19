@@ -162,7 +162,7 @@ Neovim is LazyVim; these are Yunagi's own keys on top of it and of tmux (`Space`
 |---|---|
 | Apps | The app launcher (`Super+Ctrl+Space`) |
 | Packages | The Packages tool |
-| AI | The AI account (create it, or switch from your own), the shared folders in /home/delat, Grok Bot and Hermes; the agents are in the panel under the robot in the bar |
+| AI | The account the agents run in (the AI account or your own, switch either way), the shared folders in /home/delat, Grok Bot and Hermes; the agents are in the panel under the robot in the bar |
 | Appearance | Theme, background, style (rounded or square), font, icons (soft folders and files, or pixel with the apps too), pointer, menu size, transparency (the bar, panels and menus, windows) |
 | Settings | Screensaver and night light, lock screen, sounds; keyboard, mouse & touchpad, keybinds; git, SSH |
 | System | Audio, display, Bluetooth, network; system information, config files (Hyprland, kitty, fish, Neovim, the firewall …) |
@@ -181,7 +181,10 @@ Menu → AI sets up an AI account without sudo, which shares `/home/delat` with 
 Create account comes first: the user, the group `delat` and Yunagi's config in its
 home. The account can log in on a tty of its own (e.g. Ctrl+Alt+F3) and start its
 desktop with `start-hyprland`; Power → Switch user opens the login screen instead.
-If you used your own account for the agents, Switch to an AI account moves them.
+**Use my own account** makes the agents panel install, sign in and start the agents as
+you, with access to your files; **Switch back** returns to the AI account. Neither removes
+the other account's files or sign-ins, and each account signs in on its own. Codex runs
+without approvals and sandbox only in the AI account.
 The page also lists the shared folders in `/home/delat`, installs Grok Bot and Hermes
 (from the AUR) and the shared terminal (`tmuxdela`, `tmuxdelaw`) through which you let
 an agent into your tmux. A sudo rule lets you run commands as the AI account (not

@@ -344,13 +344,16 @@ Scope {
             if (own) return [
                 { head: "Account" },
                 { label: "The agents run as you (" + account + ")", detail: "They can read your files and use sudo", icon: "\uf071", info: true },
-                { label: "Switch to an AI account", detail: "Its own user without sudo; you keep running the agents from the panel",
-                  icon: aiBusy === "switch" ? "\uf110" : "\uf067", aiCreate: true, aiSwitch: true,
-                  value: aiBusy === "switch" ? "…" : "Recommended", disabled: aiBusy !== "" && aiBusy !== "switch" },
+                aiStatus.previous
+                    ? action("switch", "Switch back to " + aiStatus.previous, "Keep both accounts and their sign-ins", "\uf007", "")
+                    : { label: "Create a separate AI account", detail: "The agents will run as a user without sudo",
+                        icon: aiBusy === "switch" ? "\uf110" : "\uf067", aiCreate: true, aiSwitch: true,
+                        value: aiBusy === "switch" ? "…" : "Recommended", disabled: aiBusy !== "" },
                 { head: "Agents" }, panel, usage, browser
             ].concat(folders, apps);
             // The AI account: what is left to set up, the panel, folders and apps
             const accountRows = [{ label: account, detail: "No sudo · in the group delat", icon: "\uf007", value: "Ready", info: true }]
+                .concat([action("own", "Use my own account", "Agents can access your files. Keep " + account + " for later.", "\uf071", "")])
                 .concat(aiStatus.direct ? [] : [action("direct", "Let the agents panel run the agents", "A sudo rule: you may run commands as " + account, "\uf084", "Set up")])
                 .concat([action("password", aiStatus.password === "ready" ? "Change password" : "Set password", "For logging in and su " + account, "\uf084")])
                 .concat(aiStatus.config === "ready" ? [] : [action("config", "Yunagi config", "Copies Hyprland, fish and kitty config to " + account, "\uf0c5", "Install")])

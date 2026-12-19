@@ -10,16 +10,18 @@
 # For the agents panel in the bar, without a terminal (sudo -n: the admin may run
 # commands as the AI account without a password, /etc/sudoers.d/yunagi-ai):
 #   yunagi-ai agents            JSON: each agent installed and signed in
-#   yunagi-ai install AGENT     installs it in the AI account
+#   yunagi-ai install AGENT     installs it in the chosen account
 #   yunagi-ai login AGENT       its sign-in through yunagi-ai-login (link, code)
-#   yunagi-ai start AGENT       kitty running it as the AI account
+#   yunagi-ai start AGENT       kitty running it as the chosen account
 #
-# Items: account (creates the AI account, the group delat and the account's Yunagi
-# config), own (the agents in your own account instead, no AI account), switch (from
-# your own account to an AI account), direct (the sudo rule for the agents panel), claude, codex, grok (agents in the AI account), usage (the usage timers for
-# the bar), grokbot, hermes (the admin's desktop apps, AUR), password (the AI account's,
-# for su), tmux (shared terminal). The agents, usage and tmux need the account first. The AI account has no sudo; the agents and their
-# logins live in its home. Logged in as the AI account, only its own agents are set up.
+# The chosen account (/etc/yunagi/ai-user) is the one the panel installs, signs in and
+# starts the agents in: the AI account (no sudo; Codex without approvals and sandbox)
+# or your own. Switching keeps the other account, its files and sign-ins; the AI account
+# is remembered in /etc/yunagi/ai-separate. Items: account (creates the AI account, the
+# group delat and its Yunagi config), own (your own account), switch (back to the AI
+# account, or a new one), direct (the sudo rule for the panel), claude, codex, grok,
+# usage (the usage timers for the bar), grokbot, hermes (your desktop apps, AUR),
+# password (the AI account's, for su), tmux (shared terminal).
 set -euo pipefail
 
 conf=/etc/yunagi/ai-user
@@ -30,37 +32,39 @@ usage_file=$shared/ai-usage.json
 declare -A url=([claude]=https://claude.ai/install.sh [codex]=https://chatgpt.com/codex/install.sh [grok]=https://x.ai/cli/install.sh)
 declare -A login=([claude]="claude auth login" [codex]="codex login" [grok]="grok login --oauth")
 declare -A bin=([claude]=.local/bin/claude [codex]=.local/bin/codex [grok]=.grok/bin/grok)
-# Started with these: Codex without its approval prompts and sandbox (--yolo); it runs in the
-# AI account, which has no sudo and cannot reach your files
-declare -A flags=([codex]="--dangerously-bypass-approvals-and-sandbox")
 declare -A cred=([claude]=.claude/.credentials.json [codex]=.codex/auth.json [grok]=.grok/auth.json)
 declare -A pkg=([grokbot]=grok-bot-bin [hermes]=hermes-agent-desktop)
 
-# The configured AI account, else a member of delat without sudo, else none
+# Only an explicit selection can run agents. A shared folder is not an account choice.
 account() {
     local a
-    a=$(cat "$conf" 2>/dev/null || true)
-    if [ -n "$a" ] && id "$a" &>/dev/null; then echo "$a"; return; fi
-    for a in $(getent group delat | cut -d: -f4 | tr , ' '); do
-        if [ "$a" != "$USER" ] && ! id -nG "$a" | grep -qwE 'wheel|sudo'; then echo "$a"; return; fi
-    done
+    a=$(cat "$conf" 2>/dev/null) || return 0
+    if [[ $a =~ ^[a-z_][a-z0-9_-]*$ && $a != root ]] && id "$a" &>/dev/null; then echo "$a"; fi
 }
 
-# Logged in as the AI account itself: named in the config, else no sudo and in delat
-is_ai() {
+is_ai() { [ "$(account)" = "$USER" ]; }
+admin() { id -nG "$1" | grep -qwE 'wheel|sudo'; }
+
+# A previous separate account is offered only on explicit switch, never auto-selected.
+previous_account() {
     local a
-    a=$(cat "$conf" 2>/dev/null || true)
-    if [ -n "$a" ]; then [ "$a" = "$USER" ]; return; fi
-    id -nG | grep -qw delat && ! id -nG | grep -qwE 'wheel|sudo'
+    a=$(cat /etc/yunagi/ai-separate 2>/dev/null || cat /etc/yunagi/ai-config 2>/dev/null) || return 0
+    if [[ $a =~ ^[a-z_][a-z0-9_-]*$ && $a != "$USER" && $a != root ]] &&
+        id -nG "$a" 2>/dev/null | grep -qw delat && ! admin "$a"; then echo "$a"; fi
 }
 
 # --- Status ------------------------------------------------------------------
 
 status() {
     local ai self=false own=false k s items=()
-    if is_ai; then ai=$USER self=true; else ai=$(account); fi
-    # Your own account chosen for the agents: an admin, so the apps are shown too
-    $self && id -nG | grep -qwE 'wheel|sudo' && own=true
+    ai=$(account)
+    if [ "$ai" = "$USER" ]; then
+        self=true
+        if admin "$USER"; then
+            own=true
+            items+=("\"previous\":\"$(previous_account)\"")
+        fi
+    fi
     for k in claude codex grok; do
         if $self; then
             [ -s "$HOME/${cred[$k]}" ] && s=ready || s=setup
@@ -78,7 +82,7 @@ status() {
         systemctl is-enabled -q yunagi-ai-usage.timer 2>/dev/null && s=ready || s=install
     fi
     items+=("\"usage\":\"$s\"")
-    if $own; then
+    if ! $self || $own; then
         for k in grokbot hermes; do
             pacman -T "${pkg[$k]}" >/dev/null && s=ready || s=install
             items+=("\"$k\":\"$s\"")
@@ -90,10 +94,6 @@ status() {
         items+=("\"config\":\"$s\"")
         [ -n "$ai" ] && [ "$(cat /etc/yunagi/ai-password 2>/dev/null)" = "$ai" ] && s=ready || s=setup
         items+=("\"password\":\"$s\"")
-        for k in grokbot hermes; do
-            pacman -T "${pkg[$k]}" >/dev/null && s=ready || s=install
-            items+=("\"$k\":\"$s\"")
-        done
         [ -f "$HOME/.config/fish/functions/tmuxdela.fish" ] && [ -d "$shared/terminal" ] && s=ready || s=install
         items+=("\"tmux\":\"$s\"")
     fi
@@ -106,7 +106,7 @@ status() {
     fi
     items+=("\"browser\":\"$s\"")
     # The agents panel works without a terminal when sudo -n reaches the AI account
-    local direct=false
+    local direct=$self
     ! $self && [ -n "$ai" ] && sudo -n -u "$ai" true 2>/dev/null && direct=true
     # The shared folders, for the AI page
     local folders
@@ -136,7 +136,7 @@ account_config() {
     say "Yunagi config for $ai"
     # Your keyboard layout: from the settings menu, else the system's
     local kb
-    kb=$(sed -n 's/^ *kb_layout = "\(.*\)",$/\1/p' "$HOME/.config/hypr/settings.lua" 2>/dev/null)
+    kb=$(sed -n 's/^ *kb_layout = "\(.*\)",$/\1/p' "$HOME/.config/hypr/settings.lua" 2>/dev/null || true)
     [ -n "$kb" ] || kb=$(localectl status | sed -n 's/^ *X11 Layout: //p')
     sudo "$repo/install.sh" --config-only --user "$ai" ${kb:+--keyboard "$kb"}
     echo "$ai" | sudo install -Dm644 /dev/stdin /etc/yunagi/ai-config
@@ -150,13 +150,14 @@ set_password() {
 
 # The AI account, the group delat and /home/delat; a name only matters the first time
 ensure_account() {
+    local created=no
     ai=$(account)
-    if [ -z "$ai" ]; then
+    if [ -z "$ai" ] || [ "$ai" = "$USER" ]; then
         ai=${1:-ai}
         [[ $ai =~ ^[a-z_][a-z0-9_-]{0,31}$ && $ai != root && $ai != "$USER" ]] || { echo "Invalid account name: $ai"; return 1; }
         say "Creating the AI account $ai (no sudo)"
         sudo groupadd -f delat
-        sudo useradd -m -G delat -s /usr/bin/fish "$ai"
+        sudo useradd -m -G delat -s /usr/bin/fish "$ai" || return 1
         created=yes
     fi
     if id -nG "$ai" | grep -qwE 'wheel|sudo'; then echo "$ai has sudo; the AI account must not."; return 1; fi
@@ -167,7 +168,6 @@ ensure_account() {
     fi
     [ -d "$shared" ] || sudo install -d -m 2775 -o root -g delat "$shared"
     sudo -u "$ai" -H sh -c 'mkdir -p ~/Work'
-    [ "$(cat "$conf" 2>/dev/null)" = "$ai" ] || echo "$ai" | sudo install -Dm644 /dev/stdin "$conf"
     # The agents live in ~/.local/bin and ~/.grok/bin
     case $(getent passwd "$ai" | cut -d: -f7) in
         */fish) sudo -u "$ai" -H sh -c 'f=~/.config/fish/conf.d/yunagi-ai.fish; [ -e $f ] || { mkdir -p ${f%/*}; echo "fish_add_path -g ~/.local/bin ~/.grok/bin" >$f; }' ;;
@@ -175,8 +175,8 @@ ensure_account() {
     esac
     shared_acl
     sudo_rule
-    [ "${created:-}" = yes ] && account_config
-    return 0
+    select_account "$ai"
+    if [ "$created" = yes ]; then account_config; set_password; fi
 }
 
 # Files either of you makes in /home/delat stay writable for the other (default ACL)
@@ -198,15 +198,26 @@ sudo_rule() {
     rm -f "$t"
 }
 
-# From your own account to an AI account: the own mode and its usage timer go
-switch_account() {
-    [ "$(cat "$conf" 2>/dev/null)" = "$USER" ] || { echo "Your own account is not the one in use."; return 1; }
-    say "Leaving your own account for the agents"
-    systemctl --user disable --now yunagi-ai-usage.timer 2>/dev/null || true
-    sudo rm -f "$conf"
-    ensure_account "$1"
-    set_password
+# Neither switching direction changes the other user's files or password.
+select_account() {
+    local old ai=$1
+    old=$(account)
+    if [ "$ai" = "$USER" ] && [ -n "$old" ] && [ "$old" != "$USER" ]; then
+        echo "$old" | sudo install -Dm644 /dev/stdin /etc/yunagi/ai-separate
+    fi
+    echo "$ai" | sudo install -Dm644 /dev/stdin "$conf"
     ensure_usage
+}
+
+switch_account() {
+    is_ai && admin "$USER" || { echo "Select your own account first."; return 1; }
+    local previous
+    previous=$(previous_account)
+    if [ -n "$previous" ]; then
+        select_account "$previous"
+    else
+        ensure_account "$1"
+    fi
 }
 
 # Runs a command as the AI account, or as yourself when you are it
@@ -239,11 +250,13 @@ ensure_own_usage() {
     systemctl --user start yunagi-ai-usage.service || true
 }
 
-# The usage timer in the AI account as a system unit run as $ai, plus your own
+# The usage timer in the AI account as a system unit run as $ai (rewritten when another
+# account is chosen), plus your own
 ensure_usage() {
-    if ! is_ai && ! systemctl is-enabled -q yunagi-ai-usage.timer 2>/dev/null; then
+    local unit=/etc/systemd/system/yunagi-ai-usage.service
+    if ! is_ai && { ! systemctl is-enabled -q yunagi-ai-usage.timer 2>/dev/null || ! grep -qx "User=$ai" "$unit"; }; then
         say "Usage timer for $ai"
-        usage_units "User=$ai" | sudo tee /etc/systemd/system/yunagi-ai-usage.service >/dev/null
+        usage_units "User=$ai" | sudo tee "$unit" >/dev/null
         usage_timer | sudo tee /etc/systemd/system/yunagi-ai-usage.timer >/dev/null
         sudo systemctl daemon-reload
         sudo systemctl enable --now yunagi-ai-usage.timer
@@ -340,12 +353,17 @@ browser_mcp() {
 
 do_item() {
     local item=$1 name=${2:-}
+    case $item in
+        direct|config|password|tmux)
+            if is_ai; then echo "Select a separate AI account first."; return 1; fi ;;
+    esac
     ai=$USER
     case $item in
-        account) ensure_account "$name"; set_password; ensure_usage ;;
+        account) ensure_account "$name" ;;
         own)
             say "The agents in your own account ($USER)"
-            echo "$USER" | sudo install -Dm644 /dev/stdin "$conf" ;;
+            admin "$USER" || { echo "Choose the account as an administrator."; return 1; }
+            select_account "$USER" ;;
         switch) switch_account "${name:-yoda}" ;;
         direct) need_account; sudo_rule; shared_acl ;;
         config) need_account; account_config ;;
@@ -379,7 +397,10 @@ if not s["self"] and not s["account"]:
     print("account\tCreate AI account      Safer: a user without sudo")
     print("own\tUse my own account     Risky: agents can read your files")
 else:
+    if s.get("own"):
+        print("switch\tSwitch to " + (s.get("previous") or "a separate AI account"))
     if not s["self"]:
+        print("own\tUse my own account     Agents can read your files")
         row("password", "Password")
         if s.get("config") != "ready": row("config", "Yunagi config")
     for k, l in (("claude", "Claude Code"), ("codex", "Codex"), ("grok", "Grok CLI"), ("usage", "Usage")): row(k, l)
@@ -392,27 +413,33 @@ if not s["self"] or s.get("own"):
         choice=$(cut -f2 <<<"$rows" | gum choose --cursor "  › " --header "") || return 0
         key=$(grep -F "$(printf '\t%s' "$choice")" <<<"$rows" | head -1 | cut -f1)
         name=
-        if [ "$key" = account ]; then
+        if [ "$key" = account ] || { [ "$key" = switch ] && [ -z "$(previous_account)" ]; }; then
             name=$(gum input --header "Name of the AI account" --value ai) || continue
         fi
-        if ( set -e; do_item "$key" $name ); then printf '\n  \e[1;38;2;%sm✓ Done\e[0m' "$accent"
+        if ( set -e; do_item "$key" "$name" ); then printf '\n  \e[1;38;2;%sm✓ Done\e[0m' "$accent"
         else printf '\n  \e[1;38;2;247;118;142m✗ Failed\e[0m'; fi
         printf '  \e[2m· Enter to return\e[0m'
         read -r _
     done
 }
 
-# --- The agents panel: no terminal, sudo -n as the AI account -------------------
+# --- The agents panel ---------------------------------------------------------
 
 panel_account() {
-    ai=$(account)
-    [ -n "$ai" ] && [ "$ai" != "$USER" ] || { echo "No AI account" >&2; exit 1; }
+    need_account
     home=$(getent passwd "$ai" | cut -d: -f6)
+    runner=()
+    flags=()
+    if [ "$ai" != "$USER" ]; then
+        admin "$ai" && { echo "Cannot run as another administrator." >&2; exit 1; }
+        runner=(sudo -n -u "$ai" -H)
+        # Never pass this flag when the agent runs in your own account.
+        flags=([codex]="--dangerously-bypass-approvals-and-sandbox")
+    fi
+    runner+=(env -C "$home" PATH="$home/.local/bin:$home/.grok/bin:/usr/local/bin:/usr/bin")
 }
-# A command as the AI account, in its home, with its agents on PATH
-ai_run() {
-    sudo -n -u "$ai" -H env -C "$home" PATH="$home/.local/bin:$home/.grok/bin:/usr/local/bin:/usr/bin" "$@"
-}
+declare -A flags=()
+ai_run() { "${runner[@]}" "$@"; }
 is_agent() { [[ ${url[${1:-}]+x} ]] || { echo "Unknown agent: ${1:-}" >&2; exit 2; }; }
 
 agents_json() {
@@ -435,8 +462,7 @@ case ${1:-} in
     login)
         is_agent "${2:-}"; panel_account
         # shellcheck disable=SC2086
-        exec "$(dirname "$(readlink -f "$0")")/yunagi-ai-login" sudo -n -u "$ai" -H env -C "$home" \
-            PATH="$home/.local/bin:$home/.grok/bin:/usr/local/bin:/usr/bin" TERM=xterm-256color ${login[$2]} ;;
+        exec "$(dirname "$(readlink -f "$0")")/yunagi-ai-login" "${runner[@]}" env TERM=xterm-256color ${login[$2]} ;;
     usage)
         # Fresh numbers for the bar, as the AI account (its timer does it every 5 minutes)
         panel_account; ai_run /usr/local/bin/yunagi-ai-usage >/dev/null 2>&1 || true ;;
@@ -444,28 +470,19 @@ case ${1:-} in
         is_agent "${2:-}"; panel_account
         # The agents start in ~/Work, not straight in the home folder
         ai_run mkdir -p Work
-        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e sudo -n -u "$ai" -i env -C Work "${bin[$2]##*/}" ${flags[$2]:-} \
+        setsid kitty --class yunagi-agent --title "${2^} · $ai" -e "${runner[@]}" env -C Work "$home/${bin[$2]}" ${flags[$2]:-} \
             >/dev/null 2>&1 < /dev/null & ;;
     # A new theme: the chosen agent in the AI account (or your own, in your own mode)
     # gets the description and the skill's Making a theme
     theme)
         [[ ${3:-} == nordic || ${3:-} == neon ]] && [ -n "${4:-}" ] || { echo "usage: yunagi-ai theme claude|codex|grok nordic|neon DESCRIPTION" >&2; exit 2; }
         is_agent "$2"; agent=$2
-        ai=$(account)
-        # Your own account only when it was chosen for the agents
-        if is_ai; then
-            ai=$USER; home=$HOME; run=(env -C "$HOME/Work")
-        elif [ -n "$ai" ]; then
-            home=$(getent passwd "$ai" | cut -d: -f6); run=(sudo -n -u "$ai" -i env -C Work)
-        else
-            notify-send -a Yunagi "New theme" "Create an AI account in the AI menu first."; exit 1
-        fi
-        as() { if [ "$ai" = "$USER" ]; then "$@"; else ai_run "$@"; fi; }
-        as test -x "$home/${bin[$agent]}" && as test -s "$home/${cred[$agent]}" ||
+        panel_account
+        ai_run test -x "$home/${bin[$agent]}" && ai_run test -s "$home/${cred[$agent]}" ||
             { notify-send -a Yunagi "New theme" "Install and sign in to ${agent^} in the AI menu first."; exit 1; }
-        as mkdir -p "$home/Work"
+        ai_run mkdir -p Work
         prompt="Make a new Yunagi desktop theme in the ${3^} style: $4. Follow the yunagi skill, section Making a theme."
-        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${run[@]}" "$home/${bin[$agent]}" ${flags[$agent]:-} "$prompt" \
+        setsid kitty --class yunagi-agent --title "New theme · $ai" -e "${runner[@]}" env -C Work "$home/${bin[$agent]}" ${flags[$agent]:-} "$prompt" \
             >/dev/null 2>&1 < /dev/null & ;;
     status) status ;;
     menu) menu ;;
