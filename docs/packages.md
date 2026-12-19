@@ -31,14 +31,19 @@ selection and scroll position. Click a tab, a package or the search field to
 select it. The mouse wheel moves through the list or scrolls the details under
 the pointer. Package details load after the selection rests briefly.
 
+Search updates automatically after a 250 ms pause in typing. With AUR search
+enabled, partial queries also go to the AUR. Each source shows results as soon
+as it responds. Press Enter or ↓ to focus the list, or click a result.
+Esc in the search field restores the last accepted query.
+
 ## Keys
 
 | Key | Action |
 |---|---|
 | `/` | Start a new search with a blank field |
-| `Enter` | Edit the last query in Search, or run the search while typing |
+| `Enter` | Edit the last query in Search, or accept the query and focus results while typing |
 | `Ctrl+U` | Clear the field while typing |
-| `Esc` | Discard edits and keep the last results, or quit when not typing |
+| `Esc` | Discard edits and restore the last query, or quit when not typing |
 | `i` | Install the selected package if it is not installed |
 | `r` | Remove the selected installed package (`pacman -Rns`) |
 | `u` | Update everything: system and AUR (paru when installed, else pacman), then Yunagi (`yunagi-update`) |
@@ -46,7 +51,7 @@ the pointer. Package details load after the selection rests briefly.
 | `Tab` | Toggle Installed ↔ Search and start typing a new query when entering Search |
 | `1` | Installed tab |
 | `2` | Search tab |
-| `j` / `↓` | Move down |
+| `j` / `↓` | Move down (↓ also focuses results while typing) |
 | `k` / `↑` | Move up |
 | `Page Up` / `Page Down` | Move by a page of packages |
 | `Home` / `End` | First or last package |
