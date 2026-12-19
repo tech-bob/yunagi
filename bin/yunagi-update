@@ -197,10 +197,17 @@ if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
     fi
 fi
 
-# Kaku, Kazu and Utsu (apps/): built when they change
-if changed apps || [ ! -x /usr/local/bin/kaku ]; then
-    say "Apps: Kaku, Kazu, Utsu and Miru"
-    sudo sh apps/build.sh
+# Kaku, Kazu, Utsu and Miru (apps/): the ones that changed or are missing, all of them when
+# what they share changed
+apps=()
+for a in kaku kazu utsu miru; do
+    if changed apps/common apps/CMakeLists.txt apps/build.sh "apps/$a" || [ ! -x "/usr/local/bin/$a" ]; then
+        apps+=("$a")
+    fi
+done
+if [ ${#apps[@]} -gt 0 ]; then
+    say "Apps: ${apps[*]}"
+    sudo sh apps/build.sh "${apps[@]}"
 fi
 # Their own clone from before they were in this repo
 rm -rf "$HOME/.local/share/yunagi-apps"
