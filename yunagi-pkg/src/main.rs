@@ -354,7 +354,7 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
                     app.status.clear();
                 }
                 KeyCode::Esc => app.draft = None,
-                KeyCode::Tab => app.switch(Tab::Installed),
+                KeyCode::Tab | KeyCode::BackTab => app.switch(Tab::Installed),
                 KeyCode::Backspace => { draft.pop(); }
                 KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => draft.clear(),
                 KeyCode::Char(c) => draft.push(c),
@@ -366,8 +366,8 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
             KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
             KeyCode::Char('1') => app.switch(Tab::Installed),
             KeyCode::Char('2') => app.switch(Tab::Search),
-            KeyCode::Tab | KeyCode::BackTab => app.switch(if app.tab == Tab::Installed { Tab::Search } else { Tab::Installed }),
-            KeyCode::Char('/') => {
+            KeyCode::Tab | KeyCode::BackTab if app.tab == Tab::Search => app.switch(Tab::Installed),
+            KeyCode::Tab | KeyCode::BackTab | KeyCode::Char('/') => {
                 app.switch(Tab::Search);
                 app.draft = Some(String::new());
             }

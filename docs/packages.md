@@ -43,7 +43,7 @@ the pointer. Package details load after the selection rests briefly.
 | `r` | Remove the selected installed package (`pacman -Rns`) |
 | `u` | Update everything: system and AUR (paru when installed, else pacman), then Yunagi (`yunagi-update`) |
 | `s` | Update the system with pacman only |
-| `Tab` | Toggle Installed ↔ Search |
+| `Tab` | Toggle Installed ↔ Search and start typing a new query when entering Search |
 | `1` | Installed tab |
 | `2` | Search tab |
 | `j` / `↓` | Move down |
