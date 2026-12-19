@@ -60,6 +60,12 @@ Your own config is left alone: a file you already have is never replaced. The AI
 account's copy and config are updated in the same run. The first run on an install from the ISO turns
 `~/.local/share/yunagi` into a git clone and runs `install.sh` once.
 
+Yunagi sets firewall and account lockout defaults on first installation only.
+Updates, including the first update after an ISO install, leave the firewall service
+and both files alone. To review new defaults, compare `/etc/nftables.conf` and
+`/etc/security/faillock.conf` with `default/nftables.conf` and `default/faillock.conf`
+in `~/.local/share/yunagi`. Apply the changes you want manually.
+
 Older installs without `yunagi-update`:
 
 ```

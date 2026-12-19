@@ -64,22 +64,13 @@ case $session in hyprland|plasma) ;; *) echo "unknown session: $session" >&2; ex
 pkgs() { grep -hv -e '^#' -e '^$' "$@" | as_root pacman -S --needed --noconfirm -; }
 svc_enable() { if [ "$chroot" = yes ]; then systemctl enable "$@"; else sudo systemctl enable --now "$@"; fi; }
 
-# The firewall: nftables, incoming dropped except replies,
-# loopback and ping; outgoing open. An existing ruleset of your own is kept.
-firewall() {
-    # Replaced only when missing, Arch's untouched file or an untouched Yunagi version;
-    # rules you added stay
-    local f=/etc/nftables.conf c
-    if [ ! -f $f ] || ! pacman -Qkk nftables 2>&1 | grep -q " $f "; then
-        as_root install -Dm644 default/nftables.conf $f
-        return
+# Yunagi's copy of a package's config file, where it is missing or the package's own is unchanged
+install_default() {
+    local package=$1 file=$2
+    [ ! -L "$file" ] || return 0
+    if [ ! -e "$file" ] || LC_ALL=C pacman -Qii "$package" | grep -F " $file [unmodified]" >/dev/null; then
+        as_root install -Dm644 "default/${file##*/}" "$file"
     fi
-    for c in $(git log --format=%H -- default/nftables.conf 2>/dev/null); do
-        if git show "$c:default/nftables.conf" | cmp -s - $f; then
-            as_root install -Dm644 default/nftables.conf $f
-            return
-        fi
-    done
 }
 
 if [ "$config_only" = no ]; then
@@ -100,12 +91,16 @@ pkgs "${lists[@]}"
 # Boot: Ion for existing Limine installs (Limine menu and Plymouth splash).
 as_root python3 boot/configure.py
 
-firewall
-# Milder lockout after wrong passwords (5 tries, 2 minutes)
-as_root install -Dm644 default/faillock.conf /etc/security/faillock.conf
+# Firewall and lockout only on the first install (/etc/yunagi/desktops is written below);
+# later runs and updates leave them and the firewall service as they are
+if [ ! -e /etc/yunagi/desktops ]; then
+    install_default nftables /etc/nftables.conf
+    install_default pam /etc/security/faillock.conf
+    svc_enable nftables
+fi
 # Chromium without Google's services (Safe Browsing, updates, sync, translate, suggestions)
 as_root install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json
-svc_enable NetworkManager bluetooth power-profiles-daemon nftables
+svc_enable NetworkManager bluetooth power-profiles-daemon
 
 # The SSH agent (gcr-ssh-agent) is off until you turn it on: System → SSH in the menu
 # Packages tool (yunagi-pkg): prebuilt on the ISO, otherwise built from source;
