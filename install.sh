@@ -103,22 +103,35 @@ as_root install -Dm644 default/chromium-policy.json /etc/chromium/policies/manag
 svc_enable NetworkManager bluetooth power-profiles-daemon
 
 # The SSH agent (gcr-ssh-agent) is off until you turn it on: System → SSH in the menu
-# Kaku, Kazu, Utsu, Miru and Packages: prebuilt on the ISO, else the release's bundle
-if [ -d apps/dist ]; then
-    as_root sh apps/install.sh apps/dist/{kaku,kazu,utsu,miru,yunagi-pkg}
-    as_user rm -rf "$repo/apps/dist"
-elif git tag --points-at HEAD 2>/dev/null | grep -Fxq "v$(cat VERSION)" && bash apps/release.sh; then
-    :
+# Packages tool (yunagi-pkg): prebuilt on the ISO, otherwise built from source;
+# Rust stays only if it was already installed
+if [ -x yunagi-pkg/yunagi-pkg ]; then
+    as_root install -Dm755 yunagi-pkg/yunagi-pkg /usr/local/bin/yunagi-pkg
 else
-    # Untagged checkout, or no bundle for the release: built from source
     had_rust=$(pacman -Q rust 2>/dev/null || true)
     as_root pacman -S --needed --noconfirm rust
     build=$(mktemp -d)
-    CARGO_HOME="$build/cargo" cargo build --release --manifest-path yunagi-pkg/Cargo.toml --target-dir "$build/target"
-    as_root sh apps/install.sh "$build/target/release/yunagi-pkg"
-    rm -rf "$build"
+    as_root env CARGO_HOME="$build/cargo" cargo build --release --manifest-path yunagi-pkg/Cargo.toml --target-dir "$build/target"
+    as_root install -Dm755 "$build/target/release/yunagi-pkg" /usr/local/bin/yunagi-pkg
+    as_root rm -rf "$build"
     [ -n "$had_rust" ] || as_root pacman -Rns --noconfirm rust
-    as_root sh apps/build.sh
+fi
+as_root install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
+as_root install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalable/apps/yunagi-pkg.svg
+# Kaku, Kazu and Utsu (apps/)
+appsdir="$repo/apps"
+if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644
+    # Built when the ISO was made: copied in, no compiler needed
+    for a in kaku kazu utsu miru; do
+        as_root install -Dm755 "$appsdir/dist/$a" "/usr/local/bin/$a"
+        as_root install -Dm644 "$appsdir/$a/$a.desktop" "/usr/share/applications/$a.desktop"
+        as_root install -Dm644 "$appsdir/$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"
+    done
+    as_root gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+    # Only for this install: a later version is built from source by yunagi-update
+    as_user rm -rf "$appsdir/dist"
+else
+    as_root sh "$appsdir/build.sh"
 fi
 # AI page and usage (root runs yunagi-ai through pkexec, so it lives where only root writes)
 as_root install -Dm755 -t /usr/local/bin bin/yunagi-ai bin/yunagi-ai-login bin/yunagi-ai-usage

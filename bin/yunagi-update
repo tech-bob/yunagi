@@ -159,13 +159,19 @@ if changed sddm; then
     sudo install -Dm644 sddm/sddm.conf.d/yunagi.conf /etc/sddm.conf.d/yunagi.conf
 fi
 
-# Kaku, Kazu, Utsu, Miru and Packages: the release's prebuilt bundle, the same as the ISO's.
-# Without it the apps stay as they are, and the next update tries again
-apps_pending=${state%/*}/apps-pending
-if changed apps yunagi-pkg sounds/screenshot.oga || [ -e "$apps_pending" ] || [ ! -x /usr/local/bin/kaku ]; then
-    say "Apps: Kaku, Kazu, Utsu, Miru and Packages"
-    if bash apps/release.sh; then rm -f "$apps_pending"
-    else mkdir -p "${apps_pending%/*}"; touch "$apps_pending"; echo "The apps stay as they are; the next update tries again."; fi
+# The packages tool; Rust stays only if it was already installed
+if changed yunagi-pkg; then
+    say "Packages tool"
+    had_rust=$(pacman -Q rust 2>/dev/null || true)
+    sudo pacman -S --needed --noconfirm rust
+    build=$(mktemp -d)
+    CARGO_HOME="$build/cargo" cargo build --release --manifest-path yunagi-pkg/Cargo.toml --target-dir "$build/target"
+    sudo install -Dm755 "$build/target/release/yunagi-pkg" /usr/local/bin/yunagi-pkg
+    rm -rf "$build"
+    [ -n "$had_rust" ] || sudo pacman -Rns --noconfirm rust
+    sudo install -Dm644 yunagi-pkg/yunagi-pkg.desktop /usr/share/applications/yunagi-pkg.desktop
+    sudo install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalable/apps/yunagi-pkg.svg
+    sudo gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
 fi
 
 # Voxtype for dictation, when missing or another version
@@ -191,6 +197,18 @@ if changed cursors || [ ! -d "$HOME/.local/share/icons/Yunagi-Pixel" ]; then
     fi
 fi
 
+# Kaku, Kazu, Utsu and Miru (apps/): the ones that changed or are missing, all of them when
+# what they share changed
+apps=()
+for a in kaku kazu utsu miru; do
+    if changed apps/common apps/CMakeLists.txt apps/build.sh "apps/$a" || [ ! -x "/usr/local/bin/$a" ]; then
+        apps+=("$a")
+    fi
+done
+if [ ${#apps[@]} -gt 0 ]; then
+    say "Apps: ${apps[*]}"
+    sudo sh apps/build.sh "${apps[@]}"
+fi
 # Their own clone from before they were in this repo
 rm -rf "$HOME/.local/share/yunagi-apps"
 

@@ -4,6 +4,7 @@
 set -eu
 cd "$(dirname "$0")"
 apps=${*:-kaku kazu utsu miru}
+
 had=$(pacman -Qq cmake gcc make 2>/dev/null || true)
 pacman -S --needed --noconfirm cmake gcc make qt6-declarative
 case " $apps " in *" utsu "*) pacman -S --needed --noconfirm layer-shell-qt grim wl-clipboard ;; esac
@@ -20,10 +21,15 @@ done
 # shellcheck disable=SC2086
 cmake -S . -B "$build" -DCMAKE_BUILD_TYPE=Release $flags
 cmake --build "$build" -j"$(nproc)"
-set --
-for a in $apps; do set -- "$@" "$build/$a/$a"; done
-sh install.sh "$@"
-for a in $apps; do rm -f "/usr/share/icons/hicolor/scalable/apps/$a.svg"; done
+for a in $apps; do
+    install -Dm755 "$build/$a/$a" "/usr/local/bin/$a"
+    install -Dm644 "$a/$a.desktop" "/usr/share/applications/$a.desktop"
+    # yunagi- first: icon themes such as Papirus have their own "kaku"
+    install -Dm644 "$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"
+    rm -f "/usr/share/icons/hicolor/scalable/apps/$a.svg"
+done
+gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+case " $apps " in *" utsu "*) install -Dm644 utsu/shutter.oga /usr/local/share/utsu/shutter.oga ;; esac
 
 # The names they had inside Yunagi
 rm -f /usr/local/bin/yunagi-edit /usr/local/bin/yunagi-calc \
