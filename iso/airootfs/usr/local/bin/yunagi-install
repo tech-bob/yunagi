@@ -69,7 +69,7 @@ export GUM_CONFIRM_PADDING="0 0 0 $(( pad - 1 ))"
 
 # Draws the logo with its top at row $1; a light sweeps across at column $2 (-99: none).
 # A pixel shows once REVEAL reaches its APPEAR time, and flashes white just after.
-RAINBOW=(1 9 3 2 14 4 5 13) GREEN=0
+RAINBOW=(1 9 3 2 14 4 5 13)
 # Accents for the questions, the rainbow without red (red is for errors)
 ACCENTS=(14 4 5 13 9 3 2) ACC=-1 SHIFT=0 REVEAL=9999 APPEAR=()
 fgc() { (( $1 < 8 )) && REPLY="3$1" || REPLY="9$(( $1 - 8 ))"; }
@@ -79,7 +79,7 @@ draw_logo() {
         (( top + r < 1 )) && continue
         out=$'\e['"$(( top + r ));${LX}H"
         for ((x = 0; x < LW; x++)); do
-            base=${RAINBOW[$(( (x * ${#RAINBOW[@]} / LW + SHIFT) % ${#RAINBOW[@]} ))]}; (( GREEN == 1 || (GREEN == 2 && x - sweep + r < 0) )) && base=2
+            base=${RAINBOW[$(( (x * ${#RAINBOW[@]} / LW + SHIFT) % ${#RAINBOW[@]} ))]}
             d=$(( x - sweep + r )); t=0 b=0
             i=$(( 2 * r * LW + x ))
             if [ "${logo[2 * r]:x:1}" = "#" ] && (( APPEAR[i] <= REVEAL )); then
@@ -145,21 +145,19 @@ English (UK)|uk|gb
 French|fr-latin1|fr
 Spanish|es|es"
 
-kb_name="English (US)" kb_console=us kb_xkb=us
+kb_console=us kb_xkb=us
 
 pick_keyboard() {
     # Esc in the list keeps the current layout
     kb_pick=$( { cut -d'|' -f1 <<<"$keyboards"; echo "Other…"; } | gum choose --header "Keyboard") || return 0
     if [ "$kb_pick" = "Other…" ]; then
         kb_console=$(localectl list-keymaps | gum filter --header "Keyboard" --placeholder "Type to search, e.g. sv-latin1") || return 0
-        kb_name=$kb_console
         # Console keymap to X11 layout: the part before the first - or _, with the usual exceptions
         kb_xkb=${kb_console%%[-_]*}
         case $kb_xkb in sv) kb_xkb=se ;; uk) kb_xkb=gb ;; esac
     else
-        kb_name=$kb_pick
-        kb_console=$(grep "^$kb_name|" <<<"$keyboards" | cut -d'|' -f2)
-        kb_xkb=$(grep "^$kb_name|" <<<"$keyboards" | cut -d'|' -f3)
+        kb_console=$(grep "^$kb_pick|" <<<"$keyboards" | cut -d'|' -f2)
+        kb_xkb=$(grep "^$kb_pick|" <<<"$keyboards" | cut -d'|' -f3)
     fi
     loadkeys "$kb_console"
 }
@@ -400,7 +398,6 @@ while :; do
         efi=$(gum choose --header "EFI partition (existing FAT32 is kept)" <<<"$efis" | awk '{ print $1 }')
         efi_format=yes
         [ "$(lsblk -ndo FSTYPE "$efi")" = vfat ] && efi_format=no
-        home=
     fi
 
     header
@@ -415,7 +412,6 @@ while :; do
     fi
     break
 done
-apps=--apps
 
 # --- Progress (maze) ---------------------------------------------------------
 
@@ -498,7 +494,6 @@ maze() {
         }' "$MAZE"
 }
 
-PCT=0
 progress_start() {
     printf '\e[2J\e[?25l'
     maze_new
@@ -528,7 +523,7 @@ run_step() {
     done
     wait "$pid" || return 1
     echo "== done in $(( SECONDS - t0 ))s" >>"$log"
-    PCT=$hi; maze "$hi"
+    maze "$hi"
 }
 
 # --- Partitions -------------------------------------------------------------
@@ -562,7 +557,6 @@ if [[ $mode != Change* ]]; then
     root=$(part YUNAGI_ROOT)
     [ -n "$efi" ] && [ -n "$root" ] || fail "Could not find the new partitions, see $log"
     efi_format=yes
-    home=
 fi
 
 # Encrypt the root with the user's password if chosen; it is unlocked at boot (Plymouth asks)
@@ -575,14 +569,12 @@ if [ "$encrypt" = yes ]; then
     root=/dev/mapper/root
 fi
 
-mkfs="mkfs.$fs"
 [ "$fs" = ext4 ] && mkfs="mkfs.ext4 -F -L yunagi" || mkfs="mkfs.btrfs -f -L yunagi"
 cmds="$mkfs '$root'"
 [ "$efi_format" = yes ] && cmds="$cmds && mkfs.fat -F32 -n YUNAGI_EFI '$efi'"
-[ -n "$home" ] && [ "${home_format:-no}" = yes ] && cmds="$cmds && mkfs.ext4 -F -L home '$home'"
 run_step 0 4 "$cmds" ||
     fail "Formatting failed, see $log"
-{ echo "root=$root efi=$efi home=$home"; lsblk -f "$disk"; } >>"$log" 2>&1
+{ echo "root=$root efi=$efi"; lsblk -f "$disk"; } >>"$log" 2>&1
 if [ "$fs" = btrfs ]; then
     # Subvolumes: the system in @ (what a snapshot holds), home, logs and the package cache
     # beside it, and the snapshots in their own, so a rollback keeps them all
@@ -592,7 +584,7 @@ if [ "$fs" = btrfs ]; then
         for sv in @ @home @log @pkg @snapshots; do btrfs subvolume create "$mnt/$sv"; done
         umount "$mnt"
         mount -o "$btrfs_opts,subvol=@" "$root" "$mnt"
-        [ -n "$home" ] || mount --mkdir -o "$btrfs_opts,subvol=@home" "$root" "$mnt/home"
+        mount --mkdir -o "$btrfs_opts,subvol=@home" "$root" "$mnt/home"
         mount --mkdir -o "$btrfs_opts,subvol=@log" "$root" "$mnt/var/log"
         mount --mkdir -o "$btrfs_opts,subvol=@pkg" "$root" "$mnt/var/cache/pacman/pkg"
         mount --mkdir -o "$btrfs_opts,subvol=@snapshots" "$root" "$mnt/.snapshots"
@@ -601,9 +593,6 @@ else
     mount "$root" "$mnt" >>"$log" 2>&1 || fail "Could not mount $root, see $log"
 fi
 mount --mkdir -t vfat -o umask=0077 "$efi" "$mnt/boot" >>"$log" 2>&1 || fail "Could not mount $efi, see $log"
-if [ -n "$home" ]; then
-    mount --mkdir "$home" "$mnt/home" >>"$log" 2>&1 || fail "Could not mount $home, see $log"
-fi
 
 # --- Base system ------------------------------------------------------------
 
@@ -707,7 +696,7 @@ run_step 70 72 "arch-chroot '$mnt' pacman -S --noconfirm --needed $boot_pkgs" ||
 mkdir -p "$mnt/home/$user/.local/share"
 cp -r "$src" "$mnt/home/$user/.local/share/yunagi"
 arch-chroot "$mnt" chown -R "$user:$user" "/home/$user/.local"
-run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' $desktop_args $apps --keyboard '$kb_xkb'" ||
+run_step 72 96 "arch-chroot '$mnt' env YUNAGI_DEFER_INITRAMFS=1 bash '/home/$user/.local/share/yunagi/install.sh' --user '$user' $desktop_args --apps --keyboard '$kb_xkb'" ||
     fail "The $desktop_name install failed, see $log"
 # Wifi country from the timezone; without it 5 GHz is passive-scan only
 country=$(awk -v tz="$timezone" '$3 == tz { print $1 }' /usr/share/zoneinfo/zone.tab)
@@ -739,7 +728,6 @@ done_screen() {
     local m="You can now remove the install medium"
     local hint="After first login, open Packages and press u to update everything."
     local b="  Reboot Now  "
-    GREEN=0
     stty -echo
     printf '\e[2J\e[?25l'
     # Draw the logo in pixel by pixel, left to right with scatter, then the text and the button
