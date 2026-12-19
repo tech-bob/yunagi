@@ -2,10 +2,10 @@
 # yunagi-update — updates Yunagi to the latest release (tag v*) on GitHub
 #
 # ~/.local/share/yunagi becomes a git clone the first time (installs from the ISO have
-# no git): the old copy is kept beside it and install.sh runs once, leaving your
-# config alone. After that: git pull, then whatever changed since the last update that
-# finished: new packages, the system files, the packages tool, config files that are
-# new in Yunagi (your own copies are left alone), and a restart of the bar.
+# no git; the old copy is kept beside it), counting changes from the ISO's release.
+# Then: git pull, and whatever changed since the last update that finished: new packages,
+# the system files, the packages tool, config files that are new in Yunagi (your own
+# copies are left alone), and a restart of the bar.
 # The AI account's copy and config are updated as well (--user-only, run as it).
 set -euo pipefail
 
@@ -82,6 +82,7 @@ desktops=$(cat /etc/yunagi/desktops 2>/dev/null || { echo hyprland; pacman -Q pl
 
 if [ ! -d "$share/.git" ]; then
     say "First update: $share becomes a git clone"
+    iso=$(cat "$share/VERSION" 2>/dev/null || true)
     tmp=$(mktemp -d)
     git clone -q "$url" "$tmp/yunagi"
     if [ -e "$share" ]; then
@@ -93,11 +94,11 @@ if [ ! -d "$share/.git" ]; then
     mv "$tmp/yunagi" "$share"
     rmdir "$tmp"
     git -C "$share" checkout -q "$(latest)"
-    if [ "$user_only" = yes ]; then "$share/install.sh" --config-only
-    else "$share/install.sh" $([ "$kde" = yes ] && echo --kde || echo) --no-apps; fi
-    done_at
-    restart_bar
-    exit 0
+    # The install is the ISO's release: the steps below do what changed since its tag
+    # (without the tag, all of them)
+    mkdir -p "${state%/*}"
+    git -C "$share" rev-parse -q --verify "refs/tags/v$iso^{commit}" >"$state" ||
+        git -C "$share" rev-list --max-parents=0 HEAD | tail -1 >"$state"
 fi
 
 cd "$share"

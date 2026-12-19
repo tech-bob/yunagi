@@ -58,7 +58,7 @@ copies you own; files they replace are moved to `~/.yunagi-backup-<date>`.
 packages and the system files, adds config files that are new and restarts the bar.
 Your own config is left alone: a file you already have is never replaced. The AI
 account's copy and config are updated in the same run. The first run on an install from the ISO turns
-`~/.local/share/yunagi` into a git clone and runs `install.sh` once.
+`~/.local/share/yunagi` into a git clone and applies what changed since the ISO's release.
 
 Older installs without `yunagi-update`:
 
