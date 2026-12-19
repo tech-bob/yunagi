@@ -29,9 +29,8 @@ for (let s = 0; s < screenCount; s++) {
     // Meta+U opens it, as the robot in Hyprland (one shortcut: the first screen's)
     const ai = p.addWidget("se.techbob.yunagi.aiusage");
     if (s === 0) ai.globalShortcut = "Meta+U";
-    // Alt+Space dictates (KRunner keeps Alt+F2, kglobalshortcutsrc)
-    const dictation = p.addWidget("se.techbob.yunagi.dictation");
-    if (s === 0) dictation.globalShortcut = "Alt+Space";
+    // Dictation's state and language (Alt+Space is yunagi-dictation.desktop's, kglobalshortcutsrc)
+    p.addWidget("se.techbob.yunagi.dictation");
     // Power and Battery always shown: the mouse's battery (UPower), as in Hyprland's bar
     const tray = p.addWidget("org.kde.plasma.systemtray");
     tray.currentConfigGroup = ["General"];

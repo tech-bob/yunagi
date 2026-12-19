@@ -21,13 +21,13 @@ for _ in $(seq 30); do
 done
 mkdir -p "$state"
 
-# A widget left of the tray in each panel without one, with a shortcut on the first screen's
+# A widget left of the tray in each panel without one, with a shortcut (if any) on the first screen's
 add_widget() {
     qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
         for (const p of panels()) {
             if (p.widgets('$1').length) continue;
             const w = p.addWidget('$1');
-            if (p.screen === 0) w.globalShortcut = '$2';
+            if ('${2:-}' && p.screen === 0) w.globalShortcut = '${2:-}';
         }" >/dev/null
     # Left of the tray: Plasma appends the new widget to the order after the first script,
     # so a second one moves it
@@ -56,12 +56,19 @@ if [ ! -e "$ai" ] && [ -e "$done" ]; then
 fi
 touch "$ai"
 
-# Dictation, Alt+Space: taken from KRunner, which keeps Alt+F2 and Search
+# Dictation: Alt+Space runs yunagi-dictation.desktop, taken from KRunner, which keeps Alt+F2
+# and Search (kglobalaccel runs in KWin, so the keys go over D-Bus: Qt's key codes)
 if [ ! -e "$dictation" ] && [ -e "$done" ]; then
-    gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
-        --method org.kde.KGlobalAccel.setForeignShortcutKeys "['org.kde.krunner.desktop', '_launch', '', '']" \
-        "[([150994993, 0, 0, 0],), ([16777362, 0, 0, 0],)]" >/dev/null || true
-    add_widget se.techbob.yunagi.dictation Alt+Space
+    accel() {
+        m=$1; shift
+        gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel \
+            --method "org.kde.KGlobalAccel.$m" "$@" >/dev/null || true
+    }
+    accel setForeignShortcutKeys "['org.kde.krunner.desktop', '_launch', '', '']" "[([150994993, 0, 0, 0],), ([16777362, 0, 0, 0],)]"
+    action="['yunagi-dictation.desktop', '_launch', 'Dictation', 'Dictation']"
+    accel doRegister "$action"
+    accel setShortcutKeys "$action" "[([134217760, 0, 0, 0],)]" 2
+    add_widget se.techbob.yunagi.dictation
 fi
 touch "$dictation"
 [ "$restart" = yes ] && systemctl --user restart plasma-plasmashell.service

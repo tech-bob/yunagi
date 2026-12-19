@@ -40,6 +40,9 @@ _launch=Meta+Print\tCtrl+Print
 [services][org.kde.krunner.desktop]
 _launch=Alt+F2\tSearch
 
+[services][yunagi-dictation.desktop]
+_launch=Alt+Space
+
 [services][hermes-desktop.desktop]
 _launch=Meta+H
 
