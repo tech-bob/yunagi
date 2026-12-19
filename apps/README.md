@@ -19,6 +19,9 @@ keep Yunagi's dark defaults.
 
 ## Build
 
+The ISO and release updater use `install.sh` in this directory to install the
+prebuilt apps. To build locally from source, run these commands from `apps/`:
+
 ```sh
 sudo sh build.sh              # all four
 sudo sh build.sh kaku kazu    # some

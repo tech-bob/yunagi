@@ -98,11 +98,9 @@ cargo build --release --manifest-path yunagi-pkg/Cargo.toml
 
 Binary: `yunagi-pkg/target/release/yunagi-pkg`.
 
-`install.sh` builds this automatically when no prebuilt
-`yunagi-pkg/yunagi-pkg` binary is present (as on the ISO tree). `iso/build.sh`
-always builds a release binary into the ISO under
-`/usr/share/yunagi/yunagi-pkg/yunagi-pkg` so the installed system does not need
-Rust.
+`iso/build.sh` includes the release binary in `apps/dist/yunagi-pkg` on the ISO
+and in the app archive for GitHub Releases. Release installs and updates use
+that binary. Only a source build needs Rust.
 
 ## Examples
 

@@ -40,10 +40,12 @@ With a sudo user:
 ```
 git clone https://github.com/tech-bob/yunagi
 cd yunagi
+git checkout "v$(cat VERSION)"
 ./install.sh
 ```
 
-It asks whether to add **KDE Plasma** beside Hyprland.
+It asks whether to add **KDE Plasma** beside Hyprland. On a release tag it downloads the
+release's prebuilt apps; elsewhere they are built from source.
 
 Yunagi is kept in `~/.local/share/yunagi`, and the bar and menus (Quickshell), the
 Hyprland defaults and the `yunagi-*` scripts run from there, so an update only
@@ -59,6 +61,8 @@ packages and the system files, adds config files that are new and restarts the b
 Your own config is left alone: a file you already have is never replaced. The AI
 account's copy and config are updated in the same run. The first run on an install from the ISO turns
 `~/.local/share/yunagi` into a git clone and applies what changed since the ISO's release.
+When the apps change, the update downloads the release's prebuilt bundle and checks its
+SHA-256; without it the apps stay as they are and the next update tries again.
 
 Yunagi sets firewall and account lockout defaults on first installation only.
 Updates, including the first update after an ISO install, leave the firewall service
@@ -240,9 +244,8 @@ the TUI binary `yunagi-pkg`; full usage in [`docs/packages.md`](docs/packages.md
 | `a` | Enable the AUR (builds paru) |
 | `q` | Quit |
 
-On a normal `install.sh` run the binary is built from `yunagi-pkg/` (Rust is
-installed only for the build if it was not already present). On the ISO the
-binary is prebuilt, so neither Rust nor the network is needed at install time.
+The ISO and the release bundle have the same prebuilt `yunagi-pkg`; building it from
+source needs Rust.
 
 ## Boot look
 
@@ -301,7 +304,17 @@ On Arch with `archiso` installed (needs root, about 10 GB free):
 iso/build.sh
 ```
 
-The ISO ends up in `iso/out/`. `iso/build.sh --offline` builds
+The ISO ends up in `iso/out/`, with `yunagi-apps-<version>-x86_64.tar.zst` and its
+`.sha256`: the five prebuilt apps the update downloads. Build from the release tag and
+attach all of them to its GitHub release:
+
+```sh
+version=$(cat VERSION)
+gh release upload "v$version" iso/out/yunagi-$version-x86_64.iso* \
+    iso/out/yunagi-apps-$version-x86_64.tar.zst*
+```
+
+`iso/build.sh --offline` builds
 `yunagi-offline-*.iso` with every package on it, for machines without a network
 (several GB, so it is not on Releases).
 
