@@ -213,23 +213,7 @@ if [ "$config_only" = no ] || [ "$EUID" -eq 0 ]; then as_root bash "$repo/shared
 
 # Copy the config into the home directory; existing files that differ are backed up
 backup="$home/.yunagi-backup-$(date +%F-%H%M%S)"
-while IFS= read -r -d '' f; do
-    rel=${f#*/}  # home/… or kde/…
-    [[ $rel == Pictures/wallpapers/* && -L $home/Pictures/wallpapers ]] && continue
-    dst="$home/$rel"
-    if [ -e "$dst" ] && ! cmp -s "$f" "$dst"; then
-        as_user mkdir -p "$backup/$(dirname "$rel")"
-        as_user mv "$dst" "$backup/$rel"
-    fi
-    as_user install -D -m "$(stat -c %a "$f")" "$f" "$dst"
-done < <(find home -type f -print0
-         if [ "$kde" = yes ]; then
-             if [ "$config_only" = yes ]; then
-                 printf '%s\0' kde/.config/plasma-workspace/env/yunagi.sh
-             else
-                 find kde -path kde/panel -prune -o -type f -print0
-             fi
-         fi)
+as_user bash "$share/home-files.sh" "$kde" "$backup" "$config_only"
 [ -d "$backup" ] && echo "Old files moved to $backup"
 
 # Quickshell (bar and menus) runs from Yunagi's copy, so updates reach it
@@ -258,7 +242,7 @@ for d in .claude/skills .codex/skills; do
     as_user ln -sfn "$share/default/agents/skills/yunagi" "$home/$d/yunagi"
 done
 
-# KDE: Yunagi's themes as colour schemes in Settings → Colours
+# KDE: colour schemes, wallpapers and links to the panel widgets
 [ "$kde" = yes ] && [ "$config_only" = no ] && as_user "$share/bin/yunagi-theme" kde --all >/dev/null
 
 # Keyboard layout for Hyprland, in settings.lua where the settings menu changes it

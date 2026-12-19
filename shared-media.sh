@@ -5,8 +5,8 @@
 # /home/delat/screenshots, /home/delat/yunagi/themes (themes made with AI), Yunagi's
 # backgrounds in backgrounds, and for each USER:
 # membership in delat and ~/Pictures/wallpapers as a link to backgrounds. Pictures
-# already in ~/Pictures/wallpapers are moved there; a name that clashes with a
-# different picture keeps the old folder as ~/Pictures/wallpapers.old-DATE.
+# already in ~/Pictures/wallpapers are copied there if missing. The original
+# folder stays private as ~/Pictures/wallpapers.old-DATE, including hidden files.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -27,14 +27,13 @@ for u in "$@"; do
     w=$home/Pictures/wallpapers
     [ -L "$w" ] && continue
     if [ -d "$w" ]; then
-        keep=no
-        for f in "$w"/*; do
-            [ -f "$f" ] || { [ -e "$f" ] && keep=yes; continue; }
+        for f in "$w"/[!.]*; do
+            [ ! -L "$f" ] && [ -f "$f" ] || continue
             dst=$media/backgrounds/${f##*/}
-            if [ ! -e "$dst" ]; then install -m 664 -g delat "$f" "$dst"
-            elif ! cmp -s "$f" "$dst"; then keep=yes; fi
+            [ -e "$dst" ] || [ -L "$dst" ] || install -m 664 -g delat "$f" "$dst"
         done
-        if [ "$keep" = yes ]; then mv "$w" "$w.old-$(date +%F-%H%M%S)"; else rm -rf "$w"; fi
+        # Never recursively delete a user's directory or publish its hidden files.
+        rmdir "$w" 2>/dev/null || mv -T "$w" "$w.old-$(date +%F-%H%M%S)"
     fi
     runuser -u "$u" -- mkdir -p "$home/Pictures"
     runuser -u "$u" -- ln -s "$media/backgrounds" "$w"
