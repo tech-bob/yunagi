@@ -24,18 +24,12 @@ Scope {
     // The one that runs out first, for the bar
     readonly property var next: list.length > 0 ? list.reduce((a, b) => a.at <= b.at ? a : b) : null
 
-    function refresh() {
-        if (!show.running) show.running = true;
-    }
-
     function add(args) {
         Quickshell.execDetached([helper].concat(args));
-        later.restart();
     }
 
     function cancel(id) {
         Quickshell.execDetached([helper, "clear", id]);
-        later.restart();
     }
 
     // 4:05, 1:02:03
@@ -54,38 +48,56 @@ Scope {
     readonly property string barText: next ? hms(next.at - now)
         : stopwatch.running ? hms(stopwatch.elapsed / 1000) : ""
 
-    onOpenChanged: if (open) refresh()
+    // Watch the directory before the first read, even on a fresh install.
+    Process {
+        readonly property string directory: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/reminders"
+        command: ["mkdir", "-p", directory]
+        running: true
+        onExited: {
+            // A trailing slash keeps FileView from also watching the parent state directory.
+            files.path = directory + "/";
+            show.running = true;
+        }
+    }
+
+    FileView {
+        id: files
+        preload: false
+        watchChanges: true
+        onFileChanged: refresh.restart()
+    }
+
+    // Coalesce bursts of changes and keep a change that arrives during a read.
+    Timer {
+        id: refresh
+        interval: 100
+        onTriggered: {
+            if (show.running) restart();
+            else show.running = true;
+        }
+    }
 
     Process {
         id: show
         command: [root.helper, "show"]
-        running: true
         stdout: StdioCollector {
             onStreamFinished: {
+                root.now = Date.now() / 1000;
                 try { root.list = JSON.parse(text); } catch (e) { root.list = []; }
             }
         }
     }
 
-    // After adding or cancelling, once the helper has written its file
-    Timer { id: later; interval: 400; onTriggered: root.refresh() }
-
-    // Seconds tick while something counts down; the list is read again now and then
+    // systemd fires the notification. The helper removes expired files on the next read.
     Timer {
         interval: 1000
         running: root.count > 0 || root.open
         repeat: true
+        triggeredOnStart: true
         onTriggered: {
             root.now = Date.now() / 1000;
-            if (root.next && root.next.at <= root.now + 1)
-                later.restart();
+            if (root.next && root.next.at <= root.now) refresh.restart();
         }
-    }
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: root.refresh()
     }
 
     // The stopwatch: running time is kept as a start and what came before a pause

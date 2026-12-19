@@ -62,8 +62,11 @@ def add(secs, text, kind="reminder"):
                     "notify-send", "-u", "critical", "-a", app, "-i", icon,
                     title, text], check=True)
     DIR.mkdir(parents=True, exist_ok=True)
-    (DIR / f"{rid}.json").write_text(json.dumps(
+    # Publish only complete JSON files to the panel's directory watcher.
+    tmp = DIR / f"{rid}.tmp"
+    tmp.write_text(json.dumps(
         {"id": rid, "kind": kind, "text": text, "at": int(time.time() + secs)}))
+    tmp.replace(DIR / f"{rid}.json")
 
 
 def clear(rid=None):
