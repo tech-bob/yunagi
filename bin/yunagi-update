@@ -217,15 +217,10 @@ fi
 
 fi # system
 
-# Only files you do not have yet; the ones in ~/.config are yours to change
-while IFS= read -r -d '' f; do
-    dst=$HOME/${f#*/}  # home/… or kde/…
-    [[ $f == home/Pictures/wallpapers/* && -L $HOME/Pictures/wallpapers ]] && continue
-    [ -e "$dst" ] || { install -D -m "$(stat -c %a "$f")" "$f" "$dst"; echo "New: ${dst#"$HOME"/}"; }
-done < <(find home -type f -print0
-         [ "$kde" = yes ] && find kde -path kde/panel -prune -o -type f -print0)
+# Only missing files in the user's own directories
+bash "$share/home-files.sh" "$kde"
 
-# KDE: Yunagi's themes as colour schemes (new and changed ones too)
+# KDE: colour schemes, wallpapers and links to the panel widgets
 [ "$kde" = yes ] && "$share/bin/yunagi-theme" kde --all >/dev/null
 # KDE: kitty, the bar, btop and the folders follow the colour scheme chosen in Settings
 [ "$kde" = yes ] && { systemctl --user enable -q --now yunagi-kde-colors.path 2>/dev/null || true; }

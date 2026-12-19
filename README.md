@@ -56,9 +56,14 @@ copies you own; files they replace are moved to `~/.yunagi-backup-<date>`.
 `yunagi-update`, or **Update Yunagi** in the main menu: moves to the latest release
 (tag `v*`) on GitHub, installs new
 packages and the system files, adds config files that are new and restarts the bar.
-Your own config is left alone: a file you already have is never replaced. The AI
-account's copy and config are updated in the same run. The first run on an install from the ISO turns
+When copying defaults, the updater skips existing files and any path containing a
+symlink inside your home. This keeps new defaults out of linked dotfiles directories.
+The AI account's copy and config are updated in the same run. The first run on an install from the ISO turns
 `~/.local/share/yunagi` into a git clone and applies what changed since the ISO's release.
+
+In KDE, the AI usage and dictation widgets link to Yunagi's copy of the code.
+The first update that links them saves the previous widget folders in
+`~/.yunagi-backup-plasmoids-*`. Existing widget links and your panel layout stay in place.
 
 Yunagi sets firewall and account lockout defaults on first installation only.
 Updates, including the first update after an ISO install, leave the firewall service
@@ -280,6 +285,12 @@ tcp dport 53317 accept
 Put the image in `~/Pictures/wallpapers` and choose it under Menu → Appearance →
 Background; with the Yunagi theme the colours follow the picture. The lock screen's
 background is chosen under Menu → Settings → Lock screen.
+
+Yunagi shares this wallpaper folder with the AI account via
+`/home/delat/yunagi/media/backgrounds`. When converting an existing folder,
+Yunagi copies only visible regular files with new names to the shared folder.
+It keeps the original nonempty folder, including hidden files and subfolders,
+in `~/Pictures/wallpapers.old-<date>`.
 
 The login screen shows `/usr/share/sddm/faces/<user>.face.icon`:
 
