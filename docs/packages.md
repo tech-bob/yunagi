@@ -98,8 +98,8 @@ cargo build --release --manifest-path yunagi-pkg/Cargo.toml
 
 Binary: `yunagi-pkg/target/release/yunagi-pkg`.
 
-`iso/build.sh` includes the release binary in `apps/dist/yunagi-pkg` on the ISO
-and in the app archive for GitHub Releases. Release installs and updates use
+`iso/build.sh` includes the release binary in `apps/dist/yunagi-pkg` on the ISO;
+the workflow `.github/workflows/apps.yml` puts the same build in each release's apps bundle. Release installs and updates use
 that binary. Only a source build needs Rust.
 
 ## Examples

@@ -307,17 +307,9 @@ On Arch with `archiso` installed (needs root, about 10 GB free):
 iso/build.sh
 ```
 
-The ISO ends up in `iso/out/`, with `yunagi-apps-<version>-x86_64.tar.zst` and its
-`.sha256`: the five prebuilt apps the update downloads. Build from the release tag and
-attach all of them to its GitHub release:
-
-```sh
-version=$(cat VERSION)
-gh release upload "v$version" iso/out/yunagi-$version-x86_64.iso* \
-    iso/out/yunagi-apps-$version-x86_64.tar.zst*
-```
-
-`iso/build.sh --offline` builds
+The ISO ends up in `iso/out/`. The apps bundle the update downloads
+(`yunagi-apps-<version>-x86_64.tar.zst`) is built by the workflow `.github/workflows/apps.yml`
+when a tag is pushed, and attached to the tag's release. `iso/build.sh --offline` builds
 `yunagi-offline-*.iso` with every package on it, for machines without a network
 (several GB, so it is not on Releases).
 

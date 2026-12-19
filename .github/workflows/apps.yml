@@ -1,0 +1,40 @@
+# The apps bundle yunagi-update downloads (apps/release.sh): Kaku, Kazu, Utsu, Miru and the
+# Packages tool, built on Arch from the tagged commit and attached to the tag's release
+name: Apps bundle
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Build tools
+        run: pacman -Syu --noconfirm --needed git cmake gcc make rust github-cli qt6-declarative layer-shell-qt qt6-imageformats qt6-svg
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          [ "$version" = "$(cat VERSION)" ] || { echo "Tag $GITHUB_REF_NAME, VERSION $(cat VERSION)"; exit 1; }
+          cmake -S apps -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j"$(nproc)"
+          cargo build --release --manifest-path yunagi-pkg/Cargo.toml --target-dir target
+          mkdir dist
+          for a in kaku kazu utsu miru; do install -m755 "build/$a/$a" dist/; done
+          install -m755 target/release/yunagi-pkg dist/
+          archive=yunagi-apps-$version-x86_64.tar.zst
+          tar --zstd -cf "$archive" -C dist kaku kazu utsu miru yunagi-pkg
+          sha256sum "$archive" > "$archive.sha256"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          version=${GITHUB_REF_NAME#v}
+          # A tag without a release gets one, not marked Latest (that stays the one with the ISO)
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+              gh release create "$GITHUB_REF_NAME" --title "Yunagi $version" --latest=false \
+                  --notes "Update with \`yunagi-update\` or **Update Yunagi** in the menu."
+          gh release upload "$GITHUB_REF_NAME" --clobber yunagi-apps-$version-x86_64.tar.zst*

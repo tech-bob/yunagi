@@ -47,12 +47,6 @@ cargo_user=${SUDO_USER:-root}
 sudo -u "$cargo_user" -H cargo build --release --manifest-path "$repo/yunagi-pkg/Cargo.toml" --target-dir "$repo/yunagi-pkg/target"
 install -Dm755 "$repo/yunagi-pkg/target/release/yunagi-pkg" "$apps_dir/dist/yunagi-pkg"
 
-# Publish these files alongside the ISO so updates use the same binaries.
-if [ "$offline" = no ]; then
-    archive="yunagi-apps-$(cat "$apps_dir/../VERSION")-x86_64.tar.zst"
-    tar --zstd -cf "$out/$archive" -C "$apps_dir/dist" kaku kazu utsu miru yunagi-pkg
-    (cd "$out" && sha256sum "$archive" > "$archive.sha256")
-fi
 
 # Offline: a local repository with everything archinstall and install.sh install,
 # dependencies included (an empty package database makes pacman fetch them all)
