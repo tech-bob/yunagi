@@ -116,7 +116,12 @@ if [ "$(git rev-parse HEAD)" = "$before" ]; then
     echo "Yunagi is up to date ($(cat VERSION))."
     exit 0
 fi
-git --no-pager log --oneline "$before..HEAD"
+# What is new, the 15 latest (the AI account's run has the same, so it is not listed again)
+if [ "$user_only" = no ]; then
+    n=$(git rev-list --count "$before..HEAD")
+    git --no-pager log --oneline -15 "$before..HEAD"
+    [ "$n" -le 15 ] || echo "… and $((n - 15)) more: github.com/tech-bob/yunagi/releases"
+fi
 changed() { ! git diff --quiet "$before" HEAD -- "$@"; }
 
 if [ "$user_only" = yes ]; then :
