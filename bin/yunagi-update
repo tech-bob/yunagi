@@ -151,10 +151,6 @@ if changed default/chromium-policy.json; then
     say "Chromium policy"
     sudo install -Dm644 default/chromium-policy.json /etc/chromium/policies/managed/yunagi.json
 fi
-if changed default/faillock.conf; then
-    say "Lockout after wrong passwords"
-    sudo install -Dm644 default/faillock.conf /etc/security/faillock.conf
-fi
 if changed sddm; then
     say "Login screen"
     # Files of your own there (theme.conf.user, a video) stay
