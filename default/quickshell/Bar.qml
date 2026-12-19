@@ -545,7 +545,7 @@ Scope {
                     // Dictation: hidden until the arrow folds it out
                     Text {
                         visible: root.dictShown
-                        text: "󰍬"
+                        text: "󱑽"
                         color: root.activePanel === "dictation" ? Colors.primary : Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 13
