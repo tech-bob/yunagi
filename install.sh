@@ -235,8 +235,13 @@ while IFS= read -r -d '' f; do
     fi
     as_user install -D -m "$(stat -c %a "$f")" "$f" "$dst"
 done < <(find home -type f -print0
-         # KDE's own config: shortcuts, window rule, screensaver, KWallet off (kde/panel is not copied)
-         [ "$kde" = yes ] && [ "$config_only" = no ] && find kde -path kde/panel -prune -o -type f -print0)
+         if [ "$kde" = yes ]; then
+             if [ "$config_only" = yes ]; then
+                 printf '%s\0' kde/.config/plasma-workspace/env/yunagi.sh
+             else
+                 find kde -path kde/panel -prune -o -type f -print0
+             fi
+         fi)
 [ -d "$backup" ] && echo "Old files moved to $backup"
 
 # Quickshell (bar and menus) runs from Yunagi's copy, so updates reach it; copies in
