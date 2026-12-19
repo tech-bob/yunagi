@@ -4,7 +4,7 @@ The apps made for Yunagi, in its repo. Each also runs on its own.
 
 | App | | What |
 |---|---|---|
-| **Kaku** | 書く | Text editor: tabs, Markdown, search and replace, a code mode, crash recovery |
+| **Kaku** | 書く | Text editor: tabs, Markdown with a reading mode, search and replace, a code mode, crash recovery |
 | **Kazu** | 数 | Calculator: keyboard and numpad, percent, copy and paste |
 | **Utsu** | 写す | Screenshots on Hyprland: an area, a window or the screen, straight to the clipboard; arrows, boxes, pen, highlighter, text, numbers, redaction and OCR |
 | **Miru** | 見る | Image viewer: opens a picture with the rest of its folder; zoom, pan, fullscreen |

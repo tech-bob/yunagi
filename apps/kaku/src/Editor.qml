@@ -35,6 +35,36 @@ Item {
 
     // Markdown is styled in .md files and new pages; plain .txt and code are left as they are
     readonly property bool markdown: !code && (doc.path === "" || /\.(md|markdown)$/i.test(doc.path))
+    // Reading mode: the Markdown rendered, without its marks
+    property bool reading: false
+    readonly property bool showReader: reading && markdown
+
+    function render() {
+        doc.showMarkdown(reader.textDocument, area.text, {
+            mono: Theme.mono, text: Theme.text, dim: Theme.textDim, accent: Theme.primary,
+            line: Theme.outlineVariant, codeBackground: Theme.surfaceContainerHigh
+        });
+    }
+    // The other view opens at the same place, in proportion
+    function follow(from, to) {
+        const range = from.contentHeight - from.height;
+        const share = range > 0 ? from.contentY / range : 0;
+        Qt.callLater(() => to.contentY = Math.max(0, share * (to.contentHeight - to.height)));
+    }
+    onShowReaderChanged: {
+        if (showReader) {
+            render();
+            follow(flick, readerFlick);
+            reader.forceActiveFocus();
+        } else {
+            follow(readerFlick, flick);
+            area.forceActiveFocus();
+        }
+    }
+    Connections {
+        target: Theme
+        function onChanged() { if (editor.showReader) editor.render(); }
+    }
 
     SearchHighlighter {
         document: area.textDocument
@@ -84,7 +114,9 @@ Item {
 
     // An empty page waits without a cursor, so "Start writing" shows; typing still lands in it
     function takeFocus() {
-        if (blank && !code)
+        if (showReader)
+            reader.forceActiveFocus();
+        else if (blank && !code)
             editor.forceActiveFocus();
         else
             area.forceActiveFocus();
@@ -146,7 +178,13 @@ Item {
     }
     Connections {
         target: area
-        function onTextChanged() { if (editor.modified) keepTimer.restart(); }
+        function onTextChanged() {
+            if (editor.modified)
+                keepTimer.restart();
+            if (editor.showReader)
+                editor.render();
+        }
+        function onFontChanged() { if (editor.showReader) editor.render(); }
     }
     onModifiedChanged: {
         if (modified) {
@@ -176,7 +214,7 @@ Item {
 
             Item {
                 id: gutter
-                visible: editor.numbers
+                visible: editor.numbers && !editor.showReader
                 Layout.fillHeight: true
                 Layout.preferredWidth: Math.max(3, String(area.lineCount).length + 1) * metrics.averageCharacterWidth + 18
                 clip: true
@@ -217,6 +255,7 @@ Item {
 
             Flickable {
                 id: flick
+                visible: !editor.showReader
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 clip: true
@@ -331,6 +370,64 @@ Item {
                         radius: Theme.square ? 0 : 3
                         color: Theme.outlineVariant
                         opacity: parent.active ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 300 } }
+                    }
+                }
+            }
+
+            // Reading mode: the same column, the text rendered and read-only
+            Flickable {
+                id: readerFlick
+                visible: editor.showReader
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                bottomMargin: 48
+                // The column of text mode
+                readonly property real column: Math.min(65 * metrics.averageCharacterWidth,
+                    Math.max(360, width - 20 * metrics.averageCharacterWidth), Math.max(0, width - 48))
+                readonly property real side: editor.centered ? (width - column) / 2 : 14
+
+                TextArea.flickable: TextArea {
+                    id: reader
+                    readOnly: true
+                    textFormat: TextEdit.RichText
+                    wrapMode: TextEdit.Wrap
+                    selectByMouse: true
+                    leftPadding: readerFlick.side
+                    rightPadding: readerFlick.side
+                    topPadding: area.topPadding
+                    bottomPadding: 22
+                    color: Theme.text
+                    selectionColor: Theme.secondaryContainer
+                    selectedTextColor: Theme.text
+                    font.family: editor.family
+                    font.pointSize: editor.size
+                    background: null
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                    HoverHandler {
+                        cursorShape: reader.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
+                    }
+                }
+
+                ScrollBar.vertical: ScrollBar {
+                    id: rbar
+                    policy: ScrollBar.AsNeeded
+                    minimumSize: 0.33
+                    padding: 0
+                    rightPadding: 2
+                    contentItem: Rectangle {
+                        implicitWidth: 12
+                        radius: Theme.square ? 0 : 3
+                        color: rbar.pressed ? Theme.primary : Theme.outlineVariant
+                        opacity: rbar.active ? 1 : 0
+                        Behavior on opacity { NumberAnimation { duration: 300 } }
+                    }
+                    background: Rectangle {
+                        implicitWidth: 14
+                        color: Theme.surfaceContainer
+                        opacity: rbar.active ? 0.6 : 0
                         Behavior on opacity { NumberAnimation { duration: 300 } }
                     }
                 }
