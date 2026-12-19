@@ -3,7 +3,7 @@
 Yunagi is an Arch Linux desktop built with Hyprland and Quickshell. You can
 install KDE Plasma alongside it and choose your desktop at login.
 
-Version **1.7.14** · [Releases](https://github.com/tech-bob/yunagi/releases) · [Packages guide](docs/packages.md) · [Roadmap](TODO.md)
+Version **1.7.15** · [Releases](https://github.com/tech-bob/yunagi/releases) · [Packages guide](docs/packages.md) · [Roadmap](TODO.md)
 
 ## Installation
 
