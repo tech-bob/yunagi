@@ -6,7 +6,7 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
 
 // Dictation (yunagi-dictation) in Plasma's panel: the microphone is green while it listens,
-// yellow while it writes and grey otherwise; a click opens the popup, which picks the language.
+// yellow while it writes and grey otherwise. The popup and Alt+Space use the same toggle.
 // Alt+Space is yunagi-dictation.desktop's, not the widget's: Plasma opens a widget's popup on
 // its shortcut. The text goes to the clipboard (wtype cannot paste in KWin).
 PlasmoidItem {
@@ -21,8 +21,11 @@ PlasmoidItem {
                                 : writing ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
     readonly property string mono: Kirigami.Theme.fixedWidthFont.family
 
-    readonly property string stateCmd: "sh -c 'cat \"$XDG_RUNTIME_DIR/voxtype/state\" 2>/dev/null; true'"
+    // read instead of cat: one process a refresh, not two
+    readonly property string stateCmd: "sh -c 'read -r s 2>/dev/null < \"$XDG_RUNTIME_DIR/voxtype/state\"; echo \"$s\"'"
     readonly property string langCmd: "sh -c '$HOME/.local/bin/yunagi-dictation lang'"
+    readonly property string toggleCmd: "sh -c '$HOME/.local/bin/yunagi-dictation toggle'"
+    property bool pending: false
 
     function run(args) {
         exec.connectSource("sh -c '$HOME/.local/bin/yunagi-dictation " + args + "'");
@@ -42,16 +45,23 @@ PlasmoidItem {
             disconnectSource(source);
             if (source === root.stateCmd) root.vstate = (data.stdout || "").trim();
             else if (source === root.langCmd) root.lang = (data.stdout || "").trim();
+            else if (source === root.toggleCmd) {
+                root.pending = false;
+                connectSource(root.stateCmd);
+            }
         }
     }
     Timer {
-        interval: 500
+        interval: root.expanded || root.listening || root.writing ? 150 : 500
         running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: exec.connectSource(root.stateCmd)
     }
-    onExpandedChanged: if (expanded) exec.connectSource(langCmd)
+    onExpandedChanged: if (expanded) {
+        exec.connectSource(stateCmd);
+        exec.connectSource(langCmd);
+    }
 
     compactRepresentation: MouseArea {
         Layout.minimumWidth: height
@@ -89,6 +99,16 @@ PlasmoidItem {
             }
         }
 
+        PlasmaComponents.Button {
+            Layout.fillWidth: true
+            text: root.writing ? "Transcribing…" : root.listening ? "Stop dictation" : "Start dictation"
+            enabled: !root.pending && !root.writing
+            onClicked: {
+                root.pending = true;
+                exec.connectSource(root.toggleCmd);
+            }
+        }
+
         Text {
             text: "LANGUAGE"
             color: Kirigami.Theme.disabledTextColor
@@ -97,6 +117,7 @@ PlasmoidItem {
         }
         RowLayout {
             Layout.fillWidth: true
+            enabled: !root.pending && !root.listening && !root.writing
             PlasmaComponents.Button {
                 Layout.fillWidth: true
                 text: "Svenska · KB-Whisper"
