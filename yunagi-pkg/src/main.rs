@@ -1,7 +1,8 @@
 use std::collections::HashMap;
-use std::io::{self, Write};
-use std::process::Command;
-use std::time::Duration;
+use std::io::{self, Read, Write};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
+use std::time::{Duration, Instant};
 
 use ratatui::crossterm::event::{
     self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind, KeyModifiers, MouseButton,
@@ -28,6 +29,48 @@ enum Tab {
     Search,
 }
 
+const PAUSE: Duration = Duration::from_millis(250);
+
+// Drain stdout while the command runs so even large result sets cannot fill the pipe.
+// Replacing a job cancels it and discards its output, including late AUR replies.
+struct Job {
+    child: Child,
+    output: Receiver<String>,
+}
+
+impl Job {
+    fn start(cmd: &str, args: &[&str]) -> Option<Self> {
+        let mut child = Command::new(cmd).args(args)
+            .stdin(Stdio::null()).stderr(Stdio::null()).stdout(Stdio::piped())
+            .spawn().ok()?;
+        let mut stdout = child.stdout.take().unwrap();
+        let (tx, output) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut bytes = Vec::new();
+            let _ = stdout.read_to_end(&mut bytes);
+            let _ = tx.send(String::from_utf8_lossy(&bytes).into_owned());
+        });
+        Some(Self { child, output })
+    }
+
+    fn finished(slot: &mut Option<Self>) -> Option<String> {
+        let text = match slot.as_ref()?.output.try_recv() {
+            Ok(text) => text,
+            Err(TryRecvError::Empty) => return None,
+            Err(TryRecvError::Disconnected) => String::new(),
+        };
+        *slot = None;
+        Some(text)
+    }
+}
+
+impl Drop for Job {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
 struct App {
     tab: Tab,
     installed: Vec<Pkg>,
@@ -38,7 +81,11 @@ struct App {
     other_state: ListState,
     details: String,
     cache: HashMap<String, String>,
-    stale: bool,
+    details_due: Option<Instant>,
+    details_job: Option<Job>,
+    search_due: Option<Instant>,
+    official: Option<Job>,
+    aur_job: Option<Job>,
     status: String,
     aur: bool,
     // Include the AUR in searches; toggled with `a` once paru is installed
@@ -144,7 +191,11 @@ impl App {
             other_state: ListState::default(),
             details: String::new(),
             cache: HashMap::new(),
-            stale: false,
+            details_due: None,
+            details_job: None,
+            search_due: None,
+            official: None,
+            aur_job: None,
             status: String::new(),
             aur: has_paru(),
             aur_search: load_aur_search(),
@@ -155,7 +206,7 @@ impl App {
             scroll: 0,
         };
         app.state.select((!app.installed.is_empty()).then_some(0));
-        app.fetch_details();
+        app.load_details();
         app
     }
 
@@ -170,56 +221,119 @@ impl App {
         self.state.selected().and_then(|i| self.items().get(i).cloned())
     }
 
-    // Marks details as stale; they are fetched once the cursor rests (see run loop).
     fn load_details(&mut self) {
         self.scroll = 0;
-        self.stale = true;
-        self.details = self
-            .selected()
-            .and_then(|p| self.cache.get(&key(&p)).cloned())
+        self.details_job = None;
+        let selected = self.selected();
+        self.details = selected.as_ref()
+            .and_then(|p| self.cache.get(&key(p)).cloned())
             .unwrap_or_default();
+        self.details_due = (selected.is_some() && self.details.is_empty()).then(|| Instant::now() + PAUSE);
     }
 
-    fn fetch_details(&mut self) {
-        self.stale = false;
-        let Some(p) = self.selected() else { return };
-        let k = key(&p);
-        if !self.cache.contains_key(&k) {
-            let text = if p.installed {
-                output("pacman", &["-Qi", &p.name])
-            } else if p.repo == "aur" {
-                output("paru", &["-Si", "--aur", &p.name])
-            } else {
-                output("pacman", &["-Si", &k])
-            };
-            self.cache.insert(k.clone(), text);
+    fn terms(&self) -> &str {
+        self.draft.as_deref().unwrap_or(&self.query).trim()
+    }
+
+    fn searching(&self) -> bool {
+        self.search_due.is_some() || self.official.is_some() || self.aur_job.is_some()
+    }
+
+    fn schedule_search(&mut self, delay: Duration) {
+        self.official = None;
+        self.aur_job = None;
+        self.search_due = (!self.terms().is_empty()).then(|| Instant::now() + delay);
+        self.results.clear();
+        if self.tab == Tab::Search {
+            self.state = ListState::default();
+            self.load_details();
+        } else {
+            self.other_state = ListState::default();
         }
-        self.details = self.cache[&k].clone();
     }
 
-    fn search(&mut self) {
-        self.results = self.find_packages();
+    fn edit(&mut self, draft: String) {
+        let changed = self.terms() != draft.trim();
+        self.draft = Some(draft);
+        if changed { self.schedule_search(PAUSE); }
+    }
+
+    fn accept(&mut self) {
+        if let Some(text) = self.draft.take() {
+            self.query = text.trim().to_owned();
+            if self.search_due.is_some() { self.search_due = Some(Instant::now()); }
+        }
+    }
+
+    fn cancel(&mut self) {
+        if let Some(text) = self.draft.take() {
+            if text.trim() != self.query { self.schedule_search(Duration::ZERO); }
+        }
+    }
+
+    fn merge_results(&mut self, text: &str) {
+        let q = self.terms().split_whitespace().collect::<Vec<_>>().join("-").to_lowercase();
         let state = if self.tab == Tab::Search { &mut self.state } else { &mut self.other_state };
-        state.select((!self.results.is_empty()).then_some(0));
-        if self.tab == Tab::Search { self.load_details(); }
+        // Once focus is in the list, late results must not change the target of install/remove.
+        let previous = state.selected().and_then(|i| self.results.get(i)).map(key);
+        self.results.extend(parse_search(text));
+        self.results.sort_by_cached_key(|p| (rank(&p.name.to_lowercase(), &q), p.repo == "aur"));
+        let keep = previous.as_ref().filter(|_| self.draft.is_none())
+            .and_then(|k| self.results.iter().position(|p| key(p) == *k));
+        state.select(keep.or_else(|| (!self.results.is_empty()).then_some(0)));
+        if self.tab == Tab::Search && previous != self.selected().as_ref().map(key) { self.load_details(); }
     }
 
-    fn find_packages(&self) -> Vec<Pkg> {
-        let terms: Vec<&str> = self.query.split_whitespace().collect();
-        if terms.is_empty() {
-            return Vec::new();
+    // A timer tick only requires a redraw when new data is available.
+    fn tick(&mut self) -> bool {
+        let mut changed = false;
+        let now = Instant::now();
+        if self.search_due.is_some_and(|due| due <= now) {
+            self.search_due = None;
+            let terms: Vec<_> = self.terms().split_whitespace().collect();
+            let official = Job::start("pacman", &[&["-Ss", "--"], &terms[..]].concat());
+            if self.aur && self.aur_search {
+                self.aur_job = Job::start("paru", &[&["-Ss", "--aur", "--"], &terms[..]].concat());
+            }
+            self.official = official;
+            changed = true;
         }
-        let mut res = parse_search(&output("pacman", &[&["-Ss"], &terms[..]].concat()));
-        if self.aur && self.aur_search {
-            res.extend(parse_search(&output("paru", &[&["-Ss", "--aur"], &terms[..]].concat())));
+        for text in [Job::finished(&mut self.official), Job::finished(&mut self.aur_job)].into_iter().flatten() {
+            self.merge_results(&text);
+            changed = true;
         }
-        let q = terms.join("-").to_lowercase();
-        res.sort_by_cached_key(|p| (rank(&p.name.to_lowercase(), &q), p.repo == "aur"));
-        res
+        if self.details_due.is_some_and(|due| due <= now) {
+            self.details_due = None;
+            if let Some(p) = self.selected() {
+                self.details_job = if p.installed {
+                    Job::start("pacman", &["-Qi", &p.name])
+                } else if p.repo == "aur" {
+                    Job::start("paru", &["-Si", "--aur", &p.name])
+                } else {
+                    Job::start("pacman", &["-Si", &key(&p)])
+                };
+            }
+        }
+        if let Some(text) = Job::finished(&mut self.details_job) {
+            if let Some(p) = self.selected() {
+                self.cache.insert(key(&p), text.clone());
+                self.details = text;
+                changed = true;
+            }
+        }
+        changed
+    }
+
+    fn timeout(&self) -> Option<Duration> {
+        if self.official.is_some() || self.aur_job.is_some() || self.details_job.is_some() {
+            Some(Duration::from_millis(35))
+        } else {
+            self.search_due.into_iter().chain(self.details_due).min().map(|due| due.saturating_duration_since(Instant::now()))
+        }
     }
 
     fn switch(&mut self, tab: Tab) {
-        self.draft = None;
+        self.cancel();
         self.status.clear();
         if self.tab != tab {
             self.tab = tab;
@@ -254,7 +368,7 @@ impl App {
         let installed = if self.tab == Tab::Installed { &mut self.state } else { &mut self.other_state };
         let index = installed.selected().unwrap_or(0);
         installed.select(self.installed.len().checked_sub(1).map(|last| index.min(last)));
-        self.search();
+        self.schedule_search(Duration::ZERO);
         if self.tab == Tab::Installed { self.load_details(); }
     }
 }
@@ -298,10 +412,11 @@ fn main() -> io::Result<()> {
 fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
     let mut app = App::new();
     loop {
+        app.tick();
         terminal.draw(|f| draw(f, &mut app))?;
-        if app.stale && !event::poll(Duration::from_millis(250))? {
-            app.fetch_details();
-            continue;
+        while let Some(wait) = app.timeout() {
+            if event::poll(wait)? { break; }
+            if app.tick() { terminal.draw(|f| draw(f, &mut app))?; }
         }
         let key = match event::read()? {
             Event::Key(key) => key,
@@ -314,13 +429,13 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
                             app.switch(Tab::Installed);
                         } else if app.tabs[1].contains(pos) {
                             app.switch(Tab::Search);
-                            if app.query.is_empty() { app.draft = Some(String::new()); }
+                            if app.query.is_empty() { app.edit(String::new()); }
                         } else if app.search_box.contains(pos) {
-                            if app.draft.is_none() { app.draft = Some(app.query.clone()); }
+                            if app.draft.is_none() { app.edit(app.query.clone()); }
                         } else if app.rows.contains(pos) {
                             let index = app.state.offset() + (m.row - app.rows.y) as usize;
                             if index < app.items().len() {
-                                app.draft = None;
+                                app.accept();
                                 app.select(index);
                             }
                         }
@@ -344,21 +459,18 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
         app.status.clear();
         if let Some(draft) = &mut app.draft {
             match key.code {
-                KeyCode::Enter => {
-                    app.query = app.draft.take().unwrap().trim().to_owned();
-                    if !app.query.is_empty() {
-                        app.status = "Searching…".into();
-                        terminal.draw(|f| draw(f, &mut app))?;
-                    }
-                    app.search();
-                    app.status.clear();
-                }
-                KeyCode::Esc => app.draft = None,
+                KeyCode::Enter | KeyCode::Down => app.accept(),
+                KeyCode::Esc => app.cancel(),
                 KeyCode::Tab | KeyCode::BackTab => app.switch(Tab::Installed),
-                KeyCode::Backspace => { draft.pop(); }
-                KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => draft.clear(),
-                KeyCode::Char(c) => draft.push(c),
-                _ => {}
+                _ => {
+                    match key.code {
+                        KeyCode::Backspace => { draft.pop(); }
+                        KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => draft.clear(),
+                        KeyCode::Char(c) => draft.push(c),
+                        _ => continue,
+                    }
+                    app.schedule_search(PAUSE);
+                }
             }
             continue;
         }
@@ -369,9 +481,9 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
             KeyCode::Tab | KeyCode::BackTab if app.tab == Tab::Search => app.switch(Tab::Installed),
             KeyCode::Tab | KeyCode::BackTab | KeyCode::Char('/') => {
                 app.switch(Tab::Search);
-                app.draft = Some(String::new());
+                app.edit(String::new());
             }
-            KeyCode::Enter if app.tab == Tab::Search => app.draft = Some(app.query.clone()),
+            KeyCode::Enter if app.tab == Tab::Search => app.edit(app.query.clone()),
             KeyCode::Down | KeyCode::Char('j') => app.step(1),
             KeyCode::Up | KeyCode::Char('k') => app.step(-1),
             KeyCode::Right => app.scroll = app.scroll.saturating_add(3),
@@ -414,7 +526,7 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
                 app.aur_search = !app.aur_search;
                 save_aur_search(app.aur_search);
                 app.status.clear();
-                app.search();
+                app.schedule_search(Duration::ZERO);
             }
             _ => {}
         }
@@ -535,6 +647,7 @@ fn draw(f: &mut Frame, app: &mut App) {
     let count = app.items().len();
     let position = app.state.selected().map_or(0, |i| i + 1);
     let title = if app.tab == Tab::Installed { "Installed" } else { "Results" };
+    let title = if app.tab == Tab::Search && app.searching() { "Searching…" } else { title };
     let mut block = panel(title);
     let counter = format!(" {position} / {count} ");
     if title.len() + counter.len() + 4 < list.width as usize {
@@ -568,7 +681,9 @@ fn draw(f: &mut Frame, app: &mut App) {
     );
     if count == 0 && app.status.is_empty() {
         let message = if app.tab == Tab::Installed { "No packages" }
-            else if app.query.is_empty() { "Search by name or description" }
+            else if app.terms().is_empty() { "Search by name or description" }
+            else if app.searching() { "" }
+            else if app.draft.is_some() { "No matches" }
             else { "No matches. Press / to try again" };
         f.render_widget(Line::from(message).gray(), app.rows);
     }
@@ -614,7 +729,7 @@ fn draw(f: &mut Frame, app: &mut App) {
     let text = Paragraph::new(lines).wrap(Wrap { trim: true });
     let max_scroll = text.line_count(app.info.width).saturating_sub(app.info.height as usize);
     // Keep an early scroll until the delayed package details arrive.
-    if !app.stale || !app.details.is_empty() {
+    if app.details_due.is_none() && app.details_job.is_none() {
         app.scroll = app.scroll.min(max_scroll as u16);
     }
     if max_scroll > 0 {
@@ -631,7 +746,7 @@ fn draw(f: &mut Frame, app: &mut App) {
     if !app.status.is_empty() {
         spans.push(Span::from(app.status.as_str()).fg(ACCENT).bold());
     } else if app.draft.is_some() {
-        hint("Enter", "search");
+        hint("Enter/↓", "results");
         hint("Esc", "cancel");
         if area.width >= 42 { hint("Ctrl+U", "clear"); }
     } else if area.width < 70 {
