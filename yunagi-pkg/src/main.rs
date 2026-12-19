@@ -34,7 +34,8 @@ struct App {
     results: Vec<Pkg>,
     state: ListState,
     query: String,
-    typing: bool,
+    draft: Option<String>,
+    other_state: ListState,
     details: String,
     cache: HashMap<String, String>,
     stale: bool,
@@ -42,9 +43,12 @@ struct App {
     aur: bool,
     // Include the AUR in searches; toggled with `a` once paru is installed
     aur_search: bool,
-    // Close button, set by draw
-    close: Rect,
-    close_hover: bool,
+    // Mouse targets and page size follow the current terminal layout.
+    tabs: [Rect; 2],
+    search_box: Rect,
+    rows: Rect,
+    info: Rect,
+    scroll: u16,
 }
 
 fn aur_state_file() -> std::path::PathBuf {
@@ -136,17 +140,21 @@ impl App {
             results: Vec::new(),
             state: ListState::default(),
             query: String::new(),
-            typing: false,
+            draft: None,
+            other_state: ListState::default(),
             details: String::new(),
             cache: HashMap::new(),
             stale: false,
             status: String::new(),
             aur: has_paru(),
             aur_search: load_aur_search(),
-            close: Rect::default(),
-            close_hover: false,
+            tabs: [Rect::default(); 2],
+            search_box: Rect::default(),
+            rows: Rect::default(),
+            info: Rect::default(),
+            scroll: 0,
         };
-        app.state.select_first();
+        app.state.select((!app.installed.is_empty()).then_some(0));
         app.fetch_details();
         app
     }
@@ -164,6 +172,7 @@ impl App {
 
     // Marks details as stale; they are fetched once the cursor rests (see run loop).
     fn load_details(&mut self) {
+        self.scroll = 0;
         self.stale = true;
         self.details = self
             .selected()
@@ -189,9 +198,16 @@ impl App {
     }
 
     fn search(&mut self) {
+        self.results = self.find_packages();
+        let state = if self.tab == Tab::Search { &mut self.state } else { &mut self.other_state };
+        state.select((!self.results.is_empty()).then_some(0));
+        if self.tab == Tab::Search { self.load_details(); }
+    }
+
+    fn find_packages(&self) -> Vec<Pkg> {
         let terms: Vec<&str> = self.query.split_whitespace().collect();
         if terms.is_empty() {
-            return;
+            return Vec::new();
         }
         let mut res = parse_search(&output("pacman", &[&["-Ss"], &terms[..]].concat()));
         if self.aur && self.aur_search {
@@ -199,30 +215,47 @@ impl App {
         }
         let q = terms.join("-").to_lowercase();
         res.sort_by_cached_key(|p| (rank(&p.name.to_lowercase(), &q), p.repo == "aur"));
-        self.status = format!("{} results", res.len());
-        self.results = res;
-        self.state.select_first();
-        self.load_details();
+        res
     }
 
     fn switch(&mut self, tab: Tab) {
-        self.tab = tab;
-        self.state.select_first();
-        self.load_details();
+        self.draft = None;
+        self.status.clear();
+        if self.tab != tab {
+            self.tab = tab;
+            std::mem::swap(&mut self.state, &mut self.other_state);
+            self.load_details();
+        }
+    }
+
+    fn select(&mut self, index: usize) {
+        let next = self.items().len().checked_sub(1).map(|last| index.min(last));
+        if self.state.selected() != next {
+            self.state.select(next);
+            self.load_details();
+        }
+    }
+
+    fn step(&mut self, delta: isize) {
+        self.select(self.state.selected().unwrap_or(0).saturating_add_signed(delta));
+    }
+
+    fn page(&mut self, direction: isize) {
+        let height = self.rows.height.max(1) as usize;
+        let delta = direction * height as isize;
+        let last = self.items().len().saturating_sub(height);
+        *self.state.offset_mut() = self.state.offset().saturating_add_signed(delta).min(last);
+        self.step(delta);
     }
 
     fn refresh(&mut self) {
         self.cache.clear();
         self.installed = list_installed();
-        if self.tab == Tab::Search && !self.query.is_empty() {
-            self.search();
-        }
-        // Keep the cursor inside the list after a removal
-        let len = self.items().len();
-        if self.state.selected().is_some_and(|i| i >= len) {
-            self.state.select(len.checked_sub(1));
-        }
-        self.load_details();
+        let installed = if self.tab == Tab::Installed { &mut self.state } else { &mut self.other_state };
+        let index = installed.selected().unwrap_or(0);
+        installed.select(self.installed.len().checked_sub(1).map(|last| index.min(last)));
+        self.search();
+        if self.tab == Tab::Installed { self.load_details(); }
     }
 }
 
@@ -272,12 +305,32 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
         }
         let key = match event::read()? {
             Event::Key(key) => key,
+            Event::Mouse(m) if m.kind == MouseEventKind::Moved => continue,
             Event::Mouse(m) => {
-                let over = app.close.contains(Position::new(m.column, m.row));
-                if over && m.kind == MouseEventKind::Down(MouseButton::Left) {
-                    return Ok(());
+                let pos = Position::new(m.column, m.row);
+                match m.kind {
+                    MouseEventKind::Down(MouseButton::Left) => {
+                        if app.tabs[0].contains(pos) {
+                            app.switch(Tab::Installed);
+                        } else if app.tabs[1].contains(pos) {
+                            app.switch(Tab::Search);
+                            if app.query.is_empty() { app.draft = Some(String::new()); }
+                        } else if app.search_box.contains(pos) {
+                            if app.draft.is_none() { app.draft = Some(app.query.clone()); }
+                        } else if app.rows.contains(pos) {
+                            let index = app.state.offset() + (m.row - app.rows.y) as usize;
+                            if index < app.items().len() {
+                                app.draft = None;
+                                app.select(index);
+                            }
+                        }
+                    }
+                    MouseEventKind::ScrollDown if app.info.contains(pos) => app.scroll = app.scroll.saturating_add(3),
+                    MouseEventKind::ScrollUp if app.info.contains(pos) => app.scroll = app.scroll.saturating_sub(3),
+                    MouseEventKind::ScrollDown if app.rows.contains(pos) => app.step(3),
+                    MouseEventKind::ScrollUp if app.rows.contains(pos) => app.step(-3),
+                    _ => {}
                 }
-                app.close_hover = over;
                 continue;
             }
             _ => continue,
@@ -288,17 +341,23 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
         if key.code == KeyCode::Char('c') && key.modifiers.contains(KeyModifiers::CONTROL) {
             return Ok(());
         }
-        if app.typing {
+        app.status.clear();
+        if let Some(draft) = &mut app.draft {
             match key.code {
                 KeyCode::Enter => {
-                    app.typing = false;
+                    app.query = app.draft.take().unwrap().trim().to_owned();
+                    if !app.query.is_empty() {
+                        app.status = "Searching…".into();
+                        terminal.draw(|f| draw(f, &mut app))?;
+                    }
                     app.search();
+                    app.status.clear();
                 }
-                KeyCode::Esc => app.typing = false,
-                KeyCode::Backspace => {
-                    app.query.pop();
-                }
-                KeyCode::Char(c) => app.query.push(c),
+                KeyCode::Esc => app.draft = None,
+                KeyCode::Tab => app.switch(Tab::Installed),
+                KeyCode::Backspace => { draft.pop(); }
+                KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => draft.clear(),
+                KeyCode::Char(c) => draft.push(c),
                 _ => {}
             }
             continue;
@@ -307,21 +366,20 @@ fn run(terminal: &mut DefaultTerminal) -> io::Result<()> {
             KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
             KeyCode::Char('1') => app.switch(Tab::Installed),
             KeyCode::Char('2') => app.switch(Tab::Search),
-            KeyCode::Tab => app.switch(if app.tab == Tab::Installed { Tab::Search } else { Tab::Installed }),
+            KeyCode::Tab | KeyCode::BackTab => app.switch(if app.tab == Tab::Installed { Tab::Search } else { Tab::Installed }),
             KeyCode::Char('/') => {
                 app.switch(Tab::Search);
-                app.typing = true;
+                app.draft = Some(String::new());
             }
-            KeyCode::Down | KeyCode::Char('j') => {
-                if app.state.selected().is_some_and(|i| i + 1 < app.items().len()) {
-                    app.state.select_next();
-                }
-                app.load_details();
-            }
-            KeyCode::Up | KeyCode::Char('k') => {
-                app.state.select_previous();
-                app.load_details();
-            }
+            KeyCode::Enter if app.tab == Tab::Search => app.draft = Some(app.query.clone()),
+            KeyCode::Down | KeyCode::Char('j') => app.step(1),
+            KeyCode::Up | KeyCode::Char('k') => app.step(-1),
+            KeyCode::Right => app.scroll = app.scroll.saturating_add(3),
+            KeyCode::Left => app.scroll = app.scroll.saturating_sub(3),
+            KeyCode::PageDown => app.page(1),
+            KeyCode::PageUp => app.page(-1),
+            KeyCode::Home => app.select(0),
+            KeyCode::End => app.select(usize::MAX),
             KeyCode::Char('i') => {
                 if let Some(p) = app.selected().filter(|p| !p.installed) {
                     if p.repo == "aur" {
@@ -374,23 +432,18 @@ const BANNER: [&str; 6] = [
     "   ╚═╝    ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚═╝",
 ];
 
-// Yunagi neon gradient (BRAND.md): green -> cyan -> magenta
-const NEON: [(u8, u8, u8); 3] = [(0x4a, 0xde, 0x80), (0x22, 0xd3, 0xee), (0xe8, 0x79, 0xf9)];
-
-fn neon(t: f32) -> Color {
-    let t = t.clamp(0.0, 1.0) * (NEON.len() - 1) as f32;
-    let i = (t as usize).min(NEON.len() - 2);
-    let (a, b, f) = (NEON[i], NEON[i + 1], t - i as f32);
-    let m = |x: u8, y: u8| (x as f32 + (y as f32 - x as f32) * f) as u8;
-    Color::Rgb(m(a.0, b.0), m(a.1, b.1), m(a.2, b.2))
-}
-
-fn neon_line(text: &str) -> Line<'_> {
-    let n = text.chars().count().max(2) - 1;
-    text.chars()
-        .enumerate()
-        .map(|(i, c)| Span::from(c.to_string()).fg(neon(i as f32 / n as f32)))
-        .collect()
+// Match bin/yunagi-logo: HSV rainbow shifted by row, with darker shadows.
+fn rainbow(row: usize, text: &str) -> Line<'_> {
+    let width = text.chars().count() as f64;
+    text.chars().enumerate().map(|(x, ch)| {
+        let hue = (x as f64 / width * 0.85 + row as f64 * 0.01) * 6.0;
+        let value = if ch == '█' || ch.is_ascii() { 1.0 } else { 0.45 };
+        let channel = |offset: f64| {
+            let k = (hue + offset) % 6.0;
+            (255.0 * value * (1.0 - 0.75 * k.min(4.0 - k).clamp(0.0, 1.0))) as u8
+        };
+        Span::from(ch.to_string()).fg(Color::Rgb(channel(5.0), channel(3.0), channel(1.0)))
+    }).collect()
 }
 
 fn panel(title: &str) -> Block<'_> {
@@ -409,80 +462,69 @@ fn repo_color(repo: &str) -> Color {
     }
 }
 
+// Preserve both the prefix and distinguishing suffix of long package names.
+fn column(text: &str, width: usize) -> String {
+    if text.chars().count() <= width {
+        return format!("{text:<width$}");
+    }
+    let tail = width / 3;
+    let prefix = width.saturating_sub(tail + 1);
+    let suffix = text.chars().skip(text.chars().count() - tail).collect::<String>();
+    format!("{text:.prefix$}…{suffix}")
+}
+
 fn draw(f: &mut Frame, app: &mut App) {
     let area = f.area().inner(Margin::new(1, 0));
-    let full = f.area();
-    app.close = Rect::new(full.right().saturating_sub(5), full.y, 5, 3);
-    // Big banner when there is room
-    let big = area.height >= 28;
+    let big = area.height >= 28 && area.width >= 50;
     let [banner, header, search, body, footer] = Layout::vertical([
         Constraint::Length(if big { 8 } else { 0 }),
-        Constraint::Length(if big { 2 } else { 3 }),
+        Constraint::Length(2),
         Constraint::Length(if app.tab == Tab::Search { 3 } else { 0 }),
         Constraint::Fill(1),
         Constraint::Length(1),
-    ])
-    .areas(area);
+    ]).areas(area);
 
     if big {
-        let lines: Vec<Line> = BANNER.iter().map(|l| neon_line(l)).collect();
-        f.render_widget(
-            Paragraph::new(lines).centered().block(Block::new().padding(Padding::top(1))),
-            banner,
-        );
+        let lines: Vec<_> = BANNER.iter().enumerate().map(|(y, row)| rainbow(y, row)).collect();
+        f.render_widget(Paragraph::new(lines).centered().block(Block::new().padding(Padding::top(1))), banner);
     }
 
-    // Header: tabs, AUR state
-    let tab = |name: &str, on: bool| {
-        if on {
-            Span::from(format!(" {name} ")).bold().fg(Color::Black).bg(ACCENT)
-        } else {
-            Span::from(format!(" {name} ")).dark_gray()
-        }
-    };
-    let aur = if !app.aur {
-        Span::from("AUR off").dark_gray()
+    let [brand, installed, results, info] = Layout::horizontal([
+        Constraint::Length(if !big && area.width >= 55 { 9 } else { 0 }),
+        Constraint::Length(13), Constraint::Length(10), Constraint::Fill(1),
+    ]).areas(Rect { height: header.height.min(1), ..header });
+    f.render_widget(rainbow(0, "YUNAGI").bold(), brand);
+    app.tabs = [installed, results];
+    for (rect, label, active) in [
+        (installed, "1 Installed", app.tab == Tab::Installed),
+        (results, "2 Search", app.tab == Tab::Search),
+    ] {
+        let tab = Line::from(label).centered();
+        f.render_widget(if active { tab.bold().black().bg(ACCENT) } else { tab.gray() }, rect);
+    }
+    let aur = if info.width < 18 {
+        if app.aur && app.aur_search { "AUR on".magenta() } else { "AUR off".gray() }
+    } else if !app.aur {
+        Span::from("a  Enable AUR").gray()
     } else if app.aur_search {
-        Span::from("AUR search on").magenta()
+        Span::from("a  AUR search on").magenta()
     } else {
-        Span::from("AUR search off").dark_gray()
+        Span::from("a  AUR search off").gray()
     };
-    let [left, right] =
-        Layout::horizontal([Constraint::Fill(1), Constraint::Length(if big { 15 } else { 21 })]).areas(header);
-    f.render_widget(
-        Line::from(vec![
-            Span::from(if big { "" } else { "YUNAGI  " }).bold().fg(ACCENT),
-            tab("Installed", app.tab == Tab::Installed),
-            Span::from(" "),
-            tab("Search", app.tab == Tab::Search),
-        ]),
-        left,
-    );
-    let aur_line = if big { Line::from(aur) } else { Line::from(vec![aur, Span::from("      ")]) };
-    f.render_widget(aur_line.right_aligned(), right);
-    let (frame, mark) = if app.close_hover {
-        (Style::new().fg(Color::Red), Style::new().fg(Color::Red).bold())
-    } else {
-        (Style::new().fg(Color::DarkGray), Style::new().fg(Color::Gray))
-    };
-    f.render_widget(
-        Paragraph::new(Span::styled("✕", mark))
-            .centered()
-            .block(Block::bordered().border_type(BorderType::Rounded).border_style(frame)),
-        app.close,
-    );
+    f.render_widget(Line::from(aur).right_aligned(), info);
 
-    // Search field
+    app.search_box = search;
     if app.tab == Tab::Search {
-        let cursor = if app.typing { "▏" } else { "" };
-        let text = if app.query.is_empty() && !app.typing {
-            Line::from("press / to search").dark_gray()
-        } else {
-            Line::from(format!("{}{cursor}", app.query))
+        let text = match &app.draft {
+            Some(draft) => Line::from(format!("{draft}▏")),
+            None if app.query.is_empty() => Line::from("Press / to search").gray(),
+            None => Line::from(app.query.as_str()),
         };
-        let border = if app.typing { ACCENT } else { Color::DarkGray };
+        let border = if app.draft.is_some() { ACCENT } else { Color::DarkGray };
+        let scroll = text.width().saturating_sub(search.width.saturating_sub(4) as usize);
         f.render_widget(
-            Paragraph::new(text).block(panel("Search").border_style(Style::new().fg(border))),
+            Paragraph::new(text).scroll((0, scroll as u16))
+                .block(panel("Search").border_style(Style::new().fg(border))),
             search,
         );
     }
@@ -490,69 +532,124 @@ fn draw(f: &mut Frame, app: &mut App) {
     // Package list
     let [list, details] =
         Layout::horizontal([Constraint::Percentage(45), Constraint::Fill(1)]).areas(body);
-    let title = match app.tab {
-        Tab::Installed => format!("Installed ({})", app.installed.len()),
-        Tab::Search => format!("Results ({})", app.results.len()),
-    };
-    let items: Vec<ListItem> = app
-        .items()
-        .iter()
-        .map(|p| {
-            let mut spans = vec![
-                Span::from(if p.installed && app.tab == Tab::Search { "● " } else { "  " }).green(),
-                Span::from(p.name.clone()).bold(),
-                Span::from(format!(" {}", p.version)).dark_gray(),
-            ];
-            if app.tab == Tab::Search {
-                spans.push(Span::from(format!("  {}", p.repo)).fg(repo_color(&p.repo)));
-            }
-            ListItem::new(Line::from(spans))
-        })
-        .collect();
+    let count = app.items().len();
+    let position = app.state.selected().map_or(0, |i| i + 1);
+    let title = if app.tab == Tab::Installed { "Installed" } else { "Results" };
+    let mut block = panel(title);
+    let counter = format!(" {position} / {count} ");
+    if title.len() + counter.len() + 4 < list.width as usize {
+        block = block.title_top(Line::from(counter).right_aligned().gray());
+    }
+    app.rows = block.inner(list);
+    let available = (app.rows.width as usize).saturating_sub(3);
+    let show_repo = app.tab == Tab::Search && available >= 24;
+    let columns = available.saturating_sub(if show_repo { 7 } else { 0 });
+    let version_width = if columns >= 26 { (columns * 2 / 5).min(16) } else { 0 };
+    let name_width = columns.saturating_sub(version_width + 1);
+    let items: Vec<_> = app.items().iter().map(|p| {
+        let mark = if p.installed && app.tab == Tab::Search { "● " } else { "  " };
+        let mut spans = vec![
+            Span::from(mark).green(),
+            Span::from(format!("{} ", column(&p.name, name_width))).bold(),
+        ];
+        if show_repo {
+            spans.push(Span::from(format!("{} ", column(&p.repo, 6))).fg(repo_color(&p.repo)));
+        }
+        if version_width > 0 {
+            spans.push(Span::from(column(&p.version, version_width)).gray());
+        }
+        ListItem::new(Line::from(spans))
+    }).collect();
     f.render_stateful_widget(
-        List::new(items)
-            .block(panel(&title))
-            .highlight_style(Style::new().bg(Color::DarkGray))
+        List::new(items).block(block)
+            .highlight_style(Style::new().bg(ACCENT).fg(Color::Black).bold())
             .highlight_symbol("▌"),
-        list,
-        &mut app.state,
+        list, &mut app.state,
     );
+    if count == 0 && app.status.is_empty() {
+        let message = if app.tab == Tab::Installed { "No packages" }
+            else if app.query.is_empty() { "Search by name or description" }
+            else { "No matches. Press / to try again" };
+        f.render_widget(Line::from(message).gray(), app.rows);
+    }
 
-    // Details: "Key : Value" lines with dimmed keys
-    let lines: Vec<Line> = app
-        .details
-        .lines()
-        .filter(|l| !l.trim().is_empty())
-        .map(|l| match l.split_once(" : ") {
-            Some((k, v)) if !l.starts_with(' ') => Line::from(vec![
-                Span::from(format!("{:<16}", k.trim_end())).dark_gray(),
-                Span::from(v.trim().to_string()),
-            ]),
-            _ => Line::from(format!("{:<16}{}", "", l.trim())),
-        })
-        .collect();
-    let name = app.selected().map(|p| p.name).unwrap_or_default();
-    f.render_widget(
-        Paragraph::new(lines).wrap(Wrap { trim: false }).block(panel(&name)),
-        details,
-    );
+    // Keep the description and useful metadata above long dependency lists.
+    let mut lines = Vec::new();
+    let mut deps = Vec::new();
+    let mut dependency = false;
+    for line in app.details.lines().filter(|l| !l.trim().is_empty()) {
+        if let Some((label, value)) = line.split_once(" : ").filter(|_| !line.starts_with(' ')) {
+            let label = label.trim_end();
+            dependency = matches!(label, "Depends On" | "Optional Deps" | "Required By" | "Optional For");
+            if label == "Name" || value.trim() == "None" { continue; }
+            if label == "Description" {
+                lines.insert(0, Line::from(value.trim()).bold());
+                lines.insert(1, Line::default());
+                continue;
+            }
+            let target = if dependency { &mut deps } else { &mut lines };
+            target.push(Line::from(vec![
+                Span::from(format!("{label:<16}")).fg(ACCENT),
+                Span::from(value.trim()),
+            ]));
+        } else {
+            let target = if dependency { &mut deps } else { &mut lines };
+            target.push(Line::from(line.trim()).gray());
+        }
+    }
+    if !deps.is_empty() {
+        lines.push(Line::default());
+        lines.extend(deps);
+    }
+    let selected = app.selected();
+    let name = selected.as_ref().map_or("Details", |p| p.name.as_str());
+    let mut block = panel(name);
+    if let Some(p) = &selected {
+        let badge = if p.installed { " ● Installed ".green() } else { " Available ".cyan() };
+        if name.len() + badge.width() + 6 < details.width as usize {
+            block = block.title_top(Line::from(badge).right_aligned());
+        }
+    }
+    app.info = block.inner(details);
+    let text = Paragraph::new(lines).wrap(Wrap { trim: true });
+    let max_scroll = text.line_count(app.info.width).saturating_sub(app.info.height as usize);
+    // Keep an early scroll until the delayed package details arrive.
+    if !app.stale || !app.details.is_empty() {
+        app.scroll = app.scroll.min(max_scroll as u16);
+    }
+    if max_scroll > 0 {
+        block = block.title_bottom(Line::from(" ← → scroll ").right_aligned().gray());
+    }
+    f.render_widget(block, details);
+    f.render_widget(text.scroll((app.scroll, 0)), app.info);
 
-    // Footer: key hints
-    let hint = |k: &str, d: &str| {
-        vec![Span::from(k.to_string()).fg(ACCENT).bold(), Span::from(format!(" {d}   ")).dark_gray()]
-    };
     let mut spans = Vec::new();
-    for (k, d) in [("/", "search"), ("i", "install"), ("r", "remove"), ("u", "update all"), ("s", "pacman only")] {
-        spans.extend(hint(k, d));
-    }
-    for (k, d) in [("tab", "switch"), ("q", "quit")] {
-        spans.extend(hint(k, d));
-    }
-    if app.aur {
-        spans.extend(hint("a", "AUR"));
+    let mut hint = |key: &'static str, action: &'static str| {
+        spans.push(Span::from(key).fg(ACCENT).bold());
+        spans.push(Span::from(format!(" {action}   ")).gray());
+    };
+    if !app.status.is_empty() {
+        spans.push(Span::from(app.status.as_str()).fg(ACCENT).bold());
+    } else if app.draft.is_some() {
+        hint("Enter", "search");
+        hint("Esc", "cancel");
+        if area.width >= 42 { hint("Ctrl+U", "clear"); }
+    } else if area.width < 70 {
+        hint("/", "search");
+        hint("q", "quit");
+        if area.width >= 36 { hint("u", "update all"); }
+        if area.width >= 50 { hint("Tab", "switch"); }
     } else {
-        spans.extend(hint("a", "enable AUR"));
+        hint("/", "search");
+        if let Some(p) = selected {
+            if p.installed { hint("r", "remove"); } else { hint("i", "install"); }
+        }
+        hint("u", "update all");
+        hint("s", "pacman only");
+        hint("Tab", "switch");
+        hint("q", "quit");
+        if app.tab == Tab::Search && area.width >= 84 { hint("Enter", "edit"); }
+        if area.width >= 102 { hint("PgUp/Dn", "page"); }
     }
-    spans.push(Span::from(app.status.clone()).dark_gray());
     f.render_widget(Line::from(spans), footer);
 }
