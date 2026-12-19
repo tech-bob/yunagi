@@ -109,14 +109,6 @@ Scope {
     readonly property var popScreen: popupTarget.screen
     onPopScreenChanged: if (!popScreen) closeAll()
 
-    function classIcon(cls) {
-        if (!cls)
-            return "";
-        const e = DesktopEntries.heuristicLookup(cls);
-        const p = Quickshell.iconPath(e && e.icon ? e.icon : cls, true);
-        return p || Quickshell.iconPath("application-x-executable", true);
-    }
-
     function wsById(id) {
         const vals = Hyprland.workspaces.values;
         for (let i = 0; i < vals.length; i++) {
