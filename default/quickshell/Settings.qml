@@ -172,7 +172,7 @@ Scope {
     readonly property var entries: {
         if (page === "root") return [
             { label: "Apps", detail: "Find and launch applications", icon: "\uf00a", target: "launcher" },
-            { label: "Packages", detail: "Search, install and remove software", icon: "\uf187", packages: true },
+            { label: "Packages", detail: "Search, install and remove software", icon: "\uf187", run: ["yunagi-pkg", "--open"] },
             { label: "AI", detail: "Agents, desktop apps and the shared terminal", icon: "\uee0d", page: "ai" },
             { label: "Appearance", detail: "Theme, style, font and sizes", icon: "\udb80\udfd8", page: "appearance" },
             { label: "Settings", detail: "Screen, lock screen, sounds, input, git and SSH", icon: "\uf1de", page: "prefs" },
@@ -585,7 +585,6 @@ Scope {
                 'SUDO_EDITOR="nvim -u $HOME/.config/nvim/init.lua" sudoedit "$1" && sudo systemctl restart nftables || { echo; read -r -p "Press Return to close" _; }', "sh", row.system]);
             else if (row.file) Quickshell.execDetached(["kitty", "-e", "nvim", Quickshell.env("HOME") + "/" + row.file]);
             else if (row.run) Quickshell.execDetached(row.run);
-            else if (row.packages) Quickshell.execDetached(["kitty", "--class", "yunagi-pkg", "-o", "confirm_os_window_close=0", "-o", "window_padding_width=0", "-e", "yunagi-pkg"]);
             else Quickshell.execDetached(["qs", "ipc", "call", row.target, row.center ? "center" : "toggle"]);
         }
     }

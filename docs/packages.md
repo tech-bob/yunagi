@@ -8,13 +8,20 @@ Desktop entry name: **Packages** (`yunagi-pkg/yunagi-pkg.desktop`).
 
 ## Launch
 
+On Hyprland, `Super+Y` opens Packages or closes it while you browse. During a
+package operation it hides the terminal and brings it back on the next press.
+The job keeps running unless it needs input. Return to answer prompts or read
+the result, then press Enter to resume browsing. Closing the terminal directly
+with `Super+C` can still interrupt the job. The menu and application launcher
+bring the same window to the front, including when a job is hidden.
+
 ```
 yunagi-pkg
 ```
 
 Or: Menu → **Packages** (`Super+Space`), or the **Packages** app
-entry (opens in kitty). There are **no CLI flags or subcommands**; the binary is
-a full-screen TUI.
+entry. Both use `yunagi-pkg --open` to show the Packages window. Running
+`yunagi-pkg` directly starts the full-screen interface in the current terminal.
 
 Install path after `install.sh` / ISO install: `/usr/local/bin/yunagi-pkg`,
 desktop file at `/usr/share/applications/yunagi-pkg.desktop`.
