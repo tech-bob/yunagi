@@ -13,7 +13,7 @@ Scope {
     signal closeRequested()
     // Opened from the menu: in the middle of the screen; from the bar: under its icon
     property bool centered: false
-    property bool available: false
+    readonly property bool available: Bluetooth.defaultAdapter !== null
     // Wireless mice/keyboards on a USB receiver (UPower, e.g. Logitech HID++)
     readonly property var receivers: UPower.devices.values.filter(d => (d.type === UPowerDeviceType.Mouse || d.type === UPowerDeviceType.Keyboard) && d.isPresent && !d.nativePath.startsWith("/org/bluez"))
     // Something to show without a Bluetooth adapter
@@ -59,14 +59,6 @@ Scope {
         repeat: true
         triggeredOnStart: true
         onTriggered: hsProc.running = true
-    }
-
-    Process {
-        running: true
-        command: ["sh", "-c", "ls /sys/class/bluetooth 2>/dev/null | head -1"]
-        stdout: StdioCollector {
-            onStreamFinished: root.available = text.trim() !== ""
-        }
     }
 
     BarPanel {
