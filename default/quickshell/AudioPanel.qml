@@ -52,7 +52,10 @@ Scope {
     Timer {
         id: sinkRescan
         interval: 2000
-        onTriggered: sinkScan.running = true
+        onTriggered: {
+            sinkScan.running = true;
+            if (root.open) cardScan.running = true;
+        }
     }
 
     Process {
