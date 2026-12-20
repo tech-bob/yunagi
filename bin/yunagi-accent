@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# yunagi-accent — the theme's accent (Colors.qml's primary) as R;G;B for terminal colours,
+# e.g. printf '\e[38;2;%sm' "$(yunagi-accent)". Fails without a theme; callers fall back.
+import json, os
+c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
+print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))

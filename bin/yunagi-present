@@ -5,9 +5,7 @@
 title=$1
 shift
 
-accent=$(python3 -c 'import json, os
-c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
-print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))' 2>/dev/null || echo "82;213;255")
+accent=$("$(dirname "$(readlink -f "$0")")/yunagi-accent" 2>/dev/null || echo "82;213;255")
 
 clear
 "$(dirname "$(readlink -f "$0")")/yunagi-logo" 2>/dev/null || true
