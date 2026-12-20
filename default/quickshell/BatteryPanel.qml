@@ -20,6 +20,8 @@ Scope {
     readonly property bool batCharging: dev.state === UPowerDeviceState.Charging
     readonly property bool batFull: dev.state === UPowerDeviceState.FullyCharged || root.batPct >= 99
     readonly property bool batLow: batPct < 20 && !batCharging && !batFull
+    readonly property string batIcon: batCharging && !batFull ? "󰂄"
+        : batPct <= 20 ? "󰁻" : batPct <= 40 ? "󰁾" : batPct <= 70 ? "󰂀" : "󰁹"
     readonly property color batColor: batLow ? "#f7768e" : "#9ece6a"
 
     // Cycle count and design capacity are not in UPower's display device: read sysfs on open
@@ -42,8 +44,8 @@ Scope {
     function duration(s) {
         if (!s || s <= 0)
             return "";
-        const h = Math.floor(s / 3600);
-        const m = Math.round((s % 3600) / 60);
+        const minutes = Math.round(s / 60);
+        const h = Math.floor(minutes / 60), m = minutes % 60;
         return h > 0 ? h + " h " + m + " min" : m + " min";
     }
 
@@ -66,8 +68,7 @@ Scope {
             spacing: 12
 
             PanelHeader {
-                icon: root.batCharging && !root.batFull ? "󰂄"
-                    : root.batPct <= 20 ? "󰁻" : root.batPct <= 40 ? "󰁾" : root.batPct <= 70 ? "󰂀" : "󰁹"
+                icon: root.batIcon
                 iconColor: root.batColor
                 title: "Battery"
                 mood: root.batFull ? "TOPPED UP"

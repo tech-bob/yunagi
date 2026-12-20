@@ -701,22 +701,8 @@ Scope {
 
                     Text {
                         visible: battery.hasBat
-                        text: {
-                            let icon = "󰁹";
-                            if (battery.batCharging && !battery.batFull)
-                                icon = "󰂄";
-                            else if (battery.batPct <= 20)
-                                icon = "󰁻";
-                            else if (battery.batPct <= 40)
-                                icon = "󰁾";
-                            else if (battery.batPct <= 70)
-                                icon = "󰂀";
-                            if (battery.batFull)
-                                return icon;
-                            return icon + " " + battery.batPct + "%";
-                        }
-                        // Grey as the other icons; red only when low
-                        color: (battery.batPct < 20 && !battery.batCharging && !battery.batFull) ? "#f7768e"
+                        text: battery.batIcon + (battery.batFull ? "" : " " + battery.batPct + "%")
+                        color: battery.batLow ? battery.batColor
                             : root.activePanel === "battery" ? Colors.primary : Colors.textDim
                         font.family: Colors.mono
                         font.pixelSize: 13
