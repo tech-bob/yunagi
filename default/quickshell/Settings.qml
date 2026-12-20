@@ -92,6 +92,7 @@ Scope {
     readonly property var neovimKeys: [
         ["Start page", "Space h"], ["Neovim terminal", "Ctrl + /"],
         ["Floating explorer", "Space e"], ["Explorer sidebar", "Space E"],
+        ["Explorer · Toggle preview", "P"], ["Explorer · Open in default app", "o"],
         ["Find files", "Space f f"], ["Search project", "Space s g"],
         ["Recent files", "Space f r"], ["Search in explorer", "/"],
         ["Focus window or tmux pane", "Alt + h / j / k / l"], ["Focus window or tmux pane", "Alt + ← ↓ ↑ →"],
@@ -114,6 +115,14 @@ Scope {
     ].map(pair => ({ label: pair[0], value: pair[1], info: true }))
     readonly property var shortcutRows: shortcutTab === "Neovim" ? neovimKeys
         : shortcutTab === "tmux" ? tmuxKeys : keybinds
+
+    component KeybindHeading: Column {
+        property alias label: heading.label
+        width: parent.width
+        spacing: 6
+        SectionHead { id: heading; height: 23 }
+        Divider { color: Qt.alpha(Colors.primary, 0.75) }
+    }
 
     readonly property string title: ({
         root: "Yunagi", prefs: "Settings", appearance: "Appearance", transparency: "Transparency", pointer: "Pointer", screen: "Screen", lock: "Lock screen", sounds: "Sounds", config: "Config",
@@ -885,7 +894,7 @@ Scope {
                     topPadding: 6
                     bottomPadding: 6
                 }
-                SectionHead {
+                KeybindHeading {
                     visible: root.shownPersonal.length > 0
                     label: "YOUR KEYBINDS"
                 }
@@ -894,7 +903,7 @@ Scope {
                     width: content.width
                     shortcuts: root.shownPersonal
                 }
-                SectionHead {
+                KeybindHeading {
                     visible: root.shortcutTab === "Neovim" && root.shownShortcuts.length > 0
                     label: "YUNAGI DEFAULTS"
                 }
