@@ -118,9 +118,7 @@ status() {
 # --- Setting up, in a terminal ------------------------------------------------
 
 # Steps in the theme's accent, as yunagi-update
-accent=$(python3 -c 'import json, os
-c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
-print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))' 2>/dev/null || echo "82;213;255")
+accent=$("$HOME/.local/bin/yunagi-accent" 2>/dev/null || echo "82;213;255")
 say() { printf '\n\e[1;38;2;%sm%s\e[0m\n' "$accent" "$*"; }
 
 # The AI account must exist before anything is set up in it

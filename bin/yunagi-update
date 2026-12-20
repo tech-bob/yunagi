@@ -18,9 +18,7 @@ share=$HOME/.local/share/yunagi
 state=$HOME/.local/state/yunagi/updated
 
 # Steps in the theme's accent (Colors.qml's primary), cyan without one
-accent=$(python3 -c 'import json, os
-c = json.load(open(os.path.expanduser("~/.local/state/yunagi/colors.json")))["primary"].lstrip("#")
-print(";".join(str(int(c[i:i + 2], 16)) for i in (0, 2, 4)))' 2>/dev/null || echo "82;213;255")
+accent=$("$share/bin/yunagi-accent" 2>/dev/null || echo "82;213;255")
 say() { printf '\n\e[1;38;2;%sm%s\e[0m\n' "$accent" "$*"; }
 
 # In a terminal: the rainbow logo and a box to confirm, as Omarchy's update
