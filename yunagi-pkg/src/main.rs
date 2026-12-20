@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::io::{self, Read, Write};
+use std::os::unix::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
 use std::time::{Duration, Instant};
@@ -9,6 +10,7 @@ use ratatui::crossterm::event::{
     MouseEventKind,
 };
 use ratatui::crossterm::execute;
+use ratatui::crossterm::terminal::SetTitle;
 use ratatui::layout::{Constraint, Layout, Margin, Position, Rect};
 use ratatui::style::{Color, Style, Stylize};
 use ratatui::text::{Line, Span};
@@ -373,11 +375,15 @@ impl App {
     }
 }
 
+// Super+Y only closes a Packages window with this idle title (hyprland.lua).
+const BROWSER_TITLE: &str = "Yunagi Packages";
+
 // Leaves the TUI, runs a command in the plain terminal so sudo/pacman can talk to the user.
 // yunagi-present frames it (rainbow logo, title, Done or Failed); without it, plain.
 fn run_in_terminal(terminal: &mut DefaultTerminal, title: &str, cmd: &str, args: &[&str]) -> io::Result<()> {
     execute!(io::stdout(), DisableMouseCapture)?;
     ratatui::restore();
+    execute!(io::stdout(), SetTitle(title))?;
     let present = std::env::var("HOME").map(|h| format!("{h}/.local/bin/yunagi-present")).unwrap_or_default();
     if std::path::Path::new(&present).exists() {
         let _ = Command::new(&present).arg(title).arg(cmd).args(args).status();
@@ -388,7 +394,7 @@ fn run_in_terminal(terminal: &mut DefaultTerminal, title: &str, cmd: &str, args:
         io::stdin().read_line(&mut String::new())?;
     }
     *terminal = ratatui::init();
-    execute!(io::stdout(), EnableMouseCapture)?;
+    execute!(io::stdout(), SetTitle(BROWSER_TITLE), EnableMouseCapture)?;
     Ok(())
 }
 
@@ -401,8 +407,22 @@ const ENABLE_AUR: &str = "sudo pacman -S --needed base-devel git && d=$(mktemp -
     git clone https://aur.archlinux.org/paru-bin.git \"$d\" && cd \"$d\" && makepkg -si";
 
 fn main() -> io::Result<()> {
+    // The menu and desktop entry ask Hyprland to reuse the window. Only launch
+    // Kitty directly when requested by Hyprland or running on another desktop.
+    let arg = std::env::args().nth(1);
+    if arg.as_deref() == Some("--open") && std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some()
+        && Command::new("hyprctl").args(["eval", "yunagi_packages()"])
+            .stdout(Stdio::null()).status().is_ok_and(|s| s.success())
+    {
+        return Ok(());
+    }
+    if matches!(arg.as_deref(), Some("--open" | "--window")) {
+        return Err(Command::new("kitty").args(["--class", "yunagi-pkg", "-o", "confirm_os_window_close=0",
+            "-o", "window_padding_width=0", "-o", "remember_window_size=no",
+            "-o", "initial_window_width=1100", "-o", "initial_window_height=760", "-e", "yunagi-pkg"]).exec());
+    }
     let mut terminal = ratatui::init();
-    execute!(io::stdout(), EnableMouseCapture)?;
+    execute!(io::stdout(), SetTitle(BROWSER_TITLE), EnableMouseCapture)?;
     let res = run(&mut terminal);
     execute!(io::stdout(), DisableMouseCapture)?;
     ratatui::restore();

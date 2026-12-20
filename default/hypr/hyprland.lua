@@ -313,8 +313,32 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("firefox"), { description = "Browser"
 -- Hermes runs once: an open window is focused
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd([[hyprctl clients | grep -q 'class: com.nousresearch.hermes$' && hyprctl dispatch "hl.dsp.focus({window='class:com.nousresearch.hermes'})" || hermes-desktop]]), { description = "Hermes" })
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call info toggle"), { description = "System information" })
--- Packages: open, or close it if it is already open
-hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd([[hyprctl clients | grep -q 'class: yunagi-pkg$' && hyprctl dispatch "hl.dsp.window.close({window='class:yunagi-pkg'})" || kitty --class yunagi-pkg -o confirm_os_window_close=0 -o window_padding_width=0 -e yunagi-pkg]]), { description = "Packages" })
+-- The desktop entry calls yunagi_packages() to show the window. Only Super+Y toggles it.
+local packagesStarting
+function yunagi_packages(toggle)
+    local w = hl.get_window("class:yunagi-pkg")
+    if not w then
+        -- A second launch can arrive before Kitty maps its window.
+        if packagesStarting then return end
+        packagesStarting = hl.timer(function () packagesStarting = nil end, { timeout = 1500, type = "oneshot" })
+        hl.exec_cmd("yunagi-pkg --window")
+        return
+    end
+    packagesStarting = nil
+    local sel = "address:" .. w.address
+    local hidden = "special:yunagi-pkg"
+    local restore = w.workspace and w.workspace.name == hidden
+    if restore or not toggle then
+        if restore then hl.dispatch(hl.dsp.window.move({ window = sel, workspace = hl.get_active_workspace().id })) end
+        hl.dispatch(hl.dsp.focus({ window = sel }))
+    -- Packages sets this title only while browsing. Keep jobs and prompts alive.
+    elseif w.title == "Yunagi Packages" then
+        hl.dispatch(hl.dsp.window.close({ window = sel }))
+    else
+        hl.dispatch(hl.dsp.window.move({ window = sel, workspace = hidden, follow = false }))
+    end
+end
+hl.bind(mainMod .. " + Y", function () yunagi_packages(true) end, { description = "Packages" })
 -- Steps the window: tiled → fullscreen (covers the bar) → floating → tiled
 hl.bind(mainMod .. " + F", function ()
     local w = hl.get_active_window()
