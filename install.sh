@@ -124,13 +124,8 @@ as_root install -Dm644 yunagi-pkg/yunagi-pkg.svg /usr/share/icons/hicolor/scalab
 # Kaku, Kazu and Utsu (apps/)
 appsdir="$repo/apps"
 if [ -f "$appsdir/dist/kaku" ]; then  # -f: archiso makes ISO files 644
-    # Built when the ISO was made: copied in, no compiler needed
-    for a in kaku kazu utsu miru; do
-        as_root install -Dm755 "$appsdir/dist/$a" "/usr/local/bin/$a"
-        as_root install -Dm644 "$appsdir/$a/$a.desktop" "/usr/share/applications/$a.desktop"
-        as_root install -Dm644 "$appsdir/$a/$a.svg" "/usr/share/icons/hicolor/scalable/apps/yunagi-$a.svg"
-    done
-    as_root gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+    # Built when the ISO was made: installed as build.sh would, no compiler needed
+    as_root sh "$appsdir/build.sh" --dist "$appsdir/dist"
     # Only for this install: a later version is built from source by yunagi-update
     as_user rm -rf "$appsdir/dist"
 else
