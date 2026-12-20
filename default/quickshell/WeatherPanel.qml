@@ -17,16 +17,28 @@ Scope {
         { id: "goteborg", name: "Göteborg", lat: 57.7089, lon: 11.9746 },
         { id: "ulricehamn", name: "Ulricehamn", lat: 57.7916, lon: 13.4142 }
     ]
-    readonly property var place: places.find(p => p.id === placeFile.text().trim()) || places[0]
+    property var place: places[0]
     property var data: null
     readonly property bool ready: data !== null && data.current !== undefined
     readonly property real temp: ready ? data.current.temperature_2m : 0
 
     function pick(id) {
-        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.local/state/yunagi" && printf %s "$1" > "$HOME/.local/state/yunagi/weather-place"', "sh", id]);
+        placeFile.setText(id);
+        selectPlace(id);
+    }
+
+    // Wait for the saved location before requesting the first forecast.
+    function selectPlace(id) {
+        const next = places.find(p => p.id === id) || places[0];
+        if (fetchProc.placeId && next.id === place.id) return;
+        data = null;
+        place = next;
+        fetch();
     }
     function fetch() {
+        if (fetchProc.running) return;
         const p = place;
+        fetchProc.placeId = p.id;
         fetchProc.command = ["curl", "-fsS", "--max-time", "15",
             "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat + "&longitude=" + p.lon
             + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
@@ -34,7 +46,6 @@ Scope {
             + "&timezone=Europe%2FStockholm&forecast_days=5&wind_speed_unit=ms"];
         fetchProc.running = true;
     }
-    onPlaceChanged: fetch()
 
     // WMO weather codes: icon (day/night) and a line for the panel
     function icon(code, day) {
@@ -70,22 +81,34 @@ Scope {
 
     Process {
         id: fetchProc
-        stdout: StdioCollector {
-            onStreamFinished: { try { root.data = JSON.parse(text); } catch (e) {} }
+        property string placeId: ""
+        stdout: StdioCollector { id: forecast }
+        onExited: code => {
+            // If the location changed during the request, fetch only the latest choice.
+            if (placeId !== root.place.id) {
+                Qt.callLater(root.fetch);
+                return;
+            }
+            if (code !== 0) return;
+            try {
+                const result = JSON.parse(forecast.text);
+                if (result.current && result.hourly && result.daily) root.data = result;
+            } catch (e) {}
         }
     }
     FileView {
         id: placeFile
         path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/yunagi/weather-place"
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
+        onLoaded: root.selectPlace(text().trim())
+        onLoadFailed: root.selectPlace("")
     }
-    // Every 15 minutes, and when the panel opens if it is older than that
     Timer {
         interval: 15 * 60000
         running: true
         repeat: true
-        triggeredOnStart: true
         onTriggered: root.fetch()
     }
 
@@ -127,7 +150,8 @@ Scope {
             PanelHeader {
                 icon: root.ready ? root.icon(root.data.current.weather_code, root.data.current.is_day) : "󰖐"
                 title: root.place.name
-                mood: root.ready ? root.mood(root.data.current.weather_code, root.data.current.is_day) : "LOOKING UP…"
+                mood: root.ready ? root.mood(root.data.current.weather_code, root.data.current.is_day)
+                    : fetchProc.running ? "LOOKING UP…" : "UNAVAILABLE"
                 hasSwitch: false
 
                 Text {
