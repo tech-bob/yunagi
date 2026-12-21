@@ -12,6 +12,8 @@ device = "default"
 model = "ggml-large-v3-turbo-q5_0.bin"
 language = "en"
 translate = false
+# Loads the model while recording and frees the GPU memory after: kept loaded, it slowed down suspend
+gpu_isolation = true
 
 # Into the clipboard (and Super+V's history), then pasted: Ctrl+V in programs,
 # Ctrl+Shift+V in terminals
