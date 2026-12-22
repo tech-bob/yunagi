@@ -18,6 +18,7 @@ import os
 import pwd
 from pathlib import Path
 import select
+import socket
 import subprocess
 import time
 import urllib.request
@@ -205,7 +206,22 @@ def grokbot():
     return {"plan": data.get("grokPlanLabel") or "", "limits": limits}
 
 
+def wait_online(limit=30):
+    """After sleep the timer fires before the wifi is back: wait for a name to resolve, then read anyway."""
+    end = time.monotonic() + limit
+    while True:
+        try:
+            # The host NetworkManager on Arch checks its connection against
+            socket.getaddrinfo("ping.archlinux.org", 443)
+            return
+        except OSError:
+            if time.monotonic() >= end:
+                return
+            time.sleep(1)
+
+
 def main():
+    wait_online()
     try:
         old = {a["id"]: a for a in json.loads(OUT.read_text()).get("agents", [])}
     except (OSError, ValueError):
