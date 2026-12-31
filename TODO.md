@@ -20,6 +20,29 @@
   config in a git repo, linked into `~/.config`, the same on every machine.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
+# Look and effects (bob 2026-12-31)
+
+A bigger visual step, with ideas from Omarchy 4 (MIT, source read 2026-12-31). Nothing is
+decided: go through the list with bob and pick before building. Paths are in Omarchy's repo.
+
+- **Theme change with a transition:** the old picture is held as a cover and opens with a
+  slanted cut or a fade once the new theme is in place
+  (`shell/services/BackgroundSwitch.qml`, `BackgroundIntro.qml`).
+- **Theme and wallpaper picker with pictures** in place of a list of names
+  (`shell/plugins/image-picker/`, `theme-browser/`).
+- **Startup and shutdown without black gaps:** a cover in the theme's look that fades into
+  the desktop, and into Plymouth on the way out (`shell/startup-cover.qml`,
+  `shell/services/ShutdownCover.qml`).
+- **Shader screensavers** beside the text ones (`themes/*/screensaver/screensaver.frag`,
+  `default/screensavers/medusa/`).
+- **Dictation glow** along the screen edge while talking (`shell/plugins/dictation/effect.frag`,
+  `shell/plugins/voice/effects/`).
+- **Moving wallpapers:** video loops; check battery and GPU use first (`omarchy-theme-bg-loops`).
+- **Animations in Hyprland and the panels:** one set of timings. Workspace changes have no
+  animation today; Omarchy's are otherwise the same curves, a fifth faster (`default/hypr/`).
+- **Small functions:** emoji picker, QR code from the screen, pop a window out so it stays on
+  top, show pressed keys while recording.
+
 # Later, maybe
 
 - **Share the Packages build script** if the build steps change again. Move the
