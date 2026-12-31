@@ -20,6 +20,15 @@
   config in a git repo, linked into `~/.config`, the same on every machine.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
+# Skills for the agents (bob 2026-12-31)
+
+- **Yunagi's skill for Pi:** Pi reads the same `SKILL.md` format, but `install.sh` and
+  `bin/yunagi-update` only link the skill for Claude, Codex and Grok. Link it for Pi too and
+  try it with a local model; `/skill:yunagi` loads it by hand if the model misses it.
+- **Split the skill** into smaller ones (themes, browser, shared terminal), so a small model
+  has less to read.
+- **New skills** only when the same instructions keep being repeated to an agent.
+
 # Look and effects (bob 2026-12-31)
 
 A bigger visual step, inspired by Omarchy 4. Inspiration only: we write our own and copy none
