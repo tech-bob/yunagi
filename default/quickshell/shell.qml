@@ -7,6 +7,7 @@ import QtQuick
 Scope {
     Bar {}
     Launcher {}
+    Dock {}
     WindowMap {}
     CursorLocator {}
     Info {}

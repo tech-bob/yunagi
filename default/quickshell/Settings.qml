@@ -207,6 +207,8 @@ Scope {
             { label: "Pointer", detail: "Look and size of the mouse pointer", icon: "\uf245", page: "pointer" },
             { label: "Menu size", detail: "This menu and the app launcher; the bar keeps its size", icon: "\uf065",
               key: "menu_size", kind: "choice", options: menuSizeOptions, value: optionLabel(menuSizeOptions, settings.menu_size) },
+            { label: "Dock", detail: "Apps at the bottom of the screen; right click an app to keep or remove it", icon: "\uf2d1",
+              key: "dock", kind: "toggle", value: settings.dock ? "On" : "Off" },
             { label: "Transparency", detail: "How much of the desktop shows through the bar, panels and windows", icon: "\uf042", page: "transparency" }
         ];
         if (page === "pointer") return [

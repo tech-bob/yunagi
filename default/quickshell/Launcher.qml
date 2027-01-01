@@ -57,10 +57,7 @@ Scope {
         if (!app)
             return;
         open = false;
-        if (app.runInTerminal)
-            Quickshell.execDetached(["kitty", "-e"].concat(app.command));
-        else
-            app.execute();
+        Apps.launch(app);
     }
 
     IpcHandler {
@@ -215,9 +212,22 @@ Scope {
                     font.pixelSize: 12
                 }
 
+                // Kept in the dock
+                Text {
+                    visible: Apps.dock && Apps.pinned.includes(modelData.id)
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 8
+                    text: "\uf08d"
+                    color: Colors.primary
+                    font.family: Colors.mono
+                    font.pixelSize: 12
+                }
+
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: root.launch(modelData)
+                    acceptedButtons: Apps.dock ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
+                    onClicked: event => event.button === Qt.RightButton ? Apps.togglePin(modelData.id) : root.launch(modelData)
                 }
             }
         }
@@ -234,7 +244,7 @@ Scope {
             Text {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                text: grid.count + (grid.count === 1 ? " app" : " apps") + "   ·   ← → ↑ ↓ choose   ·   Enter start"
+                text: grid.count + (grid.count === 1 ? " app" : " apps") + "   ·   ← → ↑ ↓ choose   ·   Enter start" + (Apps.dock ? "   ·   Right click dock" : "")
                 color: Colors.textDim
                 font.family: Colors.mono
                 font.pixelSize: 12
