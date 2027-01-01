@@ -1,0 +1,218 @@
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import Quickshell.Widgets
+import QtQuick
+
+// Apps at the bottom of the screen: the pinned ones, then others that are open. Out on an
+// empty workspace; with a window there it hides until the pointer touches the bottom edge.
+Scope {
+    id: root
+
+    // Open windows by desktop id
+    readonly property var windows: {
+        const out = {};
+        for (const w of ToplevelManager.toplevels.values) {
+            const app = DesktopEntries.heuristicLookup(w.appId);
+            if (app)
+                (out[app.id] = out[app.id] || []).push(w);
+        }
+        return out;
+    }
+    readonly property var ids: {
+        // An app that has been uninstalled stays pinned but is not shown
+        const installed = DesktopEntries.applications.values.map(a => a.id);
+        const pinned = Apps.pinned.filter(id => installed.includes(id));
+        return pinned.concat(Object.keys(windows).filter(id => !pinned.includes(id)).sort());
+    }
+
+    // The app's window, the next one if it is already in front, or a new one
+    function activate(id) {
+        const open = windows[id] || [];
+        if (open.length === 0)
+            Apps.launch(DesktopEntries.byId(id));
+        else
+            open[(open.findIndex(w => w.activated) + 1) % open.length].activate();
+    }
+
+    Variants {
+        model: Apps.dock ? Quickshell.screens : []
+
+        PanelWindow {
+            id: win
+            required property var modelData
+            readonly property var workspace: Hyprland.monitorFor(modelData)?.activeWorkspace ?? null
+            readonly property bool empty: !workspace || workspace.toplevels.values.length === 0
+            // The app whose menu is open
+            property string menuId: ""
+            property bool lingering: false
+            readonly property bool out: empty || hover.hovered || lingering
+
+            screen: modelData
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.layer: WlrLayer.Top
+            WlrLayershell.namespace: "dock"
+            anchors { bottom: true; left: true; right: true }
+            implicitHeight: 128
+            mask: Region { item: reach }
+
+            // Stay a moment after the pointer leaves
+            Timer {
+                id: linger
+                interval: 400
+                onTriggered: {
+                    win.lingering = false;
+                    win.menuId = "";
+                }
+            }
+
+            // Where the pointer counts: the dock and the gap below it, with the label row while a
+            // menu is open; only the screen edge while the dock is hidden. The dock is inside it, as
+            // a hovered icon would take the pointer from an item beside it
+            Item {
+                id: reach
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: card.width
+                height: !win.out ? 2 : win.menuId !== "" ? parent.height : card.height + 10
+
+                HoverHandler {
+                    id: hover
+                    onHoveredChanged: {
+                        if (hovered) {
+                            linger.stop();
+                            win.lingering = true;
+                        } else {
+                            linger.restart();
+                        }
+                    }
+                }
+
+                Rectangle {
+                    id: card
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: win.out ? 10 : -height - 4
+                    width: row.width + 20
+                    height: 68
+                    radius: Colors.r(16)
+                    color: Qt.alpha(Colors.surface, Colors.barAlpha)
+                    border.color: Colors.frame
+                    border.width: Colors.frameWidth
+                    Behavior on anchors.bottomMargin {
+                        NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
+                    }
+
+                    Row {
+                        id: row
+                        anchors.centerIn: parent
+                        spacing: 4
+
+                        DockItem {
+                            label: "Apps"
+                            onActivated: Quickshell.execDetached(["qs", "ipc", "call", "launcher", "toggle"])
+                            Text {
+                                anchors.centerIn: parent
+                                text: "\uf00a"
+                                color: Colors.primary
+                                font.family: Colors.mono
+                                font.pixelSize: 28
+                            }
+                        }
+
+                        Repeater {
+                            model: ScriptModel { values: root.ids }
+
+                            DockItem {
+                                id: item
+                                required property string modelData
+                                readonly property var app: DesktopEntries.byId(modelData)
+                                readonly property var open: root.windows[modelData] || []
+                                menuOpen: win.menuId === modelData
+                                label: menuOpen ? (Apps.pinned.includes(modelData) ? "Remove from dock" : "Keep in dock") : app?.name ?? ""
+                                onActivated: root.activate(modelData)
+                                onMenuRequested: win.menuId = menuOpen ? "" : modelData
+                                onLabelPressed: {
+                                    win.menuId = "";
+                                    Apps.togglePin(modelData);
+                                }
+
+                                IconImage {
+                                    anchors.centerIn: parent
+                                    implicitSize: 40
+                                    source: Quickshell.iconPath(item.app?.icon ?? "", "application-x-executable")
+                                }
+
+                                // Open: a dot, longer for the app in front
+                                Rectangle {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    anchors.bottom: parent.bottom
+                                    visible: item.open.length > 0
+                                    width: item.open.some(w => w.activated) ? 14 : 4
+                                    height: 4
+                                    radius: Colors.r(2)
+                                    color: Colors.primary
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    component DockItem: Rectangle {
+        id: box
+        property string label
+        property bool menuOpen: false
+        signal activated()
+        signal menuRequested()
+        signal labelPressed()
+
+        width: 52
+        height: 52
+        radius: Colors.r(12)
+        color: mouse.hovered || menuOpen ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHighest, 0)
+        Behavior on color { ColorAnimation { duration: 150 } }
+
+        HoverHandler { id: mouse }
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: event => event.button === Qt.RightButton ? box.menuRequested() : box.activated()
+        }
+
+        // The name while pointed at; after a right click the button that pins or unpins
+        Rectangle {
+            visible: mouse.hovered || box.menuOpen
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.top
+            anchors.bottomMargin: 14
+            width: name.width + 20
+            height: 28
+            radius: Colors.r(8)
+            color: box.menuOpen && press.hovered ? Colors.surfaceContainerHighest : Colors.surfaceContainer
+            border.color: box.menuOpen ? Colors.primary : Colors.frame
+            border.width: Colors.frameWidth
+
+            Text {
+                id: name
+                anchors.centerIn: parent
+                text: box.label
+                color: Colors.text
+                font.family: Colors.mono
+                font.pixelSize: 12
+            }
+
+            HoverHandler { id: press }
+
+            MouseArea {
+                anchors.fill: parent
+                enabled: box.menuOpen
+                onClicked: box.labelPressed()
+            }
+        }
+    }
+}

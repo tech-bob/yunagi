@@ -245,6 +245,14 @@ def read_transparency():
             "window_transparency": read(WINDOW_LEVEL, "medium")}
 
 
+# The dock: on or off (Apps.qml reads the file)
+DOCK = MENU_SIZE.parent / "dock"
+
+
+def read_dock():
+    return {"dock": DOCK.exists() and DOCK.read_text().strip() == "on"}
+
+
 # Pointer: Yunagi's white or black (cursors/); Hyprland reads the file at start
 POINTER = MENU_SIZE.parent / "pointer"
 POINTERS = ("Yunagi", "Yunagi-Black", "Yunagi-Outline", "Yunagi-Pixel")
@@ -441,6 +449,11 @@ def set_other(key, raw):
             WINDOW_LEVEL.write_text(raw + "\n")
             WINDOW_LUA.write_text(f'return "{WINDOW_OPACITY[raw]}"\n')
             subprocess.run(["hyprctl", "reload"], stdout=subprocess.DEVNULL, check=False)
+    elif key == "dock":
+        if raw not in ("true", "false"):
+            raise ValueError("Expected true or false.")
+        DOCK.parent.mkdir(parents=True, exist_ok=True)
+        DOCK.write_text("on\n" if raw == "true" else "off\n")
     elif key == "font":
         if raw not in FONTS:
             raise ValueError("Unknown font.")
@@ -526,6 +539,7 @@ def get_all(idle_text):
     out.update(read_pointer())
     out.update(read_icons())
     out.update(read_transparency())
+    out.update(read_dock())
     out.update(read_theme())
     out.update(read_display_name())
     out.update(read_lock())
