@@ -11,6 +11,8 @@ Scope {
 
     // Open windows by desktop id
     readonly property var windows: {
+        // The lookup does not notice when the app list is read, so ask for the list too
+        DesktopEntries.applications.values;
         const out = {};
         for (const w of ToplevelManager.toplevels.values) {
             const app = DesktopEntries.heuristicLookup(w.appId);
@@ -97,9 +99,11 @@ Scope {
                     width: row.width + 20
                     height: 68
                     radius: Colors.r(16)
-                    color: Qt.alpha(Colors.surface, Colors.barAlpha)
-                    border.color: Colors.frame
+                    // Only the icons on the wallpaper; a shelf behind them over a window
+                    color: Qt.alpha(Colors.surface, win.empty ? 0 : Colors.barAlpha)
+                    border.color: win.empty ? Qt.alpha(Colors.frame, 0) : Colors.frame
                     border.width: Colors.frameWidth
+                    Behavior on color { ColorAnimation { duration: 240 } }
                     Behavior on anchors.bottomMargin {
                         NumberAnimation { duration: 240; easing.type: Easing.OutCubic }
                     }
@@ -131,7 +135,27 @@ Scope {
                                 readonly property var open: root.windows[modelData] || []
                                 menuOpen: win.menuId === modelData
                                 label: menuOpen ? (Apps.pinned.includes(modelData) ? "Remove from dock" : "Keep in dock") : app?.name ?? ""
-                                onActivated: root.activate(modelData)
+                                onActivated: {
+                                    starting = open.length === 0;
+                                    root.activate(modelData);
+                                }
+                                onOpenChanged: if (open.length > 0) starting = false
+
+                                // Started but no window yet: the icon bounces, for 10 s at most
+                                property bool starting: false
+                                property real lift: 0
+                                Timer {
+                                    running: item.starting
+                                    interval: 10000
+                                    onTriggered: item.starting = false
+                                }
+                                SequentialAnimation {
+                                    running: item.starting
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                    NumberAnimation { target: item; property: "lift"; to: 10; duration: 280; easing.type: Easing.OutQuad }
+                                    NumberAnimation { target: item; property: "lift"; to: 0; duration: 280; easing.type: Easing.InQuad }
+                                }
                                 onMenuRequested: win.menuId = menuOpen ? "" : modelData
                                 onLabelPressed: {
                                     win.menuId = "";
@@ -140,6 +164,7 @@ Scope {
 
                                 IconImage {
                                     anchors.centerIn: parent
+                                    anchors.verticalCenterOffset: -item.lift
                                     implicitSize: 40
                                     source: Quickshell.iconPath(item.app?.icon ?? "", "application-x-executable")
                                 }
@@ -173,12 +198,15 @@ Scope {
         width: 52
         height: 52
         radius: Colors.r(12)
+        scale: area.pressed ? 0.88 : 1
+        Behavior on scale { NumberAnimation { duration: 90 } }
         color: mouse.hovered || menuOpen ? Colors.surfaceContainerHighest : Qt.alpha(Colors.surfaceContainerHighest, 0)
         Behavior on color { ColorAnimation { duration: 150 } }
 
         HoverHandler { id: mouse }
 
         MouseArea {
+            id: area
             anchors.fill: parent
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: event => event.button === Qt.RightButton ? box.menuRequested() : box.activated()
