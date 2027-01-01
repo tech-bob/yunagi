@@ -45,7 +45,7 @@ PanelWindow {
     }
 
     component MenuAnimation: NumberAnimation {
-        duration: 300
+        duration: 240
         easing.type: Easing.BezierSpline
         easing.bezierCurve: [0.2, 0, 0, 1, 1, 1]
     }
@@ -63,7 +63,7 @@ PanelWindow {
         }
         opacity: menu.open ? 1 : 0
         scale: (menu.open ? 1 : 0.96) * menu.menuScale
-        Behavior on opacity { MenuAnimation { duration: 220 } }
+        Behavior on opacity { MenuAnimation { duration: 175 } }
         Behavior on scale { MenuAnimation {} }
         Behavior on height { enabled: menu.animateHeight; MenuAnimation {} }
 
