@@ -76,7 +76,7 @@ Scope {
         targetScreen: root.screen
         menuName: "launcher"
         onCloseRequested: root.open = false
-        readonly property int cols: 5
+        readonly property int cols: 6
         readonly property int tile: 112
         menuScale: root.size
         card.width: cols * (tile + 10) - 10 + 40
