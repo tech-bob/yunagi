@@ -6,6 +6,9 @@ get org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierW
     jq -r '.data[]' | while read -r item; do
     bus=${item%%/*} path=/${item#*/}
     [ "$(get "$bus" "$path" org.kde.StatusNotifierItem Id | jq -r .data)" = "$1" ] || continue
+    # Hyprland closes the menu at a click beside it (default/hypr/hyprland.lua)
+    pid=$(busctl --user --json=short call org.freedesktop.DBus / org.freedesktop.DBus GetConnectionUnixProcessID s "$bus" | jq -r '.data[0]')
+    hyprctl eval "yunagi_tray_menu($pid)" >/dev/null
     busctl --user call "$bus" "$path" org.kde.StatusNotifierItem ContextMenu ii "$2" "$3"
     break
 done
