@@ -351,7 +351,17 @@ local function float_centered(w)
     hl.dispatch(hl.dsp.window.center({ window = sel }))
 end
 
--- Steps the window: tiled → maximized (bar visible) → fullscreen (covers the bar) → floating → tiled
+-- Is there another tiled window beside it?
+local function has_neighbour(w)
+    if not w.workspace then return false end
+    for _, o in ipairs(w.workspace:get_windows()) do
+        if o.address ~= w.address and not o.floating and not o.hidden then return true end
+    end
+    return false
+end
+
+-- Steps the window: tiled → maximized (bar visible) → fullscreen (covers the bar) → floating → tiled.
+-- A window alone skips maximized, which looks the same as tiled
 hl.bind(mainMod .. " + F", function ()
     local w = hl.get_active_window()
     if not w then return end
@@ -364,8 +374,10 @@ hl.bind(mainMod .. " + F", function ()
     elseif w.floating then
         if w.pinned then hl.dispatch(hl.dsp.window.pin()) end
         hl.dispatch(hl.dsp.window.float({ action = "disable" }))
-    else
+    elseif has_neighbour(w) then
         hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = -1 }))
+    else
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2 }))
     end
 end, { description = "Maximized, fullscreen, floating, tiled" })
 
@@ -681,13 +693,16 @@ for _, button in ipairs({ "mouse:272", "mouse:273" }) do
     table.insert(tray.binds, hl.bind(button, tray_click, { release = true, non_consuming = true, ignore_mods = true }))
 end
 tray_menu(nil)
-function yunagi_tray_menu(pid)
+function yunagi_tray_menu(pid, x, y)
     tray_menu(nil)
-    tray.pid = pid
+    tray.pid, tray.x, tray.y = pid, x, y
     tray_expire(3000)
 end
 hl.on("window.open", function (w)
     if not w or not tray.pid or w.pid ~= tray.pid or not w.floating then return end
+    -- The menu opens at the point asked for; the app's own window does not
+    local at_point = math.abs(w.at.y - tray.y) <= 4 and w.at.x - 4 <= tray.x and tray.x <= w.at.x + w.size.x + 4
+    if not tray.menu and not at_point then return end
     tray.popups[w.address] = true
     if not tray.menu then tray_menu(w.address) end
 end)
@@ -700,6 +715,28 @@ hl.on("window.close", function (w)
         tray_expire(300)
     end
 end)
+
+-- Battle.net floats in the middle. Its tray menu has the same title and is placed where it was
+-- asked for, so only the large window is centred
+hl.window_rule({
+    name           = "battlenet",
+    match          = { initial_title = "^Battle\\.net$", class = "^(battle\\.net\\.exe|steam_app_.*|steam_proton)$" },
+    float          = true,
+    suppress_event = "fullscreen maximize",
+})
+hl.on("window.open", function (w)
+    if w and w.initial_title == "Battle.net" and w.xwayland and w.floating and w.size.x > 600 then
+        hl.dispatch(hl.dsp.window.center({ window = "address:" .. w.address }))
+    end
+end)
+
+-- World of Warcraft fills the screen, which stays awake meanwhile
+hl.window_rule({
+    name         = "world-of-warcraft",
+    match        = { initial_title = "^World of Warcraft$", class = "^(wow.*\\.exe|steam_app_.*|steam_proton)$" },
+    fullscreen   = true,
+    idle_inhibit = "fullscreen",
+})
 
 -- Terminals and Files: 0.92 when focused, 0.85 otherwise, or Appearance → Windows
 -- (yunagi-settings writes window-opacity.lua returning "focused unfocused")
