@@ -169,6 +169,32 @@ Scope {
                                     source: Quickshell.iconPath(item.app?.icon ?? "", "application-x-executable")
                                 }
 
+                                // The workspaces its windows are on
+                                readonly property string places: Hyprland.toplevels.values
+                                    .filter(t => item.open.includes(t.wayland) && t.workspace?.id > 0)
+                                    .map(t => t.workspace.id).filter((id, i, all) => all.indexOf(id) === i)
+                                    .sort((a, b) => a - b).join(" ")
+                                Rectangle {
+                                    visible: item.places !== ""
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    width: Math.max(height, place.width + 8)
+                                    height: 16
+                                    radius: Colors.r(8)
+                                    color: Colors.surfaceContainerHighest
+                                    border.color: Colors.frame
+                                    border.width: 1
+
+                                    Text {
+                                        id: place
+                                        anchors.centerIn: parent
+                                        text: item.places
+                                        color: Colors.text
+                                        font.family: Colors.mono
+                                        font.pixelSize: 10
+                                    }
+                                }
+
                                 // Open: a dot, longer for the app in front
                                 Rectangle {
                                     anchors.horizontalCenter: parent.horizontalCenter

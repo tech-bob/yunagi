@@ -8,6 +8,7 @@ Scope {
     Bar {}
     Launcher {}
     Dock {}
+    Starting {}
     WindowMap {}
     CursorLocator {}
     Info {}
