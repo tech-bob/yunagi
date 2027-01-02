@@ -57,6 +57,9 @@ Scope {
         if (!app)
             return;
         open = false;
+        Apps.startingScreen = screen;
+        Apps.starting = null;
+        Apps.starting = app;
         Apps.launch(app);
     }
 
@@ -175,6 +178,8 @@ Scope {
                 color: current ? Colors.surfaceContainerHighest : (hover.hovered ? Colors.surfaceContainerHigh : Qt.alpha(Colors.surfaceContainerHigh, 0))
                 border.color: current ? Colors.primary : "transparent"
                 border.width: 1
+                scale: press.pressed ? 0.92 : 1
+                Behavior on scale { NumberAnimation { duration: 90 } }
                 Behavior on color {
                     ColorAnimation {
                         duration: 150
@@ -225,6 +230,7 @@ Scope {
                 }
 
                 MouseArea {
+                    id: press
                     anchors.fill: parent
                     acceptedButtons: Apps.dock ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
                     onClicked: event => event.button === Qt.RightButton ? Apps.togglePin(modelData.id) : root.launch(modelData)

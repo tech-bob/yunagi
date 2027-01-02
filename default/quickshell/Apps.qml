@@ -15,6 +15,10 @@ Singleton {
         try { return JSON.parse(pinnedFile.text()); } catch (e) { return ["org.gnome.Nautilus", "firefox", "kitty"]; }
     }
 
+    // Started from the launcher and no window yet (Starting.qml)
+    property var starting: null
+    property var startingScreen: null
+
     function togglePin(id) {
         pinnedFile.setText(JSON.stringify(pinned.includes(id) ? pinned.filter(p => p !== id) : pinned.concat([id])) + "\n");
     }
