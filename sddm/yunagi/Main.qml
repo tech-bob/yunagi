@@ -288,19 +288,4 @@ Rectangle {
             Keys.onEnterPressed: root.login()
         }
     }
-
-    // The wordmark breathes slowly: one breath in six seconds, as in Plymouth
-    Image {
-        anchors.horizontalCenter: parent.horizontalCenter
-        y: 955 * root.u - height / 2
-        width: 191 * root.u
-        height: 57 * root.u
-        source: "wordmark.png"
-        fillMode: Image.PreserveAspectFit
-        SequentialAnimation on opacity {
-            loops: Animation.Infinite
-            NumberAnimation { from: 1; to: 0.6; duration: 3000; easing.type: Easing.InOutSine }
-            NumberAnimation { from: 0.6; to: 1; duration: 3000; easing.type: Easing.InOutSine }
-        }
-    }
 }
