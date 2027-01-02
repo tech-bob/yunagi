@@ -339,26 +339,56 @@ function yunagi_packages(toggle)
     end
 end
 hl.bind(mainMod .. " + Y", function () yunagi_packages(true) end, { description = "Packages" })
--- Steps the window: tiled → fullscreen (covers the bar) → floating → tiled
+-- Floats the window in the middle of its screen, at 60 % of the width and height
+local function float_centered(w)
+    local sel, m = "address:" .. w.address, w.monitor
+    if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "enable", window = sel })) end
+    if m then
+        local width, height = m.width / m.scale, m.height / m.scale
+        if m.transform % 2 == 1 then width, height = height, width end
+        hl.dispatch(hl.dsp.window.resize({ x = math.floor(width * 0.6), y = math.floor(height * 0.6), window = sel }))
+    end
+    hl.dispatch(hl.dsp.window.center({ window = sel }))
+end
+
+-- Steps the window: tiled → maximized (bar visible) → fullscreen (covers the bar) → floating → tiled
 hl.bind(mainMod .. " + F", function ()
     local w = hl.get_active_window()
     if not w then return end
-    if (w.fullscreen or 0) == 2 then
-        hl.dispatch(hl.dsp.window.fullscreen())
-        if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "toggle" })) end
+    local mode = w.fullscreen or 0
+    if mode == 2 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 }))
+        float_centered(w)
+    elseif mode == 1 then
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 2, client = 2 }))
     elseif w.floating then
-        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+        if w.pinned then hl.dispatch(hl.dsp.window.pin()) end
+        hl.dispatch(hl.dsp.window.float({ action = "disable" }))
     else
-        hl.dispatch(hl.dsp.window.fullscreen())
+        hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = -1 }))
     end
-end, { description = "Fullscreen, floating, tiled" })
+end, { description = "Maximized, fullscreen, floating, tiled" })
+
+-- Pops the window out: floating, on top and on every workspace; again puts it back
+hl.bind(mainMod .. " + O", function ()
+    local w = hl.get_active_window()
+    if not w then return end
+    if w.pinned then
+        hl.dispatch(hl.dsp.window.pin())
+        hl.dispatch(hl.dsp.window.float({ action = "disable" }))
+        return
+    end
+    if (w.fullscreen or 0) ~= 0 then hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = 0 })) end
+    float_centered(w)
+    hl.dispatch(hl.dsp.window.pin())
+end, { description = "Pop window out, on every workspace" })
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"), { description = "Clipboard history" })
 
 -- Maximize (bar visible), toggle
 hl.bind(mainMod .. " + Page_Up", function ()
     local w = hl.get_active_window()
     if not w then return end
-    local internal = (w.fullscreen_mode == 1) and 0 or 1
+    local internal = (w.fullscreen == 1) and 0 or 1
     hl.dispatch(hl.dsp.window.fullscreen_state({ internal = internal, client = -1 }))
 end, { description = "Maximize window" })
 
