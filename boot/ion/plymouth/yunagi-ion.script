@@ -52,7 +52,7 @@ fun layout() {
 
 fun refresh() {
     if (width != Window.GetWidth() || height != Window.GetHeight()) layout();
-    # One breath in six seconds, as SDDM's wordmark (refresh runs at 50 Hz); in two at
+    # One breath in six seconds (refresh runs at 50 Hz); in two at
     # shutdown and reboot, which are over before a slow breath shows
     global.phase += speed;
     glow.SetOpacity(0.3 + 0.5 * (0.5 - 0.5 * Math.Cos(phase)));
