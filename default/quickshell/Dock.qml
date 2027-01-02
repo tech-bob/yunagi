@@ -118,6 +118,7 @@ Scope {
                             onActivated: Quickshell.execDetached(["qs", "ipc", "call", "launcher", "toggle"])
                             Text {
                                 anchors.centerIn: parent
+                                anchors.verticalCenterOffset: -6
                                 text: "\uf00a"
                                 color: Colors.primary
                                 font.family: Colors.mono
@@ -164,8 +165,8 @@ Scope {
 
                                 IconImage {
                                     anchors.centerIn: parent
-                                    anchors.verticalCenterOffset: -item.lift
-                                    implicitSize: 40
+                                    anchors.verticalCenterOffset: -6 - item.lift
+                                    implicitSize: 38
                                     source: Quickshell.iconPath(item.app?.icon ?? "", "application-x-executable")
                                 }
 
@@ -174,36 +175,18 @@ Scope {
                                     .filter(t => item.open.includes(t.wayland) && t.workspace?.id > 0)
                                     .map(t => t.workspace.id).filter((id, i, all) => all.indexOf(id) === i)
                                     .sort((a, b) => a - b).join(" ")
-                                Rectangle {
-                                    visible: item.places !== ""
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    width: Math.max(height, place.width + 8)
-                                    height: 16
-                                    radius: Colors.r(8)
-                                    color: Colors.surfaceContainerHighest
-                                    border.color: Colors.frame
-                                    border.width: 1
 
-                                    Text {
-                                        id: place
-                                        anchors.centerIn: parent
-                                        text: item.places
-                                        color: Colors.text
-                                        font.family: Colors.mono
-                                        font.pixelSize: 10
-                                    }
-                                }
-
-                                // Open: a dot, longer for the app in front
-                                Rectangle {
+                                // Open: the workspaces under the icon, in the accent for the app in front; a
+                                // dot for a window on none of them (the scratchpad)
+                                Text {
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     anchors.bottom: parent.bottom
                                     visible: item.open.length > 0
-                                    width: item.open.some(w => w.activated) ? 14 : 4
-                                    height: 4
-                                    radius: Colors.r(2)
-                                    color: Colors.primary
+                                    text: item.places || "•"
+                                    color: item.open.some(w => w.activated) ? Colors.primary : Colors.textDim
+                                    font.family: Colors.mono
+                                    font.pixelSize: 11
+                                    font.weight: Font.DemiBold
                                 }
                             }
                         }
