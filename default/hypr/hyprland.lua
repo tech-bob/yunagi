@@ -655,11 +655,18 @@ hl.on("window.open", bitwarden_popout)
 
 -- The menu of a Wine tray icon is a window of its own that never hears of a click beside it.
 -- yunagi-tray-menu names the process before it asks for the menu; while the menu is open, a
--- click outside it sends Escape to it
+-- click outside it closes it, as a close button would. Escape does not do: Wine takes no keys
+-- for the menu while the app's own window is hidden
 local tray = { popups = {}, binds = {} }
-local function tray_watch(on)
-    for _, b in ipairs(tray.binds) do b:set_enabled(on) end
-    if not on then tray.pid, tray.menu, tray.popups = nil, nil, {} end
+local function tray_menu(address)
+    tray.menu = address
+    if not address then tray.popups = {} end
+    for _, b in ipairs(tray.binds) do b:set_enabled(address ~= nil) end
+end
+-- Stops waiting for a menu, so a later window of the app is not taken for one
+local function tray_expire(ms)
+    local pid = tray.pid
+    hl.timer(function () if tray.pid == pid and not tray.menu then tray.pid = nil end end, { timeout = ms, type = "oneshot" })
 end
 local function tray_click()
     local p = hl.get_cursor_pos()
@@ -668,45 +675,30 @@ local function tray_click()
         local w = hl.get_window("address:" .. address)
         if w and p.x >= w.at.x and p.x < w.at.x + w.size.x and p.y >= w.at.y and p.y < w.at.y + w.size.y then return end
     end
-    local sel, active, no_warps = "address:" .. tray.menu, hl.get_active_window(), hl.get_config("cursor.no_warps")
-    local before = active and not tray.popups[active.address] and "address:" .. active.address
-    -- One click is enough; and the pointer stays while the focus goes to the menu and back
-    for _, b in ipairs(tray.binds) do b:set_enabled(false) end
-    hl.config({ cursor = { no_warps = true } })
-    hl.dispatch(hl.dsp.focus({ window = sel }))
-    -- Wine takes the key only once it knows that it has the focus
-    hl.timer(function ()
-        if hl.get_window(sel) then hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = "Escape", window = sel })) end
-    end, { timeout = 60, type = "oneshot" })
-    hl.timer(function ()
-        if before and hl.get_window(before) then hl.dispatch(hl.dsp.focus({ window = before })) end
-        hl.config({ cursor = { no_warps = no_warps } })
-        -- Still open (a submenu took the key): the next click tries again
-        if tray.menu then tray_watch(true) end
-    end, { timeout = 120, type = "oneshot" })
+    hl.dispatch(hl.dsp.window.close({ window = "address:" .. tray.menu }))
 end
 for _, button in ipairs({ "mouse:272", "mouse:273" }) do
     table.insert(tray.binds, hl.bind(button, tray_click, { release = true, non_consuming = true, ignore_mods = true }))
 end
-tray_watch(false)
+tray_menu(nil)
 function yunagi_tray_menu(pid)
-    tray_watch(false)
+    tray_menu(nil)
     tray.pid = pid
-    -- No menu came: stop waiting, so a later window is not taken for it
-    hl.timer(function () if tray.pid == pid and not tray.menu then tray.pid = nil end end, { timeout = 3000, type = "oneshot" })
+    tray_expire(3000)
 end
 hl.on("window.open", function (w)
     if not w or not tray.pid or w.pid ~= tray.pid or not w.floating then return end
     tray.popups[w.address] = true
-    if not tray.menu then
-        tray.menu = w.address
-        tray_watch(true)
-    end
+    if not tray.menu then tray_menu(w.address) end
 end)
 hl.on("window.close", function (w)
     if not w then return end
     tray.popups[w.address] = nil
-    if w.address == tray.menu then tray_watch(false) end
+    if w.address == tray.menu then
+        -- Wine opens its menu, closes it and opens it again within a few milliseconds
+        tray_menu(nil)
+        tray_expire(300)
+    end
 end)
 
 -- Terminals and Files: 0.92 when focused, 0.85 otherwise, or Appearance → Windows
