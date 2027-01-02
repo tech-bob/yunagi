@@ -489,6 +489,10 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("qs ipc call media toggle"), { descript
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("qs ipc call media toggle"), { description = "Play or pause", locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("qs ipc call media next"), { description = "Next track", locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("qs ipc call media previous"), { description = "Previous track", locked = true })
+-- The same on keyboards without media keys
+hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("qs ipc call media toggle"),   { description = "Play or pause", locked = true })
+hl.bind(mainMod .. " + ALT + right", hl.dsp.exec_cmd("qs ipc call media next"),     { description = "Next track", locked = true })
+hl.bind(mainMod .. " + ALT + left",  hl.dsp.exec_cmd("qs ipc call media previous"), { description = "Previous track", locked = true })
 
 
 hl.bind("Print",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot region"), { description = "Screenshot of a region" })
