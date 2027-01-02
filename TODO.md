@@ -50,10 +50,7 @@ picker and floating windows: https://x.com/dhh/status/2138682578450391199
   `default/screensavers/medusa/`).
 - **Moving wallpapers:** video loops, on burken only, not on laptops
   (`omarchy-theme-bg-loops`).
-- **Floating sizes on Super+F:** tiled → fullscreen → floating large → floating small → tiled,
-  centred; for example 80 % and 50 % of the screen.
-- **Small functions:** emoji picker, QR code from the screen, pop a window out so it stays on
-  top, show pressed keys while recording.
+- **Small functions:** emoji picker, QR code from the screen, show pressed keys while recording.
 
 # Later, maybe
 
