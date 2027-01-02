@@ -339,14 +339,15 @@ function yunagi_packages(toggle)
     end
 end
 hl.bind(mainMod .. " + Y", function () yunagi_packages(true) end, { description = "Packages" })
--- Floats the window in the middle of its screen, at 60 % of the width and height
-local function float_centered(w)
+-- Floats the window in the middle of its screen, at 60 % of the width and height or
+-- the shares given
+local function float_centered(w, share_x, share_y)
     local sel, m = "address:" .. w.address, w.monitor
     if not w.floating then hl.dispatch(hl.dsp.window.float({ action = "enable", window = sel })) end
     if m then
         local width, height = m.width / m.scale, m.height / m.scale
         if m.transform % 2 == 1 then width, height = height, width end
-        hl.dispatch(hl.dsp.window.resize({ x = math.floor(width * 0.6), y = math.floor(height * 0.6), window = sel }))
+        hl.dispatch(hl.dsp.window.resize({ x = math.floor(width * (share_x or 0.6)), y = math.floor(height * (share_y or 0.6)), window = sel }))
     end
     hl.dispatch(hl.dsp.window.center({ window = sel }))
 end
@@ -716,17 +717,23 @@ hl.on("window.close", function (w)
     end
 end)
 
--- Battle.net floats in the middle. Its tray menu has the same title and is placed where it was
--- asked for, so only the large window is centred
+-- Battle.net and Steam float in the middle. Battle.net's tray menu and Steam's start-up box have
+-- the same title, so only a large window is given its size and place
 hl.window_rule({
     name           = "battlenet",
     match          = { initial_title = "^Battle\\.net$", class = "^(battle\\.net\\.exe|steam_app_.*|steam_proton)$" },
     float          = true,
     suppress_event = "fullscreen maximize",
 })
+hl.window_rule({
+    name  = "steam",
+    match = { class = "^steam$" },
+    float = true,
+})
 hl.on("window.open", function (w)
-    if w and w.initial_title == "Battle.net" and w.xwayland and w.floating and w.size.x > 600 then
-        hl.dispatch(hl.dsp.window.center({ window = "address:" .. w.address }))
+    if not w or not w.floating or not w.xwayland or w.size.x <= 600 then return end
+    if w.initial_title == "Battle.net" or (w.class == "steam" and w.initial_title == "Steam") then
+        float_centered(w, 0.806, 0.777)
     end
 end)
 
