@@ -454,7 +454,11 @@ hl.bind("XF86AudioMicMute",     hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_S
 hl.bind("XF86MonBrightnessUp",  hl.dsp.exec_cmd("qs ipc call brightness up"),                      { description = "Brightness up", locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown",hl.dsp.exec_cmd("qs ipc call brightness down"),                    { description = "Brightness down", locked = true, repeating = true })
 
--- Play/pause/next need playerctl, which is not installed, so no bindings for them.
+-- Media keys → the player that plays, or the one that played last (Media.qml)
+hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("qs ipc call media toggle"), { description = "Play or pause", locked = true })
+hl.bind("XF86AudioPause", hl.dsp.exec_cmd("qs ipc call media toggle"), { description = "Play or pause", locked = true })
+hl.bind("XF86AudioNext", hl.dsp.exec_cmd("qs ipc call media next"), { description = "Next track", locked = true })
+hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("qs ipc call media previous"), { description = "Previous track", locked = true })
 
 
 hl.bind("Print",         hl.dsp.exec_cmd("$HOME/.local/bin/yunagi-screenshot region"), { description = "Screenshot of a region" })

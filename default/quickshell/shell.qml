@@ -14,6 +14,7 @@ Scope {
     Power {}
     Clipboard {}
     Settings {}
+    Media {}
     PolkitPrompt {}
 
     // The charger plugged in (UPower leaves battery power); here, as Sounds loads only when first used
