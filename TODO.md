@@ -18,6 +18,9 @@
   options, plugins, look), how to add your own and how to get Yunagi's default back.
 - **Dotfiles setup** (bob 2026-12-12): a ready-made one for others to take over: their own
   config in a git repo, linked into `~/.config`, the same on every machine.
+- **Yunagi's page on techbob.se** (bob 2027-01-02): a much cooler one, with effects and motion,
+  inspired by https://omarchy.org but far smaller and our own. It stays a page on techbob.se,
+  not a domain of its own.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Skills for the agents (bob 2026-12-31)
