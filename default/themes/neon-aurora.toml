@@ -1,0 +1,34 @@
+mode = "dark"
+
+accent = "#29ff9f"
+selection = "#174a33"
+muted = "#45928d"
+
+# The Yunagi mark's gradient (bar and About), three stops
+mark = ["#29ff9f", "#31f6f6", "#52a3ff"]
+
+background = "#081317"
+dark_background = "#050d0f"
+darker_background = "#030608"
+lighter_background = "#0e2025"
+
+foreground = "#e3fdf4"
+dark_foreground = "#72aca4"
+light_foreground = "#b5e3d5"
+bright_foreground = "#f5fffc"
+
+red = "#ff4d70"
+yellow = "#ffe53d"
+orange = "#ff9747"
+green = "#3bf77a"
+cyan = "#31f6f6"
+blue = "#52a3ff"
+magenta = "#e86afb"
+brown = "#a47851"
+
+bright_red = "#ff8fa5"
+bright_yellow = "#fff48f"
+bright_green = "#92fcb5"
+bright_cyan = "#92fcfc"
+bright_blue = "#99c9ff"
+bright_magenta = "#f3a3ff"
