@@ -54,8 +54,6 @@ Scope {
     readonly property var marks: ["diamant", "labyrint"]
     property int markIdx: 0
     property bool stayAwake: false
-    // The dictation microphone on the right of the bar, between the arrow and the tray, folded out with the arrow
-    property bool dictShown: false
     property bool night: false
     property bool dnd: false
 
@@ -523,39 +521,42 @@ Scope {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
-                    Text {
-                        text: root.dictShown ? "󰅁" : "󰅂"
-                        color: Colors.textDim
-                        font.family: Colors.mono
-                        font.pixelSize: 13
+                    // Dictation: folds out of the arrow while the pointer is there or its panel is open
+                    Item {
+                        id: drawer
+                        readonly property bool open: drawerHover.hovered || root.activePanel === "dictation"
                         anchors.verticalCenter: parent.verticalCenter
+                        implicitWidth: arrow.width + (open ? 12 + dictIcon.width : 0)
+                        implicitHeight: 24
+                        clip: true
+                        Behavior on implicitWidth { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.dictShown = !root.dictShown;
-                                if (!root.dictShown && root.activePanel === "dictation")
-                                    root.closeAll();
-                            }
+                        HoverHandler { id: drawerHover }
+
+                        Text {
+                            id: arrow
+                            text: drawer.open ? "󰅁" : "󰅂"
+                            color: Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 13
+                            anchors.verticalCenter: parent.verticalCenter
                         }
-                    }
 
-                    // Dictation: hidden until the arrow folds it out
-                    Text {
-                        visible: root.dictShown
-                        text: "󱑽"
-                        color: root.activePanel === "dictation" ? Colors.primary : Colors.textDim
-                        font.family: Colors.mono
-                        font.pixelSize: 13
-                        anchors.verticalCenter: parent.verticalCenter
+                        Text {
+                            id: dictIcon
+                            x: arrow.width + 12
+                            text: "󱑽"
+                            color: root.activePanel === "dictation" ? Colors.primary : Colors.textDim
+                            font.family: Colors.mono
+                            font.pixelSize: 13
+                            anchors.verticalCenter: parent.verticalCenter
 
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -4
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.togglePanel("dictation", bar.screen)
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -4
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.togglePanel("dictation", bar.screen)
+                            }
                         }
                     }
 
