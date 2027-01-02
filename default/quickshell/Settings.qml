@@ -676,7 +676,8 @@ Scope {
                        Return: "Enter", Space: "Space", Page_Up: "Page Up", left: "←", right: "→", up: "↑", down: "↓", less: "<",
                        PRINT: "Print", XF86Display: "Display key", XF86AudioRaiseVolume: "Volume up key", XF86AudioLowerVolume: "Volume down key",
                        XF86AudioMute: "Mute key", XF86AudioMicMute: "Mic mute key", XF86MonBrightnessUp: "Brightness up key",
-                       XF86MonBrightnessDown: "Brightness down key" };
+                       XF86MonBrightnessDown: "Brightness down key", XF86AudioPlay: "Play key", XF86AudioPause: "Pause key",
+                       XF86AudioNext: "Next key", XF86AudioPrev: "Previous key" };
         return mods.concat([keys[b.key] || (b.key.length === 1 ? b.key.toUpperCase() : b.key)]).join(" + ");
     }
     function keybindRows(binds) {
