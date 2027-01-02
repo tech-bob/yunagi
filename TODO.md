@@ -18,8 +18,6 @@
   options, plugins, look), how to add your own and how to get Yunagi's default back.
 - **Dotfiles setup** (bob 2026-12-12): a ready-made one for others to take over: their own
   config in a git repo, linked into `~/.config`, the same on every machine.
-- **Battle.net in the bar on burken** (bob 2027-01-01): a right click on its tray icon does
-  nothing. Not looked into yet.
 - **Language choice** (Swedish, English, Norwegian, Danish).
 
 # Skills for the agents (bob 2026-12-31)

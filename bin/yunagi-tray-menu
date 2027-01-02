@@ -1,0 +1,11 @@
+#!/bin/bash
+# yunagi-tray-menu ID X Y: asks the tray item ID to show its own menu at X Y.
+# Quickshell cannot ask for it, and Wine's items have no menu for the bar to draw.
+get() { busctl --user --json=short get-property "$@"; }
+get org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems |
+    jq -r '.data[]' | while read -r item; do
+    bus=${item%%/*} path=/${item#*/}
+    [ "$(get "$bus" "$path" org.kde.StatusNotifierItem Id | jq -r .data)" = "$1" ] || continue
+    busctl --user call "$bus" "$path" org.kde.StatusNotifierItem ContextMenu ii "$2" "$3"
+    break
+done

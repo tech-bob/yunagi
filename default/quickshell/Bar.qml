@@ -583,9 +583,10 @@ Scope {
                                             root.trayX = trayIcon.mapToItem(null, trayIcon.width / 2, 0).x;
                                             root.togglePanel("tray", bar.screen);
                                         } else {
-                                            // No menu to read (Wine draws its own): the item shows it
+                                            // No menu to read (Wine draws its own): ask the item to show it
                                             const p = trayIcon.mapToItem(null, 0, trayIcon.height);
-                                            it.display(bar, p.x, p.y + 8);
+                                            Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/yunagi-tray-menu", it.id,
+                                                String(Math.round(bar.screen.x + p.x)), String(Math.round(bar.screen.y + p.y + 8))]);
                                         }
                                     } else
                                         it.activate();
